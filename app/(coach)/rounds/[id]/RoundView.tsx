@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
@@ -120,6 +121,13 @@ export default function RoundView() {
           <p>
             <strong>Status:</strong> {STATUS_WORDS[round.status] ?? round.status}
           </p>
+          {(round.status === "ready" || round.status === "needs_review") && (
+            <p className="my-3">
+              <Link href={`/rounds/${id}/review`} className="font-semibold underline">
+                Review the draft
+              </Link>
+            </p>
+          )}
           {round.status_at && (
             <p className="text-sm">Last change: {karachiDateTime(round.status_at)}</p>
           )}
