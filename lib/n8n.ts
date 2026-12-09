@@ -1,0 +1,114 @@
+// Server routes only. Never import this into a page.
+//
+// Sends a POST to an n8n webhook with the coach's token, and passes n8n's
+// answer straight back. If n8n doesn't answer within 20 seconds, or the call
+// fails, it logs one failed ai_runs row as the coach and answers 504.
+
+import { createClient } from "@supabase/supabase-js";
+
+const TIMEOUT_MS = 20_000;
+
+function json(status: number, body: unknown): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "content-type": "application/json" },
+  });
+}
+
+export function badRequest(): Response {
+  return json(400, { error: "bad_request" });
+}
+
+async function logFailure(
+  authorization: string | null,
+  roundId: string,
+  reason: string,
+  msTaken: number,
+): Promise<void> {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !anonKey || !authorization) {
+    console.error("Could not log the n8n failure: missing settings or token.");
+    return;
+  }
+  // The public key plus the coach's own token: the row locks treat this as the
+  // coach, and coach_id fills itself.
+  const supabase = createClient(url, anonKey, {
+    global: { headers: { Authorization: authorization } },
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { error } = await supabase.from("ai_runs").insert({
+    round_id: roundId,
+    step: "website",
+    service: "n8n",
+    status: "failed",
+    reason,
+    ms_taken: msTaken,
+  });
+  if (error) console.error("Could not log the n8n failure:", error.message);
+}
+
+export async function forwardToN8n(
+  request: Request,
+  webhookUrl: string | undefined,
+  body: { round_id: string } & Record<string, unknown>,
+): Promise<Response> {
+  if (!webhookUrl) {
+    console.error("The n8n webhook address is not set in Vercel.");
+    return json(500, { error: "server" });
+  }
+
+  const authorization = request.headers.get("authorization");
+  const headers: Record<string, string> = { "content-type": "application/json" };
+  if (authorization) headers.authorization = authorization;
+
+  const started = Date.now();
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+
+  let status: number;
+  let text: string;
+  try {
+    const res = await fetch(webhookUrl, {
+      method: "POST",
+      headers,
+      body: JSON.stringify(body),
+      signal: controller.signal,
+      cache: "no-store",
+    });
+    status = res.status;
+    text = await res.text();
+  } catch (err) {
+    const msTaken = Date.now() - started;
+    const reason = controller.signal.aborted
+      ? "n8n did not answer within 20 seconds"
+      : err instanceof Error
+        ? err.message
+        : String(err);
+    await logFailure(authorization, body.round_id, reason, msTaken);
+    return json(504, { error: "no_answer" });
+  } finally {
+    clearTimeout(timer);
+  }
+
+  // A status with no body allowed.
+  if (status === 204 || status === 205 || status === 304) {
+    return new Response(null, { status });
+  }
+
+  // n8n's JSON goes back as it came. Anything that isn't JSON is wrapped so
+  // the page can still read the status.
+  const trimmed = text.trim();
+  if (trimmed) {
+    try {
+      JSON.parse(trimmed);
+      return new Response(trimmed, {
+        status,
+        headers: { "content-type": "application/json" },
+      });
+    } catch {
+      return json(status, { message: trimmed });
+    }
+  }
+  return json(status, {});
+}
