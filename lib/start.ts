@@ -14,11 +14,13 @@ export type StartResult =
   // status is the HTTP status (0 when our route couldn't be reached).
   | { ok: false; kind: "signin" | "retry" | "plain"; status: number; message: string };
 
-// TODO: wording. All messages below are placeholders until WORDING.md.
-const SIGN_IN = "Please sign in again.";
-const NOT_FOUND = "Round not found.";
+// Umair's wording (WORDING.md, "Other answers when Judge is pressed").
+const SIGN_IN = "You're signed out. Sign in, then press Judge again. Your ballot and files are saved.";
+const NOT_FOUND = "This round belongs to another account.";
 const OUR_SIDE = "Something on our side didn't work. Nothing is lost.";
-const ALREADY_RUNNING = "This round is already running. Give it a minute.";
+const ALREADY_RUNNING = "This round has already started. Refresh the page to see where it is.";
+// TODO: wording. Not in WORDING.md: a 409 with an unknown reason, and a 402
+// that doesn't say how many rounds were used.
 const CANT_NOW = "This can't be done right now. Refresh the page.";
 const LIMIT_FALLBACK = "You've used all your rounds for this month.";
 
@@ -85,14 +87,14 @@ export async function sendStart(roundId: string, retry: boolean): Promise<StartR
   return { ok: false, kind: "retry", status, message: OUR_SIDE };
 }
 
-// "You've used 2 of 2 rounds this month. They come back on 1 Jan 2027."
+// "You've used 2 of your 2 rounds this month. They come back on 1 Jan 2027."
 export function limitMessage(r: { used: number | null; limit: number | null; resetsOn: string | null }): string {
   const back = karachiDate(r.resetsOn);
   if (r.used !== null && r.limit !== null && back) {
-    return `You've used ${r.used} of ${r.limit} rounds this month. They come back on ${back}.`;
+    return `You've used ${r.used} of your ${r.limit} rounds this month. They come back on ${back}.`;
   }
   if (r.used !== null && r.limit !== null) {
-    return `You've used ${r.used} of ${r.limit} rounds this month.`;
+    return `You've used ${r.used} of your ${r.limit} rounds this month.`;
   }
   return LIMIT_FALLBACK;
 }

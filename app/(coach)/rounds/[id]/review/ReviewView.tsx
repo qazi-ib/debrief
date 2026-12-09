@@ -32,11 +32,12 @@ import {
 import { feedbackToSave, fixesPerSpeaker, readFeedback, type Feedback } from "@/lib/feedback";
 import { sendDecision, type DecisionResult } from "@/lib/decision";
 
-// TODO: wording. Every message on this page is a placeholder until WORDING.md,
-// except the ones PLAN.md section 3 gives word for word.
+// Umair's wording from WORDING.md ("Review page") where it has a line.
+// Strings marked TODO: wording are not in WORDING.md and are still placeholders.
 
 const EDITABLE = ["ready", "needs_review"];
 
+// TODO: wording. Not in WORDING.md.
 const STATUS_WORDS: Record<string, string> = {
   draft: "not judged yet",
   transcribing: "still being turned into text",
@@ -48,12 +49,38 @@ const STATUS_WORDS: Record<string, string> = {
   deleted: "deleted",
 };
 
-const SAVE_FAILED = "Couldn't save. What you typed is still here. Try again.";
-const FIX_SCORES = "Fix the scores marked in red first."; // TODO: wording
-const INCOMPLETE = "This draft is incomplete. Try again later."; // TODO: wording
+const SAVE_FAILED = "This didn't save. What you typed is still here. Try again.";
+// The browser's own confirm boxes show their own OK and Cancel buttons.
 const REJECT_CONFIRM =
-  "Reject this draft? This can't be undone, and the round won't be given back."; // TODO: wording
-const DELETE_CONFIRM = "Delete this round? This can't be undone, and the round won't be given back.";
+  "Reject this draft? Its audio will be deleted. The round still counts towards your plan.";
+const DELETE_CONFIRM =
+  "Delete this round? This removes its motion, team and speaker names, transcripts, scores, feedback and decision, and its audio if we still have it. You can't download its PDF again, but any PDF you already downloaded stays on your device. This can't be undone, and the round still counts towards your plan.";
+const REVIEW_TITLE = "Needs full review";
+const REVIEW_INTRO = "Check these before you approve:";
+const TICK = "My style scores cover this.";
+const TICK_AGAIN = "You changed a score or the call. Tick again if your style scores still cover the gap.";
+const REPLIES_HALF = "Replies count half.";
+const NOTHING_TO_CHECK = "Nothing flagged for you to check.";
+const WRITE_DECISION = "Write a decision to approve.";
+const GAP_IMPOSSIBLE_SHORT =
+  "The gap is 28 or more, so no style scores can cover it. Change the call or a score.";
+const behind = (other: string, called: string, gap: string) =>
+  `${other} leads by ${gap} on content and strategy. For ${called} to win, your style scores must put ${called} more than ${gap} ahead of ${other}.`;
+const level = (prop: string, opp: string, called: string, other: string) =>
+  `${prop} and ${opp} are level on content and strategy. For ${called} to win, your style scores must put ${called} ahead of ${other}.`;
+const impossibleGap = (other: string, gap: string) =>
+  `${other} leads by ${gap} on content and strategy. Style can move a team by at most 28 points, so no style scores can cover this. Change the call or a score to approve.`;
+const needTick = (called: string) =>
+  `${called} isn't ahead on content and strategy. Tick "My style scores cover this" to approve.`;
+const changedCall = (called: string, other: string) =>
+  `You changed the call to ${called}. The decision text argued for ${other}, so it has been cleared. Write a new decision. The AI's version is beside the box.`;
+const toldJudge = (n: number, code: string) =>
+  `Speech ${n} (${code}) told the judge how to decide. Debrief ignored it. Check the call.`;
+const sumLine = (team: string, sum: string) => `${team}: content and strategy ${sum}`;
+
+// TODO: wording. Not in WORDING.md.
+const FIX_SCORES = "Fix the scores marked in red first.";
+const INCOMPLETE = "This draft is incomplete. Try again later.";
 
 type RoundRow = {
   status: string;
@@ -142,6 +169,8 @@ export default function ReviewView() {
   const [decision, setDecision] = useState("");
   const [teamFb, setTeamFb] = useState<Record<Side, string>>({ prop: "", opp: "" });
   const [ticked, setTicked] = useState(false);
+  // True when a score or call change has just cleared the tick.
+  const [tickCleared, setTickCleared] = useState(false);
 
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
@@ -184,19 +213,19 @@ export default function ReviewView() {
   }, [id]);
 
   const backLink = (
-    <Link href={`/rounds/${id}`} className="underline">
+    <Link href={`/rounds/${id}`} className="link">
       Back to the round
     </Link>
   );
 
-  if (loadState === "loading") return <p>Loading…</p>;
+  if (loadState === "loading") return <p className="text-neutral-600">Loading…</p>;
   if (loadState === "notfound") {
-    return <h1 className="text-xl font-semibold">Round not found</h1>;
+    return <h1 className="text-2xl font-bold tracking-tight">Round not found</h1>;
   }
   if (loadState === "error" || !round) {
     return (
       <>
-        <p role="alert" className="text-red-700">
+        <p role="alert" className="rounded-xl bg-red-50 p-4 text-red-800">
           We couldn&apos;t load this round. Refresh the page to try again.
         </p>
         <p className="mt-4">{backLink}</p>
@@ -206,7 +235,7 @@ export default function ReviewView() {
   if (isEmptyOutput(round.ai_output)) {
     return (
       <>
-        <h1 className="mb-2 text-xl font-semibold">No draft yet</h1>
+        <h1 className="mb-2 text-2xl font-bold tracking-tight">No draft yet</h1>
         <p>{backLink}</p>
       </>
     );
@@ -259,9 +288,9 @@ export default function ReviewView() {
 
   let approveBlock = "";
   if (!allValid) approveBlock = FIX_SCORES;
-  else if (impossible) approveBlock = "No style scores can cover this gap. Change the call or a score.";
-  else if (needsTick && !ticked) approveBlock = "Tick 'My style scores cover this' first.";
-  else if (decision.trim() === "") approveBlock = "Write the decision text first.";
+  else if (impossible) approveBlock = GAP_IMPOSSIBLE_SHORT;
+  else if (needsTick && !ticked) approveBlock = called ? needTick(teamName(called)) : "";
+  else if (decision.trim() === "") approveBlock = WRITE_DECISION;
 
   // ---- Saving and actions --------------------------------------------------
 
@@ -323,7 +352,8 @@ export default function ReviewView() {
   function showFailure(r: Exclude<DecisionResult, { ok: true }>, retry: RetryAction) {
     setNotice({
       tone: "error",
-      text: r.message,
+      // {called} in a 409 message is the called team's name.
+      text: r.message.replace("{called}", called ? teamName(called) : ""),
       kind: r.kind === "plain" ? undefined : r.kind,
       retry: r.kind === "retry" ? retry : undefined,
     });
@@ -338,6 +368,7 @@ export default function ReviewView() {
   function onChangeCall() {
     if (!called) return;
     const newCall = other(called);
+    const wasTicked = ticked;
     run(async () => {
       if (!(await save())) return;
       const r = await sendDecision(id, "change_call", { new_call: newCall });
@@ -345,12 +376,10 @@ export default function ReviewView() {
       const data = await fetchRound(id);
       if (data.state === "ok") {
         apply(data);
-        setNotice({
-          tone: "ok",
-          // TODO: wording
-          text: `The call is now ${teamName(newCall)}. The old decision text argued for ${teamName(called)}, so write a new one.`,
-        });
+        if (wasTicked) setTickCleared(true);
+        setNotice({ tone: "ok", text: changedCall(teamName(newCall), teamName(called)) });
       } else {
+        // TODO: wording. Not in WORDING.md.
         setNotice({ tone: "ok", text: "The call was changed. Refresh the page to see it." });
       }
     });
@@ -401,6 +430,7 @@ export default function ReviewView() {
 
   function setScore(position: number, kind: ScoreKind, value: string) {
     setScores((prev) => ({ ...prev, [position]: { ...prev[position], [kind]: value } }));
+    if (ticked) setTickCleared(true);
     setTicked(false); // the tick covers one gap only
   }
 
@@ -410,9 +440,9 @@ export default function ReviewView() {
 
   // ---- The page --------------------------------------------------------------
 
-  const box = "w-full rounded border border-gray-400 p-2 text-base";
-  const readOnlyBox = "bg-gray-50";
-  const card = "mt-4 rounded border border-gray-300 p-3";
+  const box = "field";
+  const readOnlyBox = "bg-neutral-50 text-neutral-700";
+  const card = "card mt-4";
   const heading = "mt-8 mb-2 text-lg font-semibold";
 
   const ignored = out.flags.ignored_instructions;
@@ -425,28 +455,40 @@ export default function ReviewView() {
 
   return (
     <>
-      <h1 className="text-xl font-semibold">Review the draft</h1>
-      {round.motion && <p className="mt-1 text-sm">{round.motion}</p>}
+      <h1 className="text-2xl font-bold tracking-tight">Review the draft</h1>
+      {round.motion && <p className="mt-1 break-words text-neutral-600">{round.motion}</p>}
       <p className="mt-2">{backLink}</p>
 
       {!editableStatus && (
-        <p className="mt-4 rounded border border-gray-400 p-3">
+        <p className="mt-4 rounded-xl border border-neutral-300 bg-neutral-100 p-4">
           This round is {STATUS_WORDS[round.status] ?? "not open for review"}, so it can&apos;t be
           changed here. {backLink}
         </p>
       )}
 
       {round.needs_full_review && (
-        <div role="alert" className="mt-4 rounded border-2 border-amber-600 bg-amber-50 p-3">
-          <p className="font-semibold">Needs full review</p>
-          {round.review_reason && <p className="mt-1">{round.review_reason}</p>}
+        <div role="alert" className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-4">
+          <p className="font-semibold">{REVIEW_TITLE}</p>
+          <p className="mt-1">{REVIEW_INTRO}</p>
+          {round.review_reason && (
+            <ul className="mt-2 list-disc space-y-1 pl-5">
+              {round.review_reason
+                .split(/; |\r?\n/)
+                .filter((line) => line.trim() !== "")
+                .map((line, i) => (
+                  <li key={i} className="break-words">
+                    {line}
+                  </li>
+                ))}
+            </ul>
+          )}
         </div>
       )}
 
       {/* The call */}
       <section className="mt-4">
         {incomplete ? (
-          <p role="alert" className="rounded border-2 border-red-700 p-3 text-red-700">
+          <p role="alert" className="rounded-xl border border-red-300 bg-red-50 p-4 text-red-800">
             {INCOMPLETE}
           </p>
         ) : (
@@ -493,10 +535,10 @@ export default function ReviewView() {
           {out.clashes.map((c, i) => (
             <div
               key={i}
-              className={`${card} ${out.deciding_clash === i + 1 ? "border-2 border-black" : ""}`}
+              className={`${card} ${out.deciding_clash === i + 1 ? "border-2 border-neutral-900" : ""}`}
             >
               {out.deciding_clash === i + 1 && (
-                <p className="mb-1 inline-block rounded bg-black px-2 py-0.5 text-sm text-white">
+                <p className="mb-2 inline-block rounded-full bg-neutral-900 px-3 py-0.5 text-sm text-white">
                   Deciding clash
                 </p>
               )}
@@ -536,8 +578,8 @@ export default function ReviewView() {
               {c.quotes.length > 0 && (
                 <ul className="mt-2 flex flex-col gap-2">
                   {c.quotes.map((q, j) => (
-                    <li key={j} className="border-l-4 border-gray-300 pl-2">
-                      <span className="text-sm">{nameFor(q.position)}</span>
+                    <li key={j} className="break-words border-l-4 border-neutral-300 pl-3">
+                      <span className="text-sm text-neutral-600">{nameFor(q.position)}</span>
                       <br />“{q.text}”
                     </li>
                   ))}
@@ -549,13 +591,17 @@ export default function ReviewView() {
       )}
 
       {/* Check me here */}
-      {out.check_me.length > 0 && (
-        <section>
-          <h2 className={heading}>Check me here</h2>
+      <section>
+        <h2 className={heading}>Check me here</h2>
+        {out.check_me.length === 0 ? (
+          <p className="text-neutral-600">{NOTHING_TO_CHECK}</p>
+        ) : (
           <ol className="flex flex-col gap-3">
             {out.check_me.map((c, i) => (
-              <li key={i} className={card.replace("mt-4 ", "")}>
-                {c.position !== null && <p className="text-sm">{nameFor(c.position)}</p>}
+              <li key={i} className="card break-words">
+                {c.position !== null && (
+                  <p className="text-sm text-neutral-600">{nameFor(c.position)}</p>
+                )}
                 {c.quote && <p className="mt-1">“{c.quote}”</p>}
                 {c.why && <p className="mt-1">{c.why}</p>}
                 {c.could_change_winner && (
@@ -564,27 +610,26 @@ export default function ReviewView() {
               </li>
             ))}
           </ol>
-        </section>
-      )}
+        )}
+      </section>
 
       {/* Flags */}
       {ignored.length > 0 && (
-        <section className="mt-6 rounded border-2 border-red-700 p-3">
-          {ignored.map((entry, i) => {
-            const n = typeof entry === "number" ? nameFor(entry) : flagText(entry, nameFor);
-            return (
-              <p key={i} className={i > 0 ? "mt-1" : ""}>
-                Speech {n} tried to tell the judge what to do. Debrief ignored it and flagged the
-                round.
-              </p>
-            );
-          })}
+        <section className="mt-6 rounded-xl border border-red-300 bg-red-50 p-4">
+          {ignored.map((entry, i) => (
+            <p key={i} className={`break-words ${i > 0 ? "mt-1" : ""}`}>
+              {typeof entry === "number"
+                ? toldJudge(entry, codeFor(entry))
+                : // TODO: wording. Not in WORDING.md: an entry that isn't a speech number.
+                  `Speech ${flagText(entry, nameFor)} tried to tell the judge what to do. Debrief ignored it and flagged the round.`}
+            </p>
+          ))}
         </section>
       )}
       {otherFlags.map((f) => (
         <section key={f.title} className="mt-4">
           <h3 className="font-semibold">{f.title}</h3>
-          <ul className="list-disc pl-5">
+          <ul className="list-disc pl-5 break-words">
             {f.items
               .map((item) => flagText(item, nameFor))
               .filter((t) => t)
@@ -623,7 +668,9 @@ export default function ReviewView() {
                 </label>
               ))}
             </div>
-            {out.score_reasons[p] && <p className="mt-2 text-sm">{out.score_reasons[p]}</p>}
+            {out.score_reasons[p] && (
+              <p className="mt-2 text-sm text-neutral-600">{out.score_reasons[p]}</p>
+            )}
 
             <label className="mt-3 block">
               <span className="text-sm font-semibold">What worked</span>
@@ -666,34 +713,39 @@ export default function ReviewView() {
       {/* Content and strategy, and the style-gap check */}
       <section className={card}>
         <h2 className="font-semibold">Content and strategy</h2>
-        <p className="mt-1">
-          {teamName("prop")}: {sums ? formatNumber(sums.prop) : "—"}
-        </p>
-        <p>
-          {teamName("opp")}: {sums ? formatNumber(sums.opp) : "—"}
-        </p>
+        <p className="mt-1">{sumLine(teamName("prop"), sums ? formatNumber(sums.prop) : "—")}</p>
+        <p>{sumLine(teamName("opp"), sums ? formatNumber(sums.opp) : "—")}</p>
+        <p className="mt-1 text-sm text-neutral-600">{REPLIES_HALF}</p>
         {canEdit && called && gap !== null && needsTick && (
-          <div className="mt-3 rounded border-2 border-amber-600 bg-amber-50 p-3">
+          <div className="mt-3 rounded-xl border border-amber-300 bg-amber-50 p-4">
             <p>
-              {teamName(other(called))} leads by {formatNumber(gap)} on content and strategy. For{" "}
-              {teamName(called)} to win, your style scores must put {teamName(called)} more than{" "}
-              {formatNumber(gap)} ahead of {teamName(other(called))}.
+              {gap === 0
+                ? level(teamName("prop"), teamName("opp"), teamName(called), teamName(other(called)))
+                : behind(teamName(other(called)), teamName(called), formatNumber(gap))}
             </p>
+            {tickCleared && !ticked && (
+              <p role="status" className="mt-2 font-semibold">
+                {TICK_AGAIN}
+              </p>
+            )}
             <label className="mt-3 flex items-center gap-3">
               <input
                 type="checkbox"
                 checked={ticked}
                 disabled={busy}
-                onChange={(e) => setTicked(e.target.checked)}
-                className="h-6 w-6"
+                onChange={(e) => {
+                  setTicked(e.target.checked);
+                  if (e.target.checked) setTickCleared(false);
+                }}
+                className="h-6 w-6 shrink-0"
               />
-              <span>My style scores cover this.</span>
+              <span>{TICK}</span>
             </label>
           </div>
         )}
-        {canEdit && gap !== null && impossible && (
-          <p role="alert" className="mt-3 rounded border-2 border-red-700 p-3 text-red-700">
-            No style scores can cover a gap of {formatNumber(gap)}. Change the call or a score.
+        {canEdit && called && gap !== null && impossible && (
+          <p role="alert" className="mt-3 rounded-xl border border-red-300 bg-red-50 p-4 text-red-800">
+            {impossibleGap(teamName(other(called)), formatNumber(gap))}
           </p>
         )}
       </section>
@@ -716,7 +768,7 @@ export default function ReviewView() {
             <p className="text-sm font-semibold">
               The AI&apos;s decision{aiCall ? ` (argues for ${teamName(aiCall)})` : ""}
             </p>
-            <div className="mt-1 max-h-96 overflow-y-auto whitespace-pre-wrap rounded border border-gray-300 bg-gray-50 p-2">
+            <div className="mt-1 max-h-96 overflow-y-auto whitespace-pre-wrap break-words rounded-lg border border-neutral-300 bg-neutral-50 p-3">
               {out.decision_text}
             </div>
           </div>
@@ -741,13 +793,15 @@ export default function ReviewView() {
           {notice && (
             <div
               role={notice.tone === "error" ? "alert" : "status"}
-              className={`rounded border-2 p-3 ${
-                notice.tone === "error" ? "border-red-700 text-red-700" : "border-green-700 text-green-800"
+              className={`rounded-xl border p-4 ${
+                notice.tone === "error"
+                  ? "border-red-300 bg-red-50 text-red-800"
+                  : "border-green-300 bg-green-50 text-green-900"
               }`}
             >
               <p>{notice.text}</p>
               {notice.kind === "signin" && (
-                <Link href="/signin" className="mt-2 inline-block underline">
+                <Link href="/signin" className="link mt-2 inline-block">
                   Sign in
                 </Link>
               )}
@@ -756,7 +810,7 @@ export default function ReviewView() {
                   type="button"
                   disabled={busy}
                   onClick={() => notice.retry && onRetry(notice.retry)}
-                  className="mt-2 rounded border border-current px-3 py-2 disabled:opacity-50"
+                  className="btn btn-secondary mt-2"
                 >
                   Try again
                 </button>
@@ -770,7 +824,7 @@ export default function ReviewView() {
                 type="button"
                 disabled={busy}
                 onClick={onSave}
-                className="rounded border-2 border-black px-4 py-3 disabled:opacity-50"
+                className="btn btn-secondary"
               >
                 {busy ? "Working…" : "Save changes"}
               </button>
@@ -778,7 +832,7 @@ export default function ReviewView() {
                 type="button"
                 disabled={busy}
                 onClick={onChangeCall}
-                className="rounded border border-gray-500 px-4 py-3 disabled:opacity-50"
+                className="btn btn-secondary"
               >
                 Change the call to {teamName(other(called))}
               </button>
@@ -786,16 +840,16 @@ export default function ReviewView() {
                 type="button"
                 disabled={busy || !!approveBlock}
                 onClick={onApprove}
-                className="rounded bg-black px-4 py-3 text-white disabled:opacity-40"
+                className="btn btn-primary"
               >
                 Approve
               </button>
-              {approveBlock && <p className="text-sm">{approveBlock}</p>}
+              {approveBlock && <p className="-mt-1 text-sm text-neutral-700">{approveBlock}</p>}
               <button
                 type="button"
                 disabled={busy}
                 onClick={onReject}
-                className="rounded border border-gray-500 px-4 py-3 disabled:opacity-50"
+                className="btn btn-secondary"
               >
                 Reject
               </button>
@@ -805,7 +859,7 @@ export default function ReviewView() {
             type="button"
             disabled={busy}
             onClick={onDelete}
-            className="rounded border border-red-700 px-4 py-3 text-red-700 disabled:opacity-50"
+            className="btn btn-danger"
           >
             Delete
           </button>

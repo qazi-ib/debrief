@@ -3,11 +3,12 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
-import { POSITIONS, speechName } from "@/lib/positions";
+import { POSITIONS, codeFor, speechName } from "@/lib/positions";
 import { sendStart } from "@/lib/start";
 import PlanLimitBox from "@/components/PlanLimitBox";
 
-// TODO: wording. Every message on this page is a placeholder until WORDING.md.
+// Umair's wording from WORDING.md ("New round page") where it has a line.
+// Strings marked TODO: wording are not in WORDING.md and are still placeholders.
 
 const MAX_BYTES = 50 * 1024 * 1024;
 const ACCEPT = "audio/*,.mp3,.m4a,.wav,.aac";
@@ -16,8 +17,13 @@ type UploadState = "waiting" | "uploading" | "done" | "failed";
 type Phase = "form" | "saving" | "uploading" | "starting" | "limit";
 type Limit = { used: number | null; limit: number | null; resetsOn: string | null };
 
-const TEST_DEBATE_TITLE = "No recording? Download our test debate";
-const TEST_DEBATE_HOW = "Download all 8, then attach each one to its speech below.";
+const TEST_DEBATE_TITLE = "No recording? Download our test debate.";
+const TEST_DEBATE_HOW = "Upload the 8 files here like any round. It counts as one of your rounds.";
+const CONSENT = "I have permission to record these speakers.";
+const CONSENT_LINK = "How we use the recordings";
+const TICK_FIRST = "Tick the permission box to judge this round.";
+// TODO: wording. Not in WORDING.md: the one-recording tip, the Start judging
+// button after an upgrade, the upload states and the save and upload errors.
 const ONE_RECORDING =
   "Only have one recording of the whole debate? Debrief needs one file per speech. Cut it into 8 parts first (Audacity is free), save each as MP3, and attach them here.";
 const START = "Start judging";
@@ -31,8 +37,10 @@ const TEST_FILES = POSITIONS.map(({ position, code, label }) => {
   return { position, label, name, url: data.publicUrl };
 });
 
-function checkFile(file: File): string {
-  if (!file.type.startsWith("audio/")) return "This isn't an audio file.";
+function checkFile(file: File, i: number): string {
+  if (!file.type.startsWith("audio/")) {
+    return `${file.name} isn't an audio file. Choose an audio file for speech ${i + 1} (${codeFor(i + 1)}).`;
+  }
   if (file.size >= MAX_BYTES) return "This file is over 50 MB. Save it as MP3 and try again.";
   return "";
 }
@@ -106,7 +114,7 @@ export default function NewRoundPage() {
   }
 
   function pickFile(i: number, file: File | null) {
-    const problem = file ? checkFile(file) : "";
+    const problem = file ? checkFile(file, i) : "";
     setFiles((prev) => prev.map((f, j) => (j === i ? (problem ? null : file) : f)));
     setFileErrors((prev) => prev.map((e, j) => (j === i ? problem : e)));
   }
@@ -264,16 +272,16 @@ export default function NewRoundPage() {
 
   return (
     <>
-      <h1 className="mb-4 text-xl font-semibold">New round</h1>
+      <h1 className="mb-4 text-2xl font-bold tracking-tight">New round</h1>
 
       {!locked && (
-        <section className="mb-6 rounded border p-3">
+        <section className="card mb-6">
           <h2 className="font-semibold">{TEST_DEBATE_TITLE}</h2>
-          <p className="mt-1 text-sm">{TEST_DEBATE_HOW}</p>
-          <ul className="mt-1 flex flex-col">
+          <p className="mt-1 text-sm text-neutral-600">{TEST_DEBATE_HOW}</p>
+          <ul className="mt-2 grid grid-cols-1 gap-x-4 sm:grid-cols-2">
             {TEST_FILES.map((f) => (
               <li key={f.position}>
-                <a href={f.url} download={f.name} className="inline-block py-2 underline">
+                <a href={f.url} download={f.name} className="link inline-block py-2">
                   {f.label}
                 </a>
               </li>
@@ -289,76 +297,77 @@ export default function NewRoundPage() {
         }}
         className="flex flex-col gap-4"
       >
-        <fieldset disabled={locked} className="flex flex-col gap-4">
-          <label className="flex flex-col gap-1">
+        <fieldset disabled={locked} className="card flex min-w-0 flex-col gap-4">
+          <label className="flex flex-col gap-1 font-medium">
             Motion
             <textarea
               required
               rows={2}
               value={motion}
               onChange={(e) => setMotion(e.target.value)}
-              className="border p-2"
+              className="field"
             />
           </label>
-          <label className="flex flex-col gap-1">
+          <label className="flex flex-col gap-1 font-medium">
             Info slide (optional)
             <textarea
               rows={3}
               value={infoSlide}
               onChange={(e) => setInfoSlide(e.target.value)}
-              className="border p-2"
+              className="field"
             />
           </label>
-          <label className="flex flex-col gap-1">
+          <label className="flex flex-col gap-1 font-medium">
             Prop team name
             <input
               required
               value={propTeam}
               onChange={(e) => setPropTeam(e.target.value)}
-              className="border p-2"
+              className="field"
             />
           </label>
-          <label className="flex flex-col gap-1">
+          <label className="flex flex-col gap-1 font-medium">
             Opp team name
             <input
               required
               value={oppTeam}
               onChange={(e) => setOppTeam(e.target.value)}
-              className="border p-2"
+              className="field"
             />
           </label>
 
-          <h2 className="mt-2 font-semibold">Speakers, in speaking order</h2>
+          <h2 className="mt-2 text-lg font-semibold">Speakers, in speaking order</h2>
           {POSITIONS.map(({ position, label }, i) => (
-            <div key={position} className="flex flex-col gap-1 border-t pt-3">
-              <label className="flex flex-col gap-1">
+            <div key={position} className="flex flex-col gap-2 border-t border-neutral-200 pt-4">
+              <label className="flex flex-col gap-1 font-medium">
                 {label}: first name
                 <input
                   required
                   autoComplete="off"
                   value={names[i]}
                   onChange={(e) => setName(i, e.target.value)}
-                  className="border p-2"
+                  className="field"
                 />
               </label>
-              <label className="flex flex-col gap-1">
+              <label className="flex flex-col gap-1 font-medium">
                 Audio file
                 <input
                   type="file"
                   accept={ACCEPT}
                   onChange={(e) => pickFile(i, e.target.files?.[0] ?? null)}
+                  className="w-full min-w-0 text-sm font-normal file:mr-3 file:rounded-lg file:border file:border-neutral-400 file:bg-white file:px-3 file:py-2 file:font-semibold"
                 />
               </label>
               {fileErrors[i] && (
-                <p role="alert" className="text-red-700">
+                <p role="alert" className="break-words rounded-lg bg-red-50 p-2 text-sm text-red-800">
                   {fileErrors[i]}
                 </p>
               )}
             </div>
           ))}
-          <p className="border-t pt-3 text-sm text-gray-700">{ONE_RECORDING}</p>
+          <p className="border-t border-neutral-200 pt-4 text-sm text-neutral-600">{ONE_RECORDING}</p>
 
-          <h2 className="mt-2 font-semibold">Settings</h2>
+          <h2 className="mt-2 text-lg font-semibold">Settings</h2>
           <fieldset className="flex flex-col gap-1">
             <legend>Fixes per speaker</legend>
             <div className="flex gap-4">
@@ -431,27 +440,26 @@ export default function NewRoundPage() {
               className="mt-1"
             />
             <span>
-              I have permission to record these speakers.{" "}
-              <a href="/privacy" target="_blank" rel="noopener" className="underline">
-                Privacy
+              {CONSENT}{" "}
+              <a href="/privacy" target="_blank" rel="noopener" className="link">
+                {CONSENT_LINK}
               </a>
             </span>
           </label>
         </fieldset>
 
         {!locked && (
-          <button
-            type="submit"
-            disabled={!complete}
-            className="border p-3 font-semibold disabled:opacity-40"
-          >
+          <button type="submit" disabled={!complete} className="btn btn-primary w-full">
             Judge
           </button>
+        )}
+        {!locked && consentAt === null && (
+          <p className="-mt-2 text-sm text-neutral-600">{TICK_FIRST}</p>
         )}
       </form>
 
       {showProgress && (
-        <section className="mt-6 flex flex-col gap-2 border-t pt-4" aria-live="polite">
+        <section className="card mt-6 flex flex-col gap-2" aria-live="polite">
           <h2 className="font-semibold">Progress</h2>
           <p>
             {phase === "saving" && "Saving the ballot…"}
@@ -460,9 +468,9 @@ export default function NewRoundPage() {
             {phase === "limit" && "Ballot and recordings saved. Judging hasn't started."}
             {phase === "form" && roundId && "Ballot saved."}
           </p>
-          <ul className="flex flex-col gap-1">
+          <ul className="flex flex-col gap-1 text-sm">
             {POSITIONS.map(({ position }, i) => (
-              <li key={position}>
+              <li key={position} className="break-words">
                 {speechName(position, names[i].trim())}: {UPLOAD_WORDS[uploads[i]]}
               </li>
             ))}
@@ -471,7 +479,7 @@ export default function NewRoundPage() {
       )}
 
       {error && (
-        <p role="alert" className="mt-4 text-red-700">
+        <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-red-800">
           {error}
         </p>
       )}
@@ -490,7 +498,7 @@ export default function NewRoundPage() {
               type="button"
               onClick={startAgain}
               disabled={restarting}
-              className="rounded bg-black px-4 py-3 font-semibold text-white disabled:opacity-60"
+              className="btn btn-primary"
             >
               {restarting ? STARTING : START}
             </button>
@@ -502,7 +510,7 @@ export default function NewRoundPage() {
         <button
           type="button"
           onClick={() => send(uploads)}
-          className="mt-3 border p-3 font-semibold"
+          className="btn btn-secondary mt-3 w-full"
         >
           {speechesSaved ? "Upload again" : "Try again"}
         </button>

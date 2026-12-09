@@ -15,8 +15,11 @@ import { karachiDate, karachiDayMonth } from "@/lib/time";
 import { sendDecision, type DecisionResult } from "@/lib/decision";
 import DownloadPdfButton from "@/components/DownloadPdfButton";
 
-// TODO: wording. Every message on this page is a placeholder until WORDING.md.
+// Umair's wording from WORDING.md ("Your rounds", "Delete confirm", "Empty
+// pages") where it has a line. Strings marked TODO: wording are not in
+// WORDING.md and are still placeholders.
 
+// TODO: wording. WORDING.md gives only "Deleted"; the rest are placeholders.
 const STATUS_WORDS: Record<string, string> = {
   draft: "Draft",
   transcribing: "Writing out the speeches",
@@ -35,19 +38,24 @@ const DELETABLE = ["ready", "needs_review", "approved", "rejected", "failed", "c
 // Still on their way: the round page shows progress (and the 10-minute rule).
 const IN_PROGRESS = ["draft", "transcribing", "judging"];
 
+const UPGRADE = "Upgrade to Coach";
+// The browser's own confirm boxes show their own OK and Cancel buttons.
+const UPGRADE_CONFIRM =
+  "Move to the Coach plan: 12 rounds a month. This is test mode, so no payment is taken.";
+const COACH_PLAN = "You're on the Coach plan.";
+const EMPTY = "No rounds yet. Start a new round, or download our test debate to try Debrief.";
+const EMPTY_LINK = "New round";
+const DELETED_ROUND = "Deleted";
+const DELETE_CONFIRM =
+  "Delete this round? This removes its motion, team and speaker names, transcripts, scores, feedback and decision, and its audio if we still have it. You can't download its PDF again, but any PDF you already downloaded stays on your device. This can't be undone, and the round still counts towards your plan.";
+
+// TODO: wording. Not in WORDING.md.
 const PLAN_ERROR = "Couldn't load your plan.";
 const NO_LIMIT = "No limit";
-const UPGRADE = "Upgrade to Coach";
 const UPGRADING = "Upgrading…";
-const TEST_MODE = "Test mode: no payment is taken.";
 const UPGRADE_FAILED = "Couldn't upgrade. Nothing was charged. Try again.";
-const COACH_PLAN = "Coach plan: 12 rounds a month";
 const ROUNDS_ERROR = "Couldn't load your rounds. Check your internet and try again.";
-const EMPTY = "No rounds yet.";
-const EMPTY_LINK = "Start your first one.";
 const NO_MOTION = "No motion written";
-const DELETED_ROUND = "Deleted round";
-const DELETE_CONFIRM = "Delete this round? This can't be undone, and the round won't be given back.";
 
 type Meter =
   | { state: "loading" }
@@ -127,7 +135,7 @@ async function fetchRounds(): Promise<Rounds> {
 function meterText(m: Extract<Meter, { state: "ok" }>): string {
   if (m.limit === null) return NO_LIMIT;
   const back = karachiDayMonth(m.resetsOn);
-  return back ? `${m.used} of ${m.limit} used, back on ${back}` : `${m.used} of ${m.limit} used`;
+  return back ? `${m.used} of ${m.limit} used, back on ${back}.` : `${m.used} of ${m.limit} used.`;
 }
 
 export default function RoundsView() {
@@ -220,11 +228,11 @@ export default function RoundsView() {
 
   return (
     <>
-      <h1 className="mb-4 text-xl font-semibold">Your rounds</h1>
+      <h1 className="mb-4 text-2xl font-bold tracking-tight">Your rounds</h1>
 
       {/* Plan meter */}
-      <section className="mb-6 rounded border p-3">
-        {meter.state === "loading" && <p>Loading your plan…</p>}
+      <section className="card mb-6">
+        {meter.state === "loading" && <p className="text-neutral-600">Loading your plan…</p>}
         {meter.state === "ok" && <p className="text-lg font-semibold">{meterText(meter)}</p>}
         {planError && <p role="alert">{PLAN_ERROR}</p>}
 
@@ -232,13 +240,14 @@ export default function RoundsView() {
           <div className="mt-3 flex flex-col items-start gap-1">
             <button
               type="button"
-              onClick={onUpgrade}
+              onClick={() => {
+                if (window.confirm(UPGRADE_CONFIRM)) onUpgrade();
+              }}
               disabled={upgrading}
-              className="rounded bg-black px-4 py-3 font-semibold text-white disabled:opacity-60"
+              className="btn btn-primary"
             >
               {upgrading ? UPGRADING : UPGRADE}
             </button>
-            <p className="text-sm text-gray-700">{TEST_MODE}</p>
           </div>
         )}
         {plan.state === "ok" && plan.plan === "coach" && <p className="mt-2">{COACH_PLAN}</p>}
@@ -250,24 +259,24 @@ export default function RoundsView() {
       </section>
 
       {/* Rounds */}
-      {rounds.state === "loading" && <p>Loading your rounds…</p>}
+      {rounds.state === "loading" && <p className="text-neutral-600">Loading your rounds…</p>}
 
       {rounds.state === "error" && (
         <div role="alert" className="flex flex-col items-start gap-2">
           <p>{ROUNDS_ERROR}</p>
-          <button type="button" onClick={reloadRounds} className="rounded border px-3 py-2">
+          <button type="button" onClick={reloadRounds} className="btn btn-secondary">
             Try again
           </button>
         </div>
       )}
 
       {rounds.state === "ok" && rounds.rows.length === 0 && (
-        <p>
-          {EMPTY}{" "}
-          <Link href="/new" className="underline">
+        <div className="card flex flex-col items-start gap-4">
+          <p>{EMPTY}</p>
+          <Link href="/new" className="btn btn-primary">
             {EMPTY_LINK}
           </Link>
-        </p>
+        </div>
       )}
 
       {rounds.state === "ok" && rounds.rows.length > 0 && (
@@ -277,7 +286,7 @@ export default function RoundsView() {
 
             if (row.status === "deleted") {
               return (
-                <li key={row.id} className="rounded border p-3 text-gray-600">
+                <li key={row.id} className="card text-neutral-500">
                   <p>{DELETED_ROUND}</p>
                   {date && <p className="text-sm">{date}</p>}
                 </li>
@@ -289,9 +298,9 @@ export default function RoundsView() {
             const words = STATUS_WORDS[row.status] ?? row.status;
 
             return (
-              <li key={row.id} className="rounded border p-3">
+              <li key={row.id} className="card">
                 <p className="font-semibold break-words">{row.motion?.trim() || NO_MOTION}</p>
-                <p className="mt-1 text-sm text-gray-700">
+                <p className="mt-1 text-sm text-neutral-600">
                   {date ? `${date} · ` : ""}
                   {words}
                 </p>
@@ -300,18 +309,18 @@ export default function RoundsView() {
                   {(row.status === "ready" || row.status === "needs_review") && (
                     <Link
                       href={`/rounds/${row.id}/review`}
-                      className="rounded bg-black px-4 py-3 font-semibold text-white"
+                      className="btn btn-primary"
                     >
                       Review
                     </Link>
                   )}
                   {row.status === "failed" && (
-                    <Link href={`/rounds/${row.id}`} className="rounded border-2 border-black px-4 py-3">
+                    <Link href={`/rounds/${row.id}`} className="btn btn-secondary">
                       See what went wrong
                     </Link>
                   )}
                   {IN_PROGRESS.includes(row.status) && (
-                    <Link href={`/rounds/${row.id}`} className="px-1 py-3 underline">
+                    <Link href={`/rounds/${row.id}`} className="link px-1 py-3">
                       See progress
                     </Link>
                   )}
@@ -321,7 +330,7 @@ export default function RoundsView() {
                       type="button"
                       onClick={() => onDelete(row.id)}
                       disabled={busy}
-                      className="rounded border border-red-700 px-4 py-3 text-red-700 disabled:opacity-50"
+                      className="btn btn-danger"
                     >
                       {busy ? "Deleting…" : "Delete"}
                     </button>
@@ -329,10 +338,10 @@ export default function RoundsView() {
                 </div>
 
                 {failure && (
-                  <div role="alert" className="mt-3 rounded border-2 border-red-700 p-3 text-red-700">
+                  <div role="alert" className="mt-3 rounded-lg bg-red-50 p-3 text-red-800">
                     <p>{failure.message}</p>
                     {failure.kind === "signin" && (
-                      <Link href="/signin" className="mt-2 inline-block underline">
+                      <Link href="/signin" className="link mt-2 inline-block">
                         Sign in
                       </Link>
                     )}
@@ -341,7 +350,7 @@ export default function RoundsView() {
                         type="button"
                         disabled={busy}
                         onClick={() => doDelete(row.id)}
-                        className="mt-2 rounded border border-current px-3 py-2 disabled:opacity-50"
+                        className="btn btn-secondary mt-2"
                       >
                         Try again
                       </button>

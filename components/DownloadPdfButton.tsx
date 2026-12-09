@@ -11,10 +11,11 @@
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
 
-// TODO: wording. Placeholders until WORDING.md.
+// Umair's wording (WORDING.md).
 const LABEL = "Download PDF";
+const NOT_YET = "Approve the round to download its PDF.";
+// TODO: wording. Not in WORDING.md.
 const MAKING = "Making the PDF…";
-const NOT_YET = "The PDF is ready only once the round is approved. Refresh the page.";
 const NOT_FOUND = "Round not found.";
 const FAILED = "Couldn't make the PDF. Check your internet and try again.";
 const OPEN_LINK = "Download didn't start? Open the PDF";
@@ -102,12 +103,12 @@ export default function DownloadPdfButton({
         type="button"
         onClick={makePdf}
         disabled={busy}
-        className="rounded bg-black px-4 py-3 font-semibold text-white disabled:opacity-60"
+        className="btn btn-primary"
       >
         {busy ? MAKING : LABEL}
       </button>
       {file && !busy && (
-        <a href={file.url} target="_blank" rel="noopener" className="text-sm underline">
+        <a href={file.url} target="_blank" rel="noopener" className="link text-sm">
           {OPEN_LINK}
         </a>
       )}

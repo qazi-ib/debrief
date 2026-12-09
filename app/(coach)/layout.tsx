@@ -35,23 +35,26 @@ export default function CoachLayout({ children }: { children: React.ReactNode })
   }
 
   if (!ready) {
-    return <p className="p-4">Loading…</p>;
+    return <p className="mx-auto w-full max-w-2xl p-4 text-neutral-600">Loading…</p>;
   }
 
   return (
     <>
-      <nav className="flex flex-wrap items-center gap-4 border-b p-3">
-        <Link href="/new" className="underline">
-          New round
-        </Link>
-        <Link href="/rounds" className="underline">
-          Your rounds
-        </Link>
-        <button type="button" onClick={signOut} className="ml-auto underline">
-          Sign out
-        </button>
-      </nav>
-      <main className="mx-auto w-full max-w-2xl p-4">{children}</main>
+      <header className="border-b border-neutral-200 bg-white">
+        <nav className="mx-auto flex w-full max-w-2xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 text-sm">
+          <span className="text-base font-bold tracking-tight">Debrief</span>
+          <Link href="/rounds" className="link">
+            Your rounds
+          </Link>
+          <Link href="/new" className="link">
+            New round
+          </Link>
+          <button type="button" onClick={signOut} className="link ml-auto text-neutral-700">
+            Sign out
+          </button>
+        </nav>
+      </header>
+      <main className="mx-auto w-full min-w-0 max-w-2xl px-4 pt-6">{children}</main>
     </>
   );
 }

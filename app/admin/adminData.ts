@@ -149,7 +149,7 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
 
 // "2026-12" -> "Dec 2026".
 export function monthLabel(key: string): string {
-  if (key === NO_MONTH) return "No month given"; // TODO: wording
+  if (key === NO_MONTH) return "No month given"; // TODO: wording (not in WORDING.md)
   const m = /^(\d{4})-(\d{2})$/.exec(key);
   if (!m) return key;
   const i = Number(m[2]) - 1;

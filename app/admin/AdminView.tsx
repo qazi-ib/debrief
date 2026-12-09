@@ -28,11 +28,15 @@ import {
   type RunRow,
 } from "./adminData";
 
-// TODO: wording. Every message on this page is a placeholder until WORDING.md.
+// Umair's wording (WORDING.md, "Empty pages"). {month} is the picked month.
+const NO_COACHES = (month: string) => `No coaches signed up in ${month}.`;
+const NO_COSTS = (month: string) => `No costs in ${month}.`;
+const NO_FAILURES = (month: string) => `No failed or refused runs in ${month}.`;
+
+// TODO: wording. Not in WORDING.md, so still placeholders.
 const TITLE = "Admin";
 const MONTH = "Month";
 const LOADING = "Loading…";
-const NONE = "None this month";
 const NO_LIMIT = "No limit";
 const RATES_MISSING = "Rates missing";
 const DELETED_ROUND = "Deleted round";
@@ -88,23 +92,26 @@ export default function AdminView() {
 
   return (
     <>
-      <nav className="flex flex-wrap items-center gap-4 border-b p-3">
-        <Link href="/rounds" className="underline">
-          Your rounds
-        </Link>
-        <button type="button" onClick={signOut} className="ml-auto underline">
-          Sign out
-        </button>
-      </nav>
-      <main className="mx-auto w-full min-w-0 max-w-5xl space-y-8 p-4">
+      <header className="border-b border-neutral-200 bg-white">
+        <nav className="mx-auto flex w-full max-w-5xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 text-sm">
+          <span className="text-base font-bold tracking-tight">Debrief</span>
+          <Link href="/rounds" className="link">
+            Your rounds
+          </Link>
+          <button type="button" onClick={signOut} className="link ml-auto text-neutral-700">
+            Sign out
+          </button>
+        </nav>
+      </header>
+      <main className="mx-auto w-full min-w-0 max-w-5xl space-y-8 px-4 pt-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-xl font-semibold">{TITLE}</h1>
+          <h1 className="text-2xl font-bold tracking-tight">{TITLE}</h1>
           <label className="flex items-center gap-2">
             <span>{MONTH}</span>
             <select
               value={month}
               onChange={(e) => setMonth(e.target.value)}
-              className="rounded border bg-transparent px-2 py-1"
+              className="field w-auto"
             >
               {months.map((k) => (
                 <option key={k} value={k}>
@@ -137,10 +144,10 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 // A table that scrolls sideways inside its own box, never the whole page.
 function Table({ head, children }: { head: { label: string; right?: boolean }[]; children: React.ReactNode }) {
   return (
-    <div className="max-w-full overflow-x-auto rounded border">
+    <div className="max-w-full overflow-x-auto rounded-xl border border-neutral-200 bg-white">
       <table className="w-full border-collapse text-sm">
         <thead>
-          <tr className="border-b text-left">
+          <tr className="border-b bg-neutral-50 text-left">
             {head.map((h) => (
               <th
                 key={h.label}
@@ -162,13 +169,15 @@ const numCell = `${cell} text-right tabular-nums`;
 const wrapCell = "min-w-[14rem] max-w-[24rem] px-2 py-2 align-top break-words";
 
 function Status<T>({ state, view }: { state: State<T>; view: string }) {
-  if (state.ok === "loading") return <p>{LOADING}</p>;
-  if (state.ok === false) return <p className="text-red-700 dark:text-red-400">{cantRead(view, state.message)}</p>;
+  if (state.ok === "loading") return <p className="text-neutral-600">{LOADING}</p>;
+  if (state.ok === false) {
+    return <p className="break-words rounded-lg bg-red-50 p-3 text-red-800">{cantRead(view, state.message)}</p>;
+  }
   return null;
 }
 
-function Empty() {
-  return <p className="text-neutral-600 dark:text-neutral-400">{NONE}</p>;
+function Empty({ text }: { text: string }) {
+  return <p className="card text-neutral-600">{text}</p>;
 }
 
 // ---------- 1. Coaches ----------
@@ -185,7 +194,7 @@ function CoachesTable({ state, month }: { state: State<CoachRow>; month: string 
       <Status state={state} view="admin_coaches" />
       {state.ok === true &&
         (rows.length === 0 ? (
-          <Empty />
+          <Empty text={NO_COACHES(monthLabel(month))} />
         ) : (
           <Table
             head={[
@@ -242,7 +251,7 @@ function CostTable({
       <Status state={state} view="ai_runs_costed" />
       {state.ok === true &&
         (lines.length === 0 ? (
-          <Empty />
+          <Empty text={NO_COSTS(monthLabel(month))} />
         ) : (
           <Table
             head={[
@@ -259,7 +268,7 @@ function CostTable({
                 <td className={numCell}>{rs(l.transcription)}</td>
                 <td className={numCell}>{rs(l.model)}</td>
                 <td className={numCell}>{rs(l.total)}</td>
-                <td className={`${cell} text-amber-700 dark:text-amber-400`}>
+                <td className={`${cell} text-amber-800`}>
                   {l.ratesMissing ? RATES_MISSING : ""}
                 </td>
               </tr>
@@ -269,7 +278,7 @@ function CostTable({
               <td className={numCell}>{rs(sum.transcription)}</td>
               <td className={numCell}>{rs(sum.model)}</td>
               <td className={numCell}>{rs(sum.total)}</td>
-              <td className={`${cell} text-amber-700 dark:text-amber-400`}>
+              <td className={`${cell} text-amber-800`}>
                 {sum.ratesMissing ? RATES_MISSING : ""}
               </td>
             </tr>
@@ -293,7 +302,7 @@ function FailuresTable({ state, month }: { state: State<FailureRow>; month: stri
       <Status state={state} view="admin_failures" />
       {state.ok === true &&
         (rows.length === 0 ? (
-          <Empty />
+          <Empty text={NO_FAILURES(monthLabel(month))} />
         ) : (
           <Table
             head={[

@@ -13,50 +13,56 @@ import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
-import { speechName } from "@/lib/positions";
+import { codeFor, speechName } from "@/lib/positions";
 import { karachiDateTime } from "@/lib/time";
 import { sendDecision } from "@/lib/decision";
 import { sendStart } from "@/lib/start";
 import DownloadPdfButton from "@/components/DownloadPdfButton";
 import PlanLimitBox from "@/components/PlanLimitBox";
 
-// TODO: wording. Every message on this page is a placeholder until WORDING.md.
+// Umair's wording (WORDING.md, "Round page: progress and failures").
+const DRAFT = "Not started yet.";
+const WRITING =
+  "Writing out the 8 speeches. You can close this page and come back from Your rounds.";
+const JUDGING = "Judging the round. You can close this page and come back from Your rounds.";
+const READY = "Your draft is ready to check.";
+const NEEDS_REVIEW = "Your draft is ready. It needs a full review before you approve it.";
+const REVIEW_LINK = "Check the draft";
+const APPROVED = "Approved.";
+const REJECTED = "Rejected. The audio has been deleted.";
+const CANCELLED = "Cancelled. This round doesn't count towards your plan.";
+const DELETED = "Deleted";
+const OUR_SIDE = "Something on our side didn't work. Nothing is lost.";
+const NO_ANSWER_20S = "Something on our side didn't work. Nothing is lost. Your ballot and files are saved.";
+const NO_ANSWER_10MIN =
+  "We've had no answer for 10 minutes. Something on our side didn't work. Nothing is lost.";
+const badFile = (n: number, code: string, name: string) =>
+  `We couldn't turn speech ${n} (${code}, ${name}) into text. Try again, or cancel this round and start a new one with a better file for that speech. A cancelled round doesn't count towards your plan.`;
+const TRY_AGAIN = "Try again";
+const CANCEL = "Cancel round";
+// The browser's own confirm box shows its own OK and Cancel buttons.
+const CANCEL_CONFIRM =
+  "Cancel this round? It won't count towards your plan, and its audio will be deleted.";
+
+// TODO: wording. Not in WORDING.md, so still placeholders.
 const NOT_FOUND = "Round not found";
 const LOADING = "Loading…";
 const LOAD_ERROR = "We couldn't refresh this round. Trying again…";
 const LAST_CHANGE = "Last change:";
-const CLOSE_PAGE = "You can close this page and come back. We'll keep working on it.";
-const WRITING = "Writing out the speeches";
-const JUDGING = "Judging the round";
 const STARTING = "Starting… This can take a few seconds.";
-const DRAFT = "This round hasn't been sent for judging yet.";
+const CLOSE_PAGE = "You can close this page and come back from Your rounds.";
 const START = "Start judging";
 const STARTING_BUTTON = "Starting…";
-const READY = "Ready to review";
-const NEEDS_REVIEW = "Needs full review";
-const REVIEW_LINK = "Review the draft";
-const APPROVED = "Approved";
-const REJECTED = "Rejected";
-const CANCELLED = "Cancelled. This round won't count.";
-const DELETED = "Deleted";
 const UNKNOWN = "We can't show this round's status right now. Refresh the page.";
 const FAILED_TITLE = "This round didn't finish";
-const OUR_SIDE = "Something on our side didn't work. Nothing is lost.";
-const BAD_FILE_ONE =
-  "Try again, or cancel this round (it won't count) and start a new one with a better file for that speech.";
-const BAD_FILE_MANY =
-  "Try again, or cancel this round (it won't count) and start a new one with better files for those speeches.";
 const STILL_BROKEN = "We tried just now and it didn't go through. Try again in a minute.";
-const TRY_AGAIN = "Try again";
 const TRYING = "Trying…";
-const CANCEL = "Cancel this round";
 const CANCELLING = "Cancelling…";
-// TODO: wording
-const CANCEL_CONFIRM =
-  "Cancel this round? It won't count, and you'll need to upload the files again to judge it.";
 const SIGN_IN = "Sign in";
+const doneCount = (done: number) => `${done} of 8 written out`;
 const STUCK_REASON = "no answer for 10 minutes"; // goes into ai_runs, not shown
 
+// TODO: wording. Not in WORDING.md.
 const SPEECH_WORDS: Record<string, string> = {
   waiting: "Waiting",
   done: "Written out",
@@ -65,10 +71,13 @@ const SPEECH_WORDS: Record<string, string> = {
 
 // What happened when /new asked n8n to start (from ?start=). 500, 504 and 0
 // (our route couldn't be reached) show the failure screen instead.
+// Umair's wording (WORDING.md, "Other answers when Judge is pressed").
 const START_WORDS: Record<string, string> = {
-  "401": "You were signed out before judging could start. Sign in again. Your ballot and files are saved.",
-  "409": "This round can't be started right now.",
+  "401": "You're signed out. Sign in, then press Judge again. Your ballot and files are saved.",
+  "403": "This round belongs to another account.",
+  "409": "This round has already started. Refresh the page to see where it is.",
 };
+// TODO: wording. Not in WORDING.md.
 const START_FALLBACK = "Judging didn't start. Your ballot and files are saved.";
 const START_BROKEN = ["0", "500", "504"];
 
@@ -297,7 +306,7 @@ export default function RoundView() {
   }
 
   if (notFound) {
-    return <h1 className="text-xl font-semibold">{NOT_FOUND}</h1>;
+    return <h1 className="text-2xl font-bold tracking-tight">{NOT_FOUND}</h1>;
   }
 
   const status = round?.status ?? "";
@@ -333,8 +342,6 @@ export default function RoundView() {
       ? (START_WORDS[start] ?? START_FALLBACK)
       : "";
 
-  const button = "rounded px-4 py-3 font-semibold disabled:opacity-60";
-
   function noticeBox() {
     // These two show inside the failure screen instead.
     if (!notice || notice.kind === "start_broke" || notice.kind === "cancel_broke") return null;
@@ -352,10 +359,10 @@ export default function RoundView() {
       );
     }
     return (
-      <div role="alert" className="mt-4 rounded border-2 border-red-700 p-3 text-red-700">
+      <div role="alert" className="mt-4 rounded-xl border border-red-300 bg-red-50 p-4 text-red-800">
         <p>{notice.message}</p>
         {notice.kind === "signin" && (
-          <Link href="/signin" className="mt-2 inline-block underline">
+          <Link href="/signin" className="link mt-2 inline-block">
             {SIGN_IN}
           </Link>
         )}
@@ -370,38 +377,35 @@ export default function RoundView() {
 
     if (showFailure) {
       return (
-        <section className="rounded border-2 border-red-700 p-3">
-          <h2 className="text-lg font-semibold">{FAILED_TITLE}</h2>
+        <section className="rounded-xl border border-red-300 bg-red-50 p-4">
+          <h2 className="text-lg font-semibold text-red-900">{FAILED_TITLE}</h2>
           {badSpeeches.length > 0 ? (
-            <>
-              <ul className="mt-2 flex flex-col gap-1">
-                {badSpeeches.map((s) => (
-                  <li key={s.position}>
-                    Speech {speechName(s.position, s.speaker_name)} couldn&apos;t be read.
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-2">{badSpeeches.length > 1 ? BAD_FILE_MANY : BAD_FILE_ONE}</p>
-            </>
+            <ul className="mt-2 flex flex-col gap-2">
+              {badSpeeches.map((s) => (
+                <li key={s.position} className="break-words">
+                  {badFile(s.position, codeFor(s.position), s.speaker_name)}
+                </li>
+              ))}
+            </ul>
           ) : (
-            <p className="mt-2">{OUR_SIDE}</p>
+            <p className="mt-2">{stuck ? NO_ANSWER_10MIN : startBroke ? NO_ANSWER_20S : OUR_SIDE}</p>
           )}
           {notice?.kind === "start_broke" && (
-            <p role="alert" className="mt-2 text-red-700">
+            <p role="alert" className="mt-2 font-semibold text-red-800">
               {STILL_BROKEN}
             </p>
           )}
           {notice?.kind === "cancel_broke" && (
-            <p role="alert" className="mt-2 text-red-700">
+            <p role="alert" className="mt-2 font-semibold text-red-800">
               {notice.message}
             </p>
           )}
-          <div className="mt-3 flex flex-wrap gap-3">
+          <div className="mt-4 flex flex-col gap-3 sm:flex-row">
             <button
               type="button"
               disabled={busy !== null}
               onClick={() => doStart(r.status !== "draft", r)}
-              className={`${button} bg-black text-white`}
+              className="btn btn-primary"
             >
               {busy === "start" ? TRYING : TRY_AGAIN}
             </button>
@@ -412,7 +416,7 @@ export default function RoundView() {
                 onClick={() => {
                   if (window.confirm(CANCEL_CONFIRM)) doCancel();
                 }}
-                className={`${button} border border-red-700 text-red-700`}
+                className="btn btn-danger"
               >
                 {busy === "cancel" ? CANCELLING : CANCEL}
               </button>
@@ -437,7 +441,7 @@ export default function RoundView() {
           <>
             <p className="text-lg font-semibold">{DRAFT}</p>
             {startNote && (
-              <p role="alert" className="mt-2 text-red-700">
+              <p role="alert" className="mt-2 rounded-lg bg-red-50 p-3 text-red-800">
                 {startNote}
               </p>
             )}
@@ -445,7 +449,7 @@ export default function RoundView() {
               type="button"
               disabled={busy !== null}
               onClick={() => doStart(false, r)}
-              className={`${button} mt-3 bg-black text-white`}
+              className="btn btn-primary mt-4"
             >
               {busy === "start" ? STARTING_BUTTON : START}
             </button>
@@ -454,14 +458,12 @@ export default function RoundView() {
       case "transcribing":
         return (
           <>
-            <p className="text-lg font-semibold">
-              {WRITING}: {done} of 8 done
-            </p>
-            <p className="mt-2">{CLOSE_PAGE}</p>
+            <p className="text-lg font-semibold">{WRITING}</p>
+            <p className="mt-2 text-neutral-600">{doneCount(done)}</p>
             {speeches.length > 0 && (
               <ul className="mt-3 flex flex-col gap-1 text-sm">
                 {speeches.map((s) => (
-                  <li key={s.position}>
+                  <li key={s.position} className="break-words">
                     {speechName(s.position, s.speaker_name)}:{" "}
                     {SPEECH_WORDS[s.transcript_status ?? "waiting"] ?? SPEECH_WORDS.waiting}
                   </li>
@@ -474,7 +476,6 @@ export default function RoundView() {
         return (
           <>
             <p className="text-lg font-semibold">{JUDGING}</p>
-            <p className="mt-2">{CLOSE_PAGE}</p>
           </>
         );
       case "ready":
@@ -483,12 +484,18 @@ export default function RoundView() {
           <>
             <p className="text-lg font-semibold">{r.status === "ready" ? READY : NEEDS_REVIEW}</p>
             {r.status === "needs_review" && r.review_reason?.trim() && (
-              <p className="mt-2 break-words">{r.review_reason}</p>
+              <ul className="mt-2 flex flex-col gap-1">
+                {r.review_reason
+                  .split(/; |\r?\n/)
+                  .filter((line) => line.trim() !== "")
+                  .map((line, i) => (
+                    <li key={i} className="break-words">
+                      {line}
+                    </li>
+                  ))}
+              </ul>
             )}
-            <Link
-              href={`/rounds/${id}/review`}
-              className="mt-3 inline-block rounded bg-black px-4 py-3 font-semibold text-white"
-            >
+            <Link href={`/rounds/${id}/review`} className="btn btn-primary mt-4">
               {REVIEW_LINK}
             </Link>
           </>
@@ -511,18 +518,20 @@ export default function RoundView() {
 
   return (
     <>
-      <h1 className="mb-1 text-xl font-semibold">Round</h1>
-      {round?.motion?.trim() && <p className="mb-4 break-words text-gray-700">{round.motion}</p>}
+      <h1 className="mb-1 text-2xl font-bold tracking-tight">Round</h1>
+      {round?.motion?.trim() && <p className="mb-4 break-words text-neutral-600">{round.motion}</p>}
 
-      {!loaded && <p>{LOADING}</p>}
+      {!loaded && <p className="text-neutral-600">{LOADING}</p>}
       {loadError && <p className="mb-3 text-red-700">{LOAD_ERROR}</p>}
 
       {round && (
         <>
-          <div aria-live="polite">{body(round)}</div>
+          <div aria-live="polite" className="card">
+            {body(round)}
+          </div>
           {noticeBox()}
           {round.status_at && (
-            <p className="mt-6 text-sm text-gray-700">
+            <p className="mt-4 text-sm text-neutral-600">
               {LAST_CHANGE} {karachiDateTime(round.status_at)}
             </p>
           )}
