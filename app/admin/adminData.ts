@@ -192,6 +192,15 @@ export function isAssemblyAI(service: string | null): boolean {
 
 // ---------- The cost table ----------
 
+// A run that cost money: it worked, and it was a call to AssemblyAI or a
+// model (in ai_runs, every row that worked is one of those; a website row
+// never is).
+export function costsMoney(run: RunRow): boolean {
+  const status = (run.status ?? "").trim().toLowerCase();
+  const step = (run.step ?? "").trim().toLowerCase();
+  return status === "worked" && step !== "website";
+}
+
 export type CostLine = {
   coachId: string | null;
   transcription: number;
@@ -210,7 +219,10 @@ export function costByCoach(runs: RunRow[]): { lines: CostLine[]; sum: CostLine 
       line = { coachId: run.coach_id, transcription: 0, model: 0, total: 0, ratesMissing: false };
       byCoach.set(key, line);
     }
-    const cost = num(run.cost_rs);
+    // Only a run that worked was a paid call to AssemblyAI or a model.
+    // Failed, refused and website rows cost nothing: 0, and never flagged.
+    const paid = costsMoney(run);
+    const cost = paid ? num(run.cost_rs) : 0;
     if (cost === null) {
       line.ratesMissing = true;
       sum.ratesMissing = true;

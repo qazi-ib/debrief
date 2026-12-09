@@ -36,6 +36,7 @@ const NONE = "None this month";
 const NO_LIMIT = "No limit";
 const RATES_MISSING = "Rates missing";
 const DELETED_ROUND = "Deleted round";
+const NO_ROUND = "No round";
 const NO_COACH = "No coach linked";
 const ALL_COACHES = "All coaches";
 const cantRead = (view: string, why: string) =>
@@ -308,7 +309,9 @@ function FailuresTable({ state, month }: { state: State<FailureRow>; month: stri
               <tr key={`${f.id ?? ""}-${i}`} className="border-b last:border-b-0">
                 <td className={cell}>{karachiDateTime(f.created_at)}</td>
                 <td className={cell}>{f.coach_email || NO_COACH}</td>
-                <td className={wrapCell}>{f.motion?.trim() ? f.motion : DELETED_ROUND}</td>
+                <td className={wrapCell}>
+                  {!f.round_id ? NO_ROUND : f.motion?.trim() ? f.motion : DELETED_ROUND}
+                </td>
                 <td className={cell}>{f.step ?? ""}</td>
                 <td className={cell}>{f.status ?? ""}</td>
                 <td className={wrapCell}>{f.reason ?? ""}</td>
