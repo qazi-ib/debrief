@@ -1,10 +1,11 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { POSITIONS, speechName } from "@/lib/positions";
-import { karachiDate } from "@/lib/time";
+import { sendStart } from "@/lib/start";
+import PlanLimitBox from "@/components/PlanLimitBox";
 
 // TODO: wording. Every message on this page is a placeholder until WORDING.md.
 
@@ -12,7 +13,23 @@ const MAX_BYTES = 50 * 1024 * 1024;
 const ACCEPT = "audio/*,.mp3,.m4a,.wav,.aac";
 
 type UploadState = "waiting" | "uploading" | "done" | "failed";
-type Phase = "form" | "saving" | "uploading" | "starting";
+type Phase = "form" | "saving" | "uploading" | "starting" | "limit";
+type Limit = { used: number | null; limit: number | null; resetsOn: string | null };
+
+const TEST_DEBATE_TITLE = "No recording? Download our test debate";
+const TEST_DEBATE_HOW = "Download all 8, then attach each one to its speech below.";
+const ONE_RECORDING =
+  "Only have one recording of the whole debate? Debrief needs one file per speech. Cut it into 8 parts first (Audacity is free), save each as MP3, and attach them here.";
+const START = "Start judging";
+const STARTING = "Starting…";
+
+// The public test-debate bucket: 1-P1.mp3 to 8-PR.mp3. download: true makes
+// phones save the file instead of playing it.
+const TEST_FILES = POSITIONS.map(({ position, code, label }) => {
+  const name = `${position}-${code}.mp3`;
+  const { data } = supabase.storage.from("test-debate").getPublicUrl(name, { download: true });
+  return { position, label, name, url: data.publicUrl };
+});
 
 function checkFile(file: File): string {
   if (!file.type.startsWith("audio/")) return "This isn't an audio file.";
@@ -63,6 +80,16 @@ export default function NewRoundPage() {
   const [speechesSaved, setSpeechesSaved] = useState(false);
   const [uploads, setUploads] = useState<UploadState[]>(emptyRow<UploadState>("waiting"));
   const [error, setError] = useState("");
+  // After a 402: the limit, whether the upgrade went through, and a second start.
+  const [limitInfo, setLimitInfo] = useState<Limit | null>(null);
+  const [upgraded, setUpgraded] = useState(false);
+  const [restarting, setRestarting] = useState(false);
+  const limitRef = useRef<HTMLDivElement>(null);
+
+  // On a phone the limit message can land below the screen: bring it up.
+  useEffect(() => {
+    if (phase === "limit") limitRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [phase]);
 
   const locked = roundId !== null || phase !== "form";
 
@@ -199,58 +226,61 @@ export default function NewRoundPage() {
     }
 
     // d) Start judging
-    setPhase("starting");
-    const { data: fresh } = await supabase.auth.getSession();
-    const token = fresh.session?.access_token ?? session.access_token;
-    let status = 0;
-    let body: Record<string, unknown> = {};
-    try {
-      const res = await fetch("/api/start", {
-        method: "POST",
-        headers: {
-          "content-type": "application/json",
-          authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ round_id: id, retry: false }),
-      });
-      status = res.status;
-      try {
-        const parsed = await res.json();
-        if (parsed && typeof parsed === "object") body = parsed as Record<string, unknown>;
-      } catch {
-        // Not JSON. The status is enough.
-      }
-    } catch (err) {
-      console.error("Could not reach /api/start:", err);
-      status = 0;
-    }
+    await startJudging(id);
+  }
 
-    if (status === 200) {
+  // Asks n8n to start this round, which is already saved and uploaded. Used
+  // after the uploads, and again by Start judging after an upgrade. Never saves
+  // a second round or uploads the files again.
+  async function startJudging(id: string) {
+    setPhase("starting");
+    setError("");
+    const r = await sendStart(id, false);
+    if (r.ok) {
       router.push(`/rounds/${id}`);
       return;
     }
-    if (status === 402) {
-      const used = body.used;
-      const limit = body.limit;
-      const resetsOn = typeof body.resets_on === "string" ? karachiDate(body.resets_on) : "";
-      if (used !== undefined && limit !== undefined && resetsOn) {
-        setError(`You've used ${used} of ${limit} rounds this month. They come back on ${resetsOn}.`);
-      } else {
-        setError("You've used all your rounds for this month.");
-      }
-      setPhase("starting");
+    if (r.kind === "limit") {
+      setLimitInfo({ used: r.used, limit: r.limit, resetsOn: r.resetsOn });
+      setPhase("limit");
       return;
     }
-    router.push(`/rounds/${id}?start=${status}`);
+    // The round page explains the rest and offers Start judging or Try again.
+    router.push(`/rounds/${id}?start=${r.status}`);
+  }
+
+  async function startAgain() {
+    if (!roundId || restarting) return;
+    setRestarting(true);
+    try {
+      await startJudging(roundId);
+    } finally {
+      setRestarting(false);
+    }
   }
 
   const showProgress = roundId !== null || phase !== "form";
   const someFailed = uploads.some((s) => s === "failed");
-  const blockedByLimit = phase === "starting" && error !== "";
 
   return (
     <>
       <h1 className="mb-4 text-xl font-semibold">New round</h1>
+
+      {!locked && (
+        <section className="mb-6 rounded border p-3">
+          <h2 className="font-semibold">{TEST_DEBATE_TITLE}</h2>
+          <p className="mt-1 text-sm">{TEST_DEBATE_HOW}</p>
+          <ul className="mt-1 flex flex-col">
+            {TEST_FILES.map((f) => (
+              <li key={f.position}>
+                <a href={f.url} download={f.name} className="inline-block py-2 underline">
+                  {f.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <form
         onSubmit={(e) => {
@@ -326,6 +356,7 @@ export default function NewRoundPage() {
               )}
             </div>
           ))}
+          <p className="border-t pt-3 text-sm text-gray-700">{ONE_RECORDING}</p>
 
           <h2 className="mt-2 font-semibold">Settings</h2>
           <fieldset className="flex flex-col gap-1">
@@ -425,7 +456,8 @@ export default function NewRoundPage() {
           <p>
             {phase === "saving" && "Saving the ballot…"}
             {phase === "uploading" && "Uploading the recordings…"}
-            {phase === "starting" && !blockedByLimit && "Starting the judge…"}
+            {phase === "starting" && "Starting the judge…"}
+            {phase === "limit" && "Ballot and recordings saved. Judging hasn't started."}
             {phase === "form" && roundId && "Ballot saved."}
           </p>
           <ul className="flex flex-col gap-1">
@@ -442,6 +474,28 @@ export default function NewRoundPage() {
         <p role="alert" className="mt-4 text-red-700">
           {error}
         </p>
+      )}
+
+      {phase === "limit" && limitInfo && roundId && (
+        <div ref={limitRef} className="mt-4 flex flex-col items-start gap-3">
+          <PlanLimitBox
+            used={limitInfo.used}
+            limit={limitInfo.limit}
+            resetsOn={limitInfo.resetsOn}
+            upgraded={upgraded}
+            onUpgraded={() => setUpgraded(true)}
+          />
+          {upgraded && (
+            <button
+              type="button"
+              onClick={startAgain}
+              disabled={restarting}
+              className="rounded bg-black px-4 py-3 font-semibold text-white disabled:opacity-60"
+            >
+              {restarting ? STARTING : START}
+            </button>
+          )}
+        </div>
       )}
 
       {phase === "form" && roundId && (someFailed || !speechesSaved) && (
