@@ -49,10 +49,13 @@ export default function SignUpPage() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-md p-4">
-      <h1 className="mb-4 text-xl font-semibold">Make an account</h1>
-      <form onSubmit={onSubmit} className="flex flex-col gap-3">
-        <label className="flex flex-col gap-1">
+    <main className="mx-auto w-full max-w-md px-4 pt-6">
+      <Link href="/" className="font-bold tracking-tight">
+        Debrief
+      </Link>
+      <h1 className="mt-8 mb-4 text-2xl font-bold tracking-tight">Make an account</h1>
+      <form onSubmit={onSubmit} className="card flex flex-col gap-4">
+        <label className="flex flex-col gap-1 font-medium">
           Email
           <input
             type="email"
@@ -60,10 +63,10 @@ export default function SignUpPage() {
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="border p-2"
+            className="field"
           />
         </label>
-        <label className="flex flex-col gap-1">
+        <label className="flex flex-col gap-1 font-medium">
           Password (at least 6 characters)
           <input
             type="password"
@@ -71,20 +74,20 @@ export default function SignUpPage() {
             required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="border p-2"
+            className="field"
           />
         </label>
         {error && (
-          <p role="alert" className="text-red-700">
+          <p role="alert" className="rounded-lg bg-red-50 p-3 text-red-800">
             {error}
           </p>
         )}
-        <button type="submit" disabled={busy} className="border p-2 disabled:opacity-50">
+        <button type="submit" disabled={busy} className="btn btn-primary">
           {busy ? "Making your account…" : "Make account"}
         </button>
       </form>
       <p className="mt-4">
-        Already have an account? <Link href="/signin" className="underline">Sign in</Link>
+        Already have an account? <Link href="/signin" className="link">Sign in</Link>
       </p>
     </main>
   );

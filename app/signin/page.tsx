@@ -42,10 +42,13 @@ export default function SignInPage() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-md p-4">
-      <h1 className="mb-4 text-xl font-semibold">Sign in</h1>
-      <form onSubmit={onSubmit} className="flex flex-col gap-3">
-        <label className="flex flex-col gap-1">
+    <main className="mx-auto w-full max-w-md px-4 pt-6">
+      <Link href="/" className="font-bold tracking-tight">
+        Debrief
+      </Link>
+      <h1 className="mt-8 mb-4 text-2xl font-bold tracking-tight">Sign in</h1>
+      <form onSubmit={onSubmit} className="card flex flex-col gap-4">
+        <label className="flex flex-col gap-1 font-medium">
           Email
           <input
             type="email"
@@ -53,10 +56,10 @@ export default function SignInPage() {
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="border p-2"
+            className="field"
           />
         </label>
-        <label className="flex flex-col gap-1">
+        <label className="flex flex-col gap-1 font-medium">
           Password
           <input
             type="password"
@@ -64,20 +67,20 @@ export default function SignInPage() {
             required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="border p-2"
+            className="field"
           />
         </label>
         {error && (
-          <p role="alert" className="text-red-700">
+          <p role="alert" className="rounded-lg bg-red-50 p-3 text-red-800">
             {error}
           </p>
         )}
-        <button type="submit" disabled={busy} className="border p-2 disabled:opacity-50">
+        <button type="submit" disabled={busy} className="btn btn-primary">
           {busy ? "Signing in…" : "Sign in"}
         </button>
       </form>
       <p className="mt-4">
-        New here? <Link href="/signup" className="underline">Make an account</Link>
+        New here? <Link href="/signup" className="link">Make an account</Link>
       </p>
     </main>
   );

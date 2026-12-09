@@ -9,12 +9,15 @@ import { useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { limitMessage } from "@/lib/start";
 
-// TODO: wording. Placeholders until WORDING.md.
+// Umair's wording (WORDING.md, "Over the plan limit" and "Your rounds").
 const UPGRADE = "Upgrade to Coach";
+// The browser's own confirm box shows its own OK and Cancel buttons.
+const UPGRADE_CONFIRM =
+  "Move to the Coach plan: 12 rounds a month. This is test mode, so no payment is taken.";
+const UPGRADED = "You're on the Coach plan.";
+// TODO: wording. Not in WORDING.md.
 const UPGRADING = "Upgrading…";
-const TEST_MODE = "Test mode: no payment is taken.";
 const UPGRADE_FAILED = "Couldn't upgrade. Nothing was charged. Try again.";
-const UPGRADED = "You're on the Coach plan now. Press Start judging.";
 
 export default function PlanLimitBox({
   used,
@@ -56,7 +59,7 @@ export default function PlanLimitBox({
   }
 
   return (
-    <div role="alert" className="flex flex-col items-start gap-2 rounded border-2 border-black p-3">
+    <div role="alert" className="flex flex-col items-start gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4">
       <p>{limitMessage({ used, limit, resetsOn })}</p>
       {upgraded ? (
         <p className="font-semibold">{UPGRADED}</p>
@@ -64,13 +67,14 @@ export default function PlanLimitBox({
         <>
           <button
             type="button"
-            onClick={upgrade}
+            onClick={() => {
+              if (window.confirm(UPGRADE_CONFIRM)) upgrade();
+            }}
             disabled={busy}
-            className="rounded bg-black px-4 py-3 font-semibold text-white disabled:opacity-60"
+            className="btn btn-primary"
           >
             {busy ? UPGRADING : UPGRADE}
           </button>
-          <p className="text-sm text-gray-700">{TEST_MODE}</p>
           {failed && <p className="text-sm text-red-700">{UPGRADE_FAILED}</p>}
         </>
       )}

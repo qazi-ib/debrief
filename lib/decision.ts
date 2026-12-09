@@ -11,18 +11,22 @@ export type DecisionResult =
   // kind tells the page what to offer next to the message.
   | { ok: false; kind: "signin" | "retry" | "plain"; message: string };
 
-// TODO: wording. All messages below are placeholders until WORDING.md.
-const SIGN_IN = "Please sign in again.";
-const NOT_FOUND = "Round not found.";
-const OUR_SIDE = "Something on our side didn't work. Nothing is lost.";
-const CANT_CHANGE = "This round can't be changed now. Refresh the page.";
+// Umair's wording (WORDING.md, "Answers from the decision workflow").
+// {called} is filled in by the review page with the called team's name.
+const SIGN_IN = "You're signed out. Sign in and try again. Your edits are saved.";
+const NOT_FOUND = "This round belongs to another account.";
+const OUR_SIDE = "Something on our side didn't work. Nothing is lost. Try again.";
+const CANT_CHANGE = "This round can't do that now. Refresh the page to see where it is.";
+// TODO: wording. Not in WORDING.md: a 409 with an unknown reason.
 const CANT_NOW = "This can't be done right now. Refresh the page.";
 
 const APPROVE_409: Record<string, string> = {
-  wrong_status: "This round can't be approved now. Refresh the page.",
-  style_gap_unconfirmed: "Tick 'My style scores cover this' first.",
-  style_gap_impossible: "No style scores can cover this gap. Change the call or a score.",
-  decision_missing: "Write the decision text first.",
+  wrong_status: "This round can't do that now. Refresh the page to see where it is.",
+  style_gap_unconfirmed:
+    "{called} isn't ahead on content and strategy. Tick \"My style scores cover this\" to approve.",
+  style_gap_impossible:
+    "The gap is 28 or more, so no style scores can cover it. Change the call or a score.",
+  decision_missing: "The decision text is empty. Write a decision to approve.",
 };
 
 // The 409 reason: body.error, else body.code, else body.reason.

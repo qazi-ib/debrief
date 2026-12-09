@@ -1,5 +1,5 @@
 // Turns Supabase sign-in and sign-up errors into plain words.
-// TODO: wording (replace with Umair's WORDING.md once it exists)
+// TODO: wording. WORDING.md has nothing for sign-in or sign-up errors yet.
 
 type AuthLikeError = { code?: string; message?: string; status?: number } | null;
 

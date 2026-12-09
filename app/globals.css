@@ -1,8 +1,11 @@
 @import "tailwindcss";
 
+/* One light look for every page. System fonts only (see CLAUDE.md). */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f7f7f5;
+  --foreground: #1c1c1a;
+  color-scheme: light;
 }
 
 @theme inline {
@@ -10,14 +13,55 @@
   --color-foreground: var(--foreground);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  /* Soft grey lines everywhere, instead of Tailwind's black default. */
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-neutral-300);
+  }
+
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    line-height: 1.55;
+    overflow-x: hidden;
+  }
+
+  a {
+    text-underline-offset: 3px;
+  }
+
+  /* 16 px in every box, so phones don't zoom in when a coach taps one. */
+  input,
+  textarea,
+  select {
+    font-size: 16px;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
+@layer components {
+  .btn {
+    @apply inline-flex min-h-12 items-center justify-center rounded-lg px-4 py-3 text-center font-semibold no-underline transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply bg-neutral-900 text-white hover:bg-neutral-700;
+  }
+  .btn-secondary {
+    @apply border border-neutral-400 bg-white text-neutral-900 hover:bg-neutral-100;
+  }
+  .btn-danger {
+    @apply border border-red-700 bg-white text-red-700 hover:bg-red-50;
+  }
+  .field {
+    @apply w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-base font-normal text-neutral-900 focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/15 focus:outline-none;
+  }
+  .card {
+    @apply rounded-xl border border-neutral-200 bg-white p-4;
+  }
+  .link {
+    @apply underline decoration-neutral-400 hover:decoration-neutral-900;
+  }
 }

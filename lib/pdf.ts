@@ -17,8 +17,8 @@ import { fixesPerSpeaker } from "@/lib/feedback";
 import { formatNumber } from "@/lib/scores";
 import { karachiDate } from "@/lib/time";
 
-// TODO: wording. Headings below are placeholders until WORDING.md, except
-// "Content and strategy only. Style is your coach's." (PLAN.md section 5).
+// TODO: wording. WORDING.md gives only "Content and strategy only. Style is
+// your coach's." The other headings below are still placeholders.
 const W = {
   title: "Debrief",
   motion: "Motion",

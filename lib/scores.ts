@@ -16,14 +16,14 @@ export const IMPOSSIBLE_GAP = 28;
 // The reason a typed score is refused, or "" when it is on the scale.
 export function scoreError(kind: ScoreKind, typed: string): string {
   const text = typed.trim();
-  // TODO: wording (empty box and not a number)
+  // TODO: wording (empty box and not a number: not in WORDING.md)
   if (text === "") return `Type a ${kind} score.`;
   const value = Number(text);
   if (!Number.isFinite(value)) return "Type a number, like 28.5.";
   const { min, max } = RANGE[kind];
   if (value > max) return `${max} is the highest ${kind} score.`;
   if (value < min) return `${min} is the lowest ${kind} score.`;
-  if (!Number.isInteger(value * 2)) return "Scores go up in steps of 0.5.";
+  if (!Number.isInteger(value * 2)) return "Scores go up in steps of 0.5, such as 27 or 27.5.";
   return "";
 }
 
