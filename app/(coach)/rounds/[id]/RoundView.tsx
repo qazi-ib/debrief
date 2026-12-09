@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { speechName } from "@/lib/positions";
 import { karachiDateTime } from "@/lib/time";
+import DownloadPdfButton from "@/components/DownloadPdfButton";
 
 // TODO: wording. Every message on this page is a placeholder until WORDING.md.
 
@@ -127,6 +128,11 @@ export default function RoundView() {
                 Review the draft
               </Link>
             </p>
+          )}
+          {round.status === "approved" && (
+            <div className="my-3">
+              <DownloadPdfButton roundId={id} status={round.status} />
+            </div>
           )}
           {round.status_at && (
             <p className="text-sm">Last change: {karachiDateTime(round.status_at)}</p>
