@@ -4,7 +4,7 @@
 
 import { supabase } from "@/lib/supabase";
 
-export type DecisionAction = "approve" | "change_call" | "reject" | "delete";
+export type DecisionAction = "approve" | "change_call" | "reject" | "cancel" | "delete";
 
 export type DecisionResult =
   | { ok: true }
