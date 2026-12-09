@@ -51,6 +51,9 @@ const TRY_AGAIN = "Try again";
 const TRYING = "Trying…";
 const CANCEL = "Cancel this round";
 const CANCELLING = "Cancelling…";
+// TODO: wording
+const CANCEL_CONFIRM =
+  "Cancel this round? It won't count, and you'll need to upload the files again to judge it.";
 const SIGN_IN = "Sign in";
 const STUCK_REASON = "no answer for 10 minutes"; // goes into ai_runs, not shown
 
@@ -406,7 +409,9 @@ export default function RoundView() {
               <button
                 type="button"
                 disabled={busy !== null}
-                onClick={doCancel}
+                onClick={() => {
+                  if (window.confirm(CANCEL_CONFIRM)) doCancel();
+                }}
                 className={`${button} border border-red-700 text-red-700`}
               >
                 {busy === "cancel" ? CANCELLING : CANCEL}
