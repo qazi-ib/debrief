@@ -13,7 +13,8 @@ import { karachiDate, karachiDateTime } from "@/lib/time";
 import {
   costByCoach,
   currentMonthKey,
-  monthKey,
+  failuresByCoach,
+  idKey,
   monthLabel,
   num,
   readCoaches,
@@ -22,6 +23,7 @@ import {
   rowMonthKey,
   rs,
   sortMonths,
+  text,
   type CoachRow,
   type FailureRow,
   type Loaded,
@@ -29,7 +31,6 @@ import {
 } from "./adminData";
 
 // Umair's wording (WORDING.md, "Empty pages"). {month} is the picked month.
-const NO_COACHES = (month: string) => `No coaches signed up in ${month}.`;
 const NO_COSTS = (month: string) => `No costs in ${month}.`;
 const NO_FAILURES = (month: string) => `No failed or refused runs in ${month}.`;
 
@@ -37,9 +38,9 @@ const NO_FAILURES = (month: string) => `No failed or refused runs in ${month}.`;
 const TITLE = "Admin";
 const MONTH = "Month";
 const LOADING = "Loading…";
-const NO_LIMIT = "No limit";
+const NO_COACHES = "No coaches have signed up yet.";
+const NOT_KNOWN = "Not known";
 const RATES_MISSING = "Rates missing";
-const DELETED_ROUND = "Deleted round";
 const NO_ROUND = "No round";
 const NO_COACH = "No coach linked";
 const ALL_COACHES = "All coaches";
@@ -67,23 +68,29 @@ export default function AdminView() {
     };
   }, []);
 
-  // The picker: every month any view returned, newest first, plus this month.
+  // The picker: every month in ai_runs_costed and admin_failures, newest
+  // first, plus this month (picked when the page opens).
   const months = useMemo(() => {
     const keys: string[] = [currentMonthKey()];
-    if (coaches.ok === true) for (const c of coaches.rows) keys.push(monthKey(c.month));
     if (runs.ok === true) for (const r of runs.rows) keys.push(rowMonthKey(r.month, r.created_at));
     if (failures.ok === true)
       for (const f of failures.rows) keys.push(rowMonthKey(f.month, f.created_at));
     return sortMonths(keys);
-  }, [coaches, runs, failures]);
+  }, [runs, failures]);
 
-  // Email for each coach, from any month of admin_coaches.
-  const emailOf = useMemo(() => {
-    const map = new Map<string, string>();
-    if (coaches.ok === true)
-      for (const c of coaches.rows) if (c.coach_id && c.email) map.set(c.coach_id, c.email);
-    return map;
-  }, [coaches]);
+  // The picked month's runs and failures, shared by the tables.
+  const monthRuns = useMemo(
+    () =>
+      runs.ok === true ? runs.rows.filter((r) => rowMonthKey(r.month, r.created_at) === month) : [],
+    [runs, month],
+  );
+  const monthFailures = useMemo(
+    () =>
+      failures.ok === true
+        ? failures.rows.filter((f) => rowMonthKey(f.month, f.created_at) === month)
+        : [],
+    [failures, month],
+  );
 
   async function signOut() {
     await supabase.auth.signOut();
@@ -122,9 +129,16 @@ export default function AdminView() {
           </label>
         </div>
 
-        <CoachesTable state={coaches} month={month} />
-        <CostTable state={runs} month={month} emailOf={emailOf} />
-        <FailuresTable state={failures} month={month} />
+        <CoachesTable
+          state={coaches}
+          month={month}
+          runs={runs.ok === true ? monthRuns : null}
+          failures={failures.ok === true ? monthFailures : null}
+          runsLoading={runs.ok === "loading"}
+          failuresLoading={failures.ok === "loading"}
+        />
+        <CostTable state={runs} rows={monthRuns} month={month} />
+        <FailuresTable state={failures} rows={monthFailures} month={month} />
       </main>
     </>
   );
@@ -181,20 +195,43 @@ function Empty({ text }: { text: string }) {
 }
 
 // ---------- 1. Coaches ----------
+//
+// admin_coaches has no month, so every coach shows whatever month is picked.
+// Cost and failures are the picked month's, matched on coach id.
 
-function CoachesTable({ state, month }: { state: State<CoachRow>; month: string }) {
+function CoachesTable({
+  state,
+  month,
+  runs,
+  failures,
+  runsLoading,
+  failuresLoading,
+}: {
+  state: State<CoachRow>;
+  month: string;
+  runs: RunRow[] | null; // null: ai_runs_costed couldn't be read (or is loading)
+  failures: FailureRow[] | null; // null: admin_failures couldn't be read (or is loading)
+  runsLoading: boolean;
+  failuresLoading: boolean;
+}) {
   const rows =
     state.ok === true
-      ? state.rows
-          .filter((c) => monthKey(c.month) === month)
-          .sort((a, b) => (a.email ?? "").localeCompare(b.email ?? ""))
+      ? [...state.rows].sort((a, b) =>
+          (text(a.email) ?? "").localeCompare(text(b.email) ?? ""),
+        )
       : [];
+  const costs = new Map(
+    runs ? costByCoach(runs).lines.map((l) => [idKey(l.coachId), l] as const) : [],
+  );
+  const fails = failures ? failuresByCoach(failures) : new Map<string, number>();
+  const label = monthLabel(month);
+
   return (
     <Section title="Coaches">
       <Status state={state} view="admin_coaches" />
       {state.ok === true &&
         (rows.length === 0 ? (
-          <Empty text={NO_COACHES(monthLabel(month))} />
+          <Empty text={NO_COACHES} />
         ) : (
           <Table
             head={[
@@ -202,24 +239,45 @@ function CoachesTable({ state, month }: { state: State<CoachRow>; month: string 
               { label: "Name" },
               { label: "Plan" },
               { label: "Signed up" },
-              { label: "Rounds used", right: true },
-              { label: "Limit", right: true },
-              { label: "Cost (Rs)", right: true },
-              { label: "Failures", right: true },
+              { label: "Rounds this month", right: true },
+              { label: "Rounds all time", right: true },
+              { label: `Cost in ${label} (Rs)`, right: true },
+              { label: `Failures in ${label}`, right: true },
             ]}
           >
             {rows.map((c, i) => {
-              const limit = num(c.limit);
+              const id = idKey(c.id);
+              const line = id ? costs.get(id) : undefined;
+              const plan = text(c.plan);
               return (
-                <tr key={`${c.coach_id ?? ""}-${i}`} className="border-b last:border-b-0">
-                  <td className={cell}>{c.email ?? ""}</td>
-                  <td className={cell}>{c.name ?? ""}</td>
-                  <td className={cell}>{PLAN_WORDS[c.plan ?? ""] ?? c.plan ?? ""}</td>
-                  <td className={cell}>{karachiDate(c.signed_up_at)}</td>
-                  <td className={numCell}>{num(c.rounds_used) ?? 0}</td>
-                  <td className={numCell}>{limit === null ? NO_LIMIT : limit}</td>
-                  <td className={numCell}>{rs(num(c.cost_rs) ?? 0)}</td>
-                  <td className={numCell}>{num(c.failures) ?? 0}</td>
+                <tr key={`${id}-${i}`} className="border-b last:border-b-0">
+                  <td className={cell}>{text(c.email) ?? ""}</td>
+                  <td className={cell}>{text(c.name) ?? ""}</td>
+                  <td className={cell}>{plan ? (PLAN_WORDS[plan.toLowerCase()] ?? plan) : ""}</td>
+                  <td className={cell}>{karachiDate(text(c.created_at))}</td>
+                  <td className={numCell}>{num(c.rounds_this_month) ?? 0}</td>
+                  <td className={numCell}>{num(c.rounds_all_time) ?? 0}</td>
+                  <td className={numCell}>
+                    {runs === null ? (
+                      runsLoading ? LOADING : NOT_KNOWN
+                    ) : (
+                      <>
+                        {rs(line?.total ?? 0)}
+                        {line?.ratesMissing && (
+                          <span className="block text-xs text-amber-800">{RATES_MISSING}</span>
+                        )}
+                      </>
+                    )}
+                  </td>
+                  <td className={numCell}>
+                    {failures === null
+                      ? failuresLoading
+                        ? LOADING
+                        : NOT_KNOWN
+                      : id
+                        ? (fails.get(id) ?? 0)
+                        : 0}
+                  </td>
                 </tr>
               );
             })}
@@ -231,20 +289,11 @@ function CoachesTable({ state, month }: { state: State<CoachRow>; month: string 
 
 // ---------- 2. Cost ----------
 
-function CostTable({
-  state,
-  month,
-  emailOf,
-}: {
-  state: State<RunRow>;
-  month: string;
-  emailOf: Map<string, string>;
-}) {
-  const inMonth =
-    state.ok === true ? state.rows.filter((r) => rowMonthKey(r.month, r.created_at) === month) : [];
-  const { lines, sum } = costByCoach(inMonth);
-  const who = (id: string | null) => (id ? (emailOf.get(id) ?? id) : NO_COACH);
-  lines.sort((a, b) => who(a.coachId).localeCompare(who(b.coachId)));
+function CostTable({ state, rows, month }: { state: State<RunRow>; rows: RunRow[]; month: string }) {
+  const { lines, sum } = costByCoach(rows);
+  const who = (l: { coachId: string | null; coachEmail: string | null }) =>
+    l.coachEmail ?? l.coachId ?? NO_COACH;
+  lines.sort((a, b) => who(a).localeCompare(who(b)));
 
   return (
     <Section title="Cost">
@@ -264,7 +313,7 @@ function CostTable({
           >
             {lines.map((l) => (
               <tr key={l.coachId ?? ""} className="border-b">
-                <td className={cell}>{who(l.coachId)}</td>
+                <td className={cell}>{who(l)}</td>
                 <td className={numCell}>{rs(l.transcription)}</td>
                 <td className={numCell}>{rs(l.model)}</td>
                 <td className={numCell}>{rs(l.total)}</td>
@@ -290,49 +339,54 @@ function CostTable({
 
 // ---------- 3. Failures ----------
 
-function FailuresTable({ state, month }: { state: State<FailureRow>; month: string }) {
-  const rows =
-    state.ok === true
-      ? state.rows
-          .filter((f) => rowMonthKey(f.month, f.created_at) === month)
-          .sort((a, b) => time(b.created_at) - time(a.created_at))
-      : [];
+function FailuresTable({
+  state,
+  rows,
+  month,
+}: {
+  state: State<FailureRow>;
+  rows: FailureRow[];
+  month: string;
+}) {
+  const sorted = [...rows].sort((a, b) => time(b.created_at) - time(a.created_at));
   return (
     <Section title="Failures">
       <Status state={state} view="admin_failures" />
       {state.ok === true &&
-        (rows.length === 0 ? (
+        (sorted.length === 0 ? (
           <Empty text={NO_FAILURES(monthLabel(month))} />
         ) : (
           <Table
             head={[
               { label: "When" },
               { label: "Coach" },
-              { label: "Motion" },
+              { label: "Round" },
               { label: "Step" },
               { label: "Status" },
               { label: "Reason" },
             ]}
           >
-            {rows.map((f, i) => (
-              <tr key={`${f.id ?? ""}-${i}`} className="border-b last:border-b-0">
-                <td className={cell}>{karachiDateTime(f.created_at)}</td>
-                <td className={cell}>{f.coach_email || NO_COACH}</td>
-                <td className={wrapCell}>
-                  {!f.round_id ? NO_ROUND : f.motion?.trim() ? f.motion : DELETED_ROUND}
-                </td>
-                <td className={cell}>{f.step ?? ""}</td>
-                <td className={cell}>{f.status ?? ""}</td>
-                <td className={wrapCell}>{f.reason ?? ""}</td>
-              </tr>
-            ))}
+            {sorted.map((f, i) => {
+              const round = text(f.round_id);
+              return (
+                <tr key={`${idKey(f.id)}-${i}`} className="border-b last:border-b-0">
+                  <td className={cell}>{karachiDateTime(text(f.created_at))}</td>
+                  <td className={cell}>{text(f.coach_email) ?? NO_COACH}</td>
+                  <td className={`${cell} font-mono`}>{round ? round.slice(0, 8) : NO_ROUND}</td>
+                  <td className={cell}>{text(f.step) ?? ""}</td>
+                  <td className={cell}>{text(f.status) ?? ""}</td>
+                  <td className={wrapCell}>{text(f.reason) ?? ""}</td>
+                </tr>
+              );
+            })}
           </Table>
         ))}
     </Section>
   );
 }
 
-function time(value: string | null): number {
-  const t = value ? new Date(value).getTime() : NaN;
+function time(value: unknown): number {
+  const s = text(value);
+  const t = s ? new Date(s).getTime() : NaN;
   return Number.isNaN(t) ? 0 : t;
 }
