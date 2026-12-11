@@ -2,7 +2,9 @@
 //
 // Sends a POST to an n8n webhook with the coach's token, and passes n8n's
 // answer straight back. If n8n doesn't answer within 20 seconds, or the call
-// fails, it logs one failed ai_runs row as the coach and answers 504.
+// fails, it logs one failed ai_runs row as the coach and answers 504. If n8n
+// answers 404 or any 5xx, it logs one failed row too, then passes the answer
+// back unchanged.
 
 import { createClient } from "@supabase/supabase-js";
 
@@ -31,21 +33,36 @@ async function logFailure(
     console.error("Could not log the n8n failure: missing settings or token.");
     return;
   }
-  // The public key plus the coach's own token: the row locks treat this as the
-  // coach, and coach_id fills itself.
-  const supabase = createClient(url, anonKey, {
-    global: { headers: { Authorization: authorization } },
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-  const { error } = await supabase.from("ai_runs").insert({
-    round_id: roundId,
-    step: "website",
-    service: "n8n",
-    status: "failed",
-    reason,
-    ms_taken: msTaken,
-  });
-  if (error) console.error("Could not log the n8n failure:", error.message);
+  // Never throws: if the row can't be written, the coach still gets an answer.
+  try {
+    // The public key plus the coach's own token: the row locks treat this as
+    // the coach, and coach_id fills itself.
+    const supabase = createClient(url, anonKey, {
+      global: { headers: { Authorization: authorization } },
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    const { error } = await supabase.from("ai_runs").insert({
+      round_id: roundId,
+      step: "website",
+      service: "n8n",
+      status: "failed",
+      reason,
+      ms_taken: msTaken,
+    });
+    if (error) console.error("Could not log the n8n failure:", error.message);
+  } catch (err) {
+    console.error(
+      "Could not log the n8n failure:",
+      err instanceof Error ? err.message : String(err),
+    );
+  }
+}
+
+// n8n answered, but with a failure it can't have logged itself: 404 (the
+// webhook isn't switched on) or any 5xx. 401, 402, 403 and 409 are deliberate
+// refusals that n8n logs on its own, so they are not logged here.
+function isUnloggedFailure(status: number): boolean {
+  return status === 404 || (status >= 500 && status <= 599);
 }
 
 export async function forwardToN8n(
@@ -89,6 +106,15 @@ export async function forwardToN8n(
     return json(504, { error: "no_answer" });
   } finally {
     clearTimeout(timer);
+  }
+
+  if (isUnloggedFailure(status)) {
+    await logFailure(
+      authorization,
+      body.round_id,
+      `n8n answered ${status}`,
+      Date.now() - started,
+    );
   }
 
   // A status with no body allowed.
