@@ -7,31 +7,31 @@ import { supabase } from "@/lib/supabase";
 const TZ = "Asia/Karachi";
 const PAGE = 1000; // Supabase hands back at most 1,000 rows per request.
 
+// Columns as Wania's views have them (from information_schema). Any of them
+// may come back empty, so every field is read with care.
+
 export type CoachRow = {
-  coach_id: string | null;
+  id: string | null;
   email: string | null;
   name: string | null;
   plan: string | null;
   is_owner: boolean | null;
-  signed_up_at: string | null;
-  month: unknown;
-  limit: unknown;
-  rounds_used: unknown;
-  rounds_total: unknown;
-  cost_rs: unknown;
-  failures: unknown;
+  created_at: string | null;
+  rounds_this_month: unknown;
+  rounds_all_time: unknown;
 };
 
 export type RunRow = {
   id: string | number | null;
+  created_at: string | null;
+  month: unknown;
   round_id: string | null;
   coach_id: string | null;
+  coach_email: string | null;
   step: string | null;
   service: string | null;
   model: string | null;
   status: string | null;
-  created_at: string | null;
-  month: unknown;
   cost_rs: unknown;
 };
 
@@ -39,15 +39,13 @@ export type FailureRow = {
   id: string | number | null;
   created_at: string | null;
   month: unknown;
+  round_id: string | null;
+  coach_id: string | null;
+  coach_email: string | null;
   step: string | null;
   service: string | null;
   status: string | null;
   reason: string | null;
-  round_id: string | null;
-  coach_id: string | null;
-  coach_email: string | null;
-  motion: string | null;
-  round_status: string | null;
 };
 
 export type Loaded<T> = { ok: true; rows: T[] } | { ok: false; message: string };
@@ -74,18 +72,19 @@ async function readAll<T>(
   }
 }
 
+// admin_coaches has no month: it is one row per coach.
 export function readCoaches() {
   return readAll<CoachRow>(
     "admin_coaches",
-    "coach_id, email, name, plan, is_owner, signed_up_at, month, limit, rounds_used, rounds_total, cost_rs, failures",
-    ["coach_id", "month"],
+    "id, email, name, plan, is_owner, created_at, rounds_this_month, rounds_all_time",
+    ["id"],
   );
 }
 
 export function readRuns() {
   return readAll<RunRow>(
     "ai_runs_costed",
-    "id, round_id, coach_id, step, service, model, status, created_at, month, cost_rs",
+    "id, created_at, month, round_id, coach_id, coach_email, step, service, model, status, cost_rs",
     ["id"],
   );
 }
@@ -93,9 +92,22 @@ export function readRuns() {
 export function readFailures() {
   return readAll<FailureRow>(
     "admin_failures",
-    "id, created_at, month, step, service, status, reason, round_id, coach_id, coach_email, motion, round_status",
+    "id, created_at, month, round_id, coach_id, coach_email, step, service, status, reason",
     ["id"],
   );
+}
+
+// A coach id as a plain key ("" when there is none), so ids match whether
+// a view sends them as text or not.
+export function idKey(value: unknown): string {
+  return value === null || value === undefined ? "" : String(value).trim();
+}
+
+// Non-empty text, or null.
+export function text(value: unknown): string | null {
+  if (value === null || value === undefined) return null;
+  const s = String(value).trim();
+  return s === "" ? null : s;
 }
 
 // ---------- Months ----------
@@ -186,8 +198,8 @@ export function rs(value: number): string {
 }
 
 // "AssemblyAI", "assembly ai", "Assembly-AI", "ASSEMBLYAI" all count.
-export function isAssemblyAI(service: string | null): boolean {
-  return (service ?? "").toLowerCase().replace(/[^a-z]/g, "").includes("assemblyai");
+export function isAssemblyAI(service: unknown): boolean {
+  return (text(service) ?? "").toLowerCase().replace(/[^a-z]/g, "").includes("assemblyai");
 }
 
 // ---------- The cost table ----------
@@ -199,29 +211,35 @@ export function isAssemblyAI(service: string | null): boolean {
 const PAID_STEPS = ["transcribe", "judge", "test"];
 
 export function costsMoney(run: RunRow): boolean {
-  const status = (run.status ?? "").trim().toLowerCase();
-  const step = (run.step ?? "").trim().toLowerCase();
+  const status = (text(run.status) ?? "").toLowerCase();
+  const step = (text(run.step) ?? "").toLowerCase();
   return status === "worked" && PAID_STEPS.includes(step);
 }
 
 export type CostLine = {
   coachId: string | null;
+  coachEmail: string | null;
   transcription: number;
   model: number;
   total: number;
   ratesMissing: boolean;
 };
 
+function emptyLine(coachId: string | null): CostLine {
+  return { coachId, coachEmail: null, transcription: 0, model: 0, total: 0, ratesMissing: false };
+}
+
 export function costByCoach(runs: RunRow[]): { lines: CostLine[]; sum: CostLine } {
   const byCoach = new Map<string, CostLine>();
-  const sum: CostLine = { coachId: null, transcription: 0, model: 0, total: 0, ratesMissing: false };
+  const sum = emptyLine(null);
   for (const run of runs) {
-    const key = run.coach_id ?? "";
+    const key = idKey(run.coach_id);
     let line = byCoach.get(key);
     if (!line) {
-      line = { coachId: run.coach_id, transcription: 0, model: 0, total: 0, ratesMissing: false };
+      line = emptyLine(key === "" ? null : key);
       byCoach.set(key, line);
     }
+    if (!line.coachEmail) line.coachEmail = text(run.coach_email);
     // Only a paid run (see costsMoney) counts. Every other row is 0 and is
     // never flagged.
     const paid = costsMoney(run);
@@ -242,4 +260,14 @@ export function costByCoach(runs: RunRow[]): { lines: CostLine[]; sum: CostLine 
     sum.total += c;
   }
   return { lines: Array.from(byCoach.values()), sum };
+}
+
+// Failed or refused runs per coach id, for the rows given.
+export function failuresByCoach(rows: FailureRow[]): Map<string, number> {
+  const counts = new Map<string, number>();
+  for (const f of rows) {
+    const key = idKey(f.coach_id);
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  return counts;
 }
