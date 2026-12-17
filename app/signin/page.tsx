@@ -5,6 +5,20 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { plainAuthError } from "@/lib/authErrors";
+import PublicMenu from "@/components/PublicMenu";
+import Board from "@/components/ui/Board";
+import Warning from "@/components/ui/Warning";
+
+// Where a coach lands after signing in: the owner goes to /admin, everyone
+// else to a new round. If is_owner() can't be asked, it's a new round.
+async function homeFor(): Promise<"/admin" | "/new"> {
+  try {
+    const { data, error } = await supabase.rpc("is_owner");
+    return !error && data === true ? "/admin" : "/new";
+  } catch {
+    return "/new";
+  }
+}
 
 export default function SignInPage() {
   const router = useRouter();
@@ -13,10 +27,10 @@ export default function SignInPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
-  // Already signed in: go straight to a new round.
+  // Already signed in: go straight to a new round (the owner: to /admin).
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      if (data.session) router.replace("/new");
+    supabase.auth.getSession().then(async ({ data }) => {
+      if (data.session) router.replace(await homeFor());
     });
   }, [router]);
 
@@ -34,7 +48,7 @@ export default function SignInPage() {
         setBusy(false);
         return;
       }
-      router.replace("/new");
+      router.replace(await homeFor());
     } catch (err) {
       setError(plainAuthError(err as { message?: string }));
       setBusy(false);
@@ -42,46 +56,49 @@ export default function SignInPage() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-md px-4 pt-6">
-      <Link href="/" className="font-bold tracking-tight">
-        Debrief
-      </Link>
-      <h1 className="mt-8 mb-4 text-2xl font-bold tracking-tight">Sign in</h1>
-      <form onSubmit={onSubmit} className="card flex flex-col gap-4">
-        <label className="flex flex-col gap-1 font-medium">
-          Email
-          <input
-            type="email"
-            autoComplete="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="field"
-          />
-        </label>
-        <label className="flex flex-col gap-1 font-medium">
-          Password
-          <input
-            type="password"
-            autoComplete="current-password"
-            required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="field"
-          />
-        </label>
-        {error && (
-          <p role="alert" className="rounded-lg bg-red-50 p-3 text-red-800">
-            {error}
-          </p>
-        )}
-        <button type="submit" disabled={busy} className="btn btn-primary">
-          {busy ? "Signing in…" : "Sign in"}
-        </button>
-      </form>
-      <p className="mt-4">
-        New here? <Link href="/signup" className="link">Make an account</Link>
-      </p>
-    </main>
+    <>
+      <PublicMenu />
+      <Board width="narrow">
+        <h1 className="page-title">Sign in</h1>
+        <form onSubmit={onSubmit} className="mt-8 flex flex-col gap-6">
+          <label className="label flex flex-col gap-2">
+            Email
+            <input
+              type="email"
+              autoComplete="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="field"
+            />
+          </label>
+          <label className="label flex flex-col gap-2">
+            Password
+            <input
+              type="password"
+              autoComplete="current-password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="field"
+            />
+          </label>
+          {error && (
+            <Warning role="alert">
+              <p>{error}</p>
+            </Warning>
+          )}
+          <button type="submit" disabled={busy} className="btn btn-primary w-full">
+            {busy ? "Signing in…" : "Sign in"}
+          </button>
+        </form>
+        <p className="mt-8">
+          New here?{" "}
+          <Link href="/signup" className="link">
+            Make an account
+          </Link>
+        </p>
+      </Board>
+    </>
   );
 }

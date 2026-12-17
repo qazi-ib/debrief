@@ -31,6 +31,13 @@ import {
 } from "@/lib/scores";
 import { feedbackToSave, fixesPerSpeaker, readFeedback, type Feedback } from "@/lib/feedback";
 import { sendDecision, type DecisionResult } from "@/lib/decision";
+import Confidence from "@/components/ui/Confidence";
+import EmptyState from "@/components/ui/EmptyState";
+import Loading from "@/components/ui/Loading";
+import SpeechTag from "@/components/ui/SpeechTag";
+import Stage from "@/components/ui/Stage";
+import TeamName from "@/components/ui/TeamName";
+import Warning from "@/components/ui/Warning";
 
 // Umair's wording from WORDING.md ("Review page") where it has a line.
 // Strings marked TODO: wording are not in WORDING.md and are still placeholders.
@@ -41,6 +48,7 @@ const EDITABLE = ["ready", "needs_review"];
 const STATUS_WORDS: Record<string, string> = {
   draft: "not judged yet",
   transcribing: "still being turned into text",
+  cuts_ready: "waiting for you to check the cuts",
   judging: "still being judged",
   approved: "approved",
   rejected: "rejected",
@@ -76,10 +84,13 @@ const changedCall = (called: string, other: string) =>
   `You changed the call to ${called}. The decision text argued for ${other}, so it has been cleared. Write a new decision. The AI's version is beside the box.`;
 const toldJudge = (n: number, code: string) =>
   `Speech ${n} (${code}) told the judge how to decide. Debrief ignored it. Check the call.`;
-const sumLine = (team: string, sum: string) => `${team}: content and strategy ${sum}`;
+// "{team}: content and strategy {sum}"; the team is drawn by TeamName.
+const sumLine = (sum: string) => `: content and strategy ${sum}`;
 
 // TODO: wording. Not in WORDING.md.
-const FIX_SCORES = "Fix the scores marked in red first.";
+const FIX_SCORES = "Fix the scores marked in amber first.";
+// Shown in place of a team's sum until every score is a valid one.
+const NOT_COUNTED = "not counted yet";
 const INCOMPLETE = "This draft is incomplete. Try again later.";
 
 type RoundRow = {
@@ -218,25 +229,33 @@ export default function ReviewView() {
     </Link>
   );
 
-  if (loadState === "loading") return <p className="text-neutral-600">Loading…</p>;
+  if (loadState === "loading") return <Loading count={4} />;
   if (loadState === "notfound") {
-    return <h1 className="text-2xl font-bold tracking-tight">Round not found</h1>;
+    return (
+      <>
+        <h1 className="page-title">Round not found</h1>
+        {/* TODO: wording. Not in WORDING.md. */}
+        <EmptyState className="mt-8" action={{ href: "/rounds", label: "Your rounds" }}>
+          It may have been deleted, or it belongs to another account.
+        </EmptyState>
+      </>
+    );
   }
   if (loadState === "error" || !round) {
     return (
       <>
-        <p role="alert" className="rounded-xl bg-red-50 p-4 text-red-800">
-          We couldn&apos;t load this round. Refresh the page to try again.
-        </p>
-        <p className="mt-4">{backLink}</p>
+        <Warning role="alert">
+          <p>We couldn&apos;t load this round. Refresh the page to try again.</p>
+        </Warning>
+        <p className="mt-6">{backLink}</p>
       </>
     );
   }
   if (isEmptyOutput(round.ai_output)) {
     return (
       <>
-        <h1 className="mb-2 text-2xl font-bold tracking-tight">No draft yet</h1>
-        <p>{backLink}</p>
+        <h1 className="page-title">No draft yet</h1>
+        <p className="mt-6">{backLink}</p>
       </>
     );
   }
@@ -441,9 +460,7 @@ export default function ReviewView() {
   // ---- The page --------------------------------------------------------------
 
   const box = "field";
-  const readOnlyBox = "bg-neutral-50 text-neutral-700";
-  const card = "card mt-4";
-  const heading = "mt-8 mb-2 text-lg font-semibold";
+  const heading = "section-title";
 
   const ignored = out.flags.ignored_instructions;
   const otherFlags: { title: string; items: unknown[] }[] = [
@@ -454,133 +471,159 @@ export default function ReviewView() {
   ].filter((f) => f.items.length > 0);
 
   return (
-    <>
-      <h1 className="text-2xl font-bold tracking-tight">Review the draft</h1>
-      {round.motion && <p className="mt-1 break-words text-neutral-600">{round.motion}</p>}
-      <p className="mt-2">{backLink}</p>
+    <div className="review">
+      <header className="review-block">
+        <h1 className="page-title">Review the draft</h1>
+        {round.motion && <p className="lead break-words">{round.motion}</p>}
+        <p>{backLink}</p>
 
-      {!editableStatus && (
-        <p className="mt-4 rounded-xl border border-neutral-300 bg-neutral-100 p-4">
-          This round is {STATUS_WORDS[round.status] ?? "not open for review"}, so it can&apos;t be
-          changed here. {backLink}
-        </p>
-      )}
+        {!editableStatus && (
+          <p className="note-box">
+            This round is {STATUS_WORDS[round.status] ?? "not open for review"}, so it can&apos;t be
+            changed here. {backLink}
+          </p>
+        )}
 
-      {round.needs_full_review && (
-        <div role="alert" className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-4">
-          <p className="font-semibold">{REVIEW_TITLE}</p>
-          <p className="mt-1">{REVIEW_INTRO}</p>
-          {round.review_reason && (
-            <ul className="mt-2 list-disc space-y-1 pl-5">
-              {round.review_reason
-                .split(/; |\r?\n/)
-                .filter((line) => line.trim() !== "")
-                .map((line, i) => (
-                  <li key={i} className="break-words">
-                    {line}
-                  </li>
-                ))}
-            </ul>
-          )}
-        </div>
-      )}
+        {round.needs_full_review && (
+          <Warning role="alert" title={REVIEW_TITLE}>
+            <p className="mt-1">{REVIEW_INTRO}</p>
+            {round.review_reason && (
+              <ul className="mt-2 list-disc space-y-1 pl-5">
+                {round.review_reason
+                  .split(/; |\r?\n/)
+                  .filter((line) => line.trim() !== "")
+                  .map((line, i) => (
+                    <li key={i} className="break-words">
+                      {line}
+                    </li>
+                  ))}
+              </ul>
+            )}
+          </Warning>
+        )}
+      </header>
 
       {/* The call */}
-      <section className="mt-4">
+      <section className="review-block" aria-label="The call">
         {incomplete ? (
-          <p role="alert" className="rounded-xl border border-red-300 bg-red-50 p-4 text-red-800">
-            {INCOMPLETE}
-          </p>
+          <Warning role="alert">
+            <p>{INCOMPLETE}</p>
+          </Warning>
         ) : (
           called && (
-            <p className="text-lg">
-              The call: <strong>{teamName(called)}</strong>
+            <p className="review-call">
+              <span>The call:</span> <TeamName side={called} name={teamName(called)} />
             </p>
           )
         )}
         {round.ai_confidence && (
-          <p>The AI&apos;s confidence: {capital(round.ai_confidence)}</p>
+          <Confidence level={round.ai_confidence} label="The AI's confidence" />
         )}
         {called && aiCall && called !== aiCall && (
-          <p className="mt-1">The AI called it for {teamName(aiCall)}.</p>
+          <p className="text-fg-2">The AI called it for {teamName(aiCall)}.</p>
         )}
       </section>
 
       {/* The other way, and the burdens */}
-      {out.other_way_clash && (
-        <section className="mt-4">
-          <p className="font-semibold">A fair judge could see this the other way:</p>
-          <p>{out.other_way_clash}</p>
-        </section>
-      )}
-      {(out.burdens.prop || out.burdens.opp) && (
-        <section className="mt-4">
-          {out.burdens.prop && (
-            <p>
-              <strong>What {teamName("prop")} had to prove:</strong> {out.burdens.prop}
-            </p>
+      {(out.other_way_clash || out.burdens.prop || out.burdens.opp) && (
+        <section className="review-block" aria-label="The other way, and what each side had to prove">
+          {out.other_way_clash && (
+            <div className="paper">
+              <p className="font-bold">A fair judge could see this the other way:</p>
+              <p>{out.other_way_clash}</p>
+            </div>
           )}
-          {out.burdens.opp && (
-            <p className="mt-1">
-              <strong>What {teamName("opp")} had to prove:</strong> {out.burdens.opp}
-            </p>
+          {(out.burdens.prop || out.burdens.opp) && (
+            <Stage
+              prop={
+                out.burdens.prop && (
+                  <p>
+                    <strong>
+                      What <TeamName side="prop" name={teamName("prop")} /> had to prove:
+                    </strong>{" "}
+                    {out.burdens.prop}
+                  </p>
+                )
+              }
+              opp={
+                out.burdens.opp && (
+                  <p>
+                    <strong>
+                      What <TeamName side="opp" name={teamName("opp")} /> had to prove:
+                    </strong>{" "}
+                    {out.burdens.opp}
+                  </p>
+                )
+              }
+            />
           )}
         </section>
       )}
 
       {/* The clashes */}
       {out.clashes.length > 0 && (
-        <section>
+        <section className="review-block">
           <h2 className={heading}>The clashes</h2>
           {out.clashes.map((c, i) => (
-            <div
-              key={i}
-              className={`${card} ${out.deciding_clash === i + 1 ? "border-2 border-neutral-900" : ""}`}
-            >
-              {out.deciding_clash === i + 1 && (
-                <p className="mb-2 inline-block rounded-full bg-neutral-900 px-3 py-0.5 text-sm text-white">
-                  Deciding clash
-                </p>
-              )}
-              <h3 className="font-semibold">
+            <div key={i} className="clash">
+              <h3 className="item-title">
                 {i + 1}. {c.title || "Clash"}
               </h3>
-              {c.prop_case && (
-                <p className="mt-2">
-                  <strong>{teamName("prop")}&apos;s case:</strong> {c.prop_case}
-                </p>
-              )}
-              {c.opp_case && (
-                <p className="mt-2">
-                  <strong>{teamName("opp")}&apos;s case:</strong> {c.opp_case}
-                </p>
+              {out.deciding_clash === i + 1 && <p className="clash-tag">Deciding clash</p>}
+              {(c.prop_case || c.opp_case) && (
+                <Stage
+                  versus
+                  prop={
+                    c.prop_case && (
+                      <div className="paper case case-prop">
+                        <p>
+                          <TeamName side="prop" name={`${teamName("prop")}'s case`} />
+                        </p>
+                        <p>{c.prop_case}</p>
+                      </div>
+                    )
+                  }
+                  opp={
+                    c.opp_case && (
+                      <div className="paper case case-opp">
+                        <p>
+                          <TeamName side="opp" name={`${teamName("opp")}'s case`} />
+                        </p>
+                        <p>{c.opp_case}</p>
+                      </div>
+                    )
+                  }
+                />
               )}
               {(c.winner || c.margin) && (
-                <p className="mt-2">
+                <p className="clash-facts">
                   {c.winner && (
-                    <>
-                      <strong>Won by:</strong> {teamName(c.winner)}
-                    </>
+                    <span>
+                      <strong>Won by:</strong> <TeamName side={c.winner} name={teamName(c.winner)} />
+                    </span>
                   )}
-                  {c.winner && c.margin && " · "}
                   {c.margin && (
-                    <>
+                    <span>
                       <strong>Margin:</strong> {capital(c.margin)}
-                    </>
+                    </span>
                   )}
                 </p>
               )}
               {c.tipping_point && (
-                <p className="mt-2">
-                  <strong>Tipping point:</strong> {c.tipping_point}
+                <p className="max-w-[65ch]">
+                  <span className="lead-in">Tipping point:</span> {c.tipping_point}
                 </p>
               )}
               {c.quotes.length > 0 && (
-                <ul className="mt-2 flex flex-col gap-2">
+                <ul className="flex flex-col gap-4">
                   {c.quotes.map((q, j) => (
-                    <li key={j} className="break-words border-l-4 border-neutral-300 pl-3">
-                      <span className="text-sm text-neutral-600">{nameFor(q.position)}</span>
-                      <br />“{q.text}”
+                    <li key={j} className="quote break-words">
+                      <SpeechTag
+                        position={q.position}
+                        name={speeches.find((x) => x.position === q.position)?.speaker_name}
+                        inline
+                      />
+                      <p>“{q.text}”</p>
                     </li>
                   ))}
                 </ul>
@@ -591,21 +634,29 @@ export default function ReviewView() {
       )}
 
       {/* Check me here */}
-      <section>
+      <section className="review-block">
         <h2 className={heading}>Check me here</h2>
         {out.check_me.length === 0 ? (
-          <p className="text-neutral-600">{NOTHING_TO_CHECK}</p>
+          <p className="text-fg-2">{NOTHING_TO_CHECK}</p>
         ) : (
-          <ol className="flex flex-col gap-3">
+          <ol className="check-list">
             {out.check_me.map((c, i) => (
               <li key={i} className="card break-words">
                 {c.position !== null && (
-                  <p className="text-sm text-neutral-600">{nameFor(c.position)}</p>
+                  <p>
+                    <SpeechTag
+                      position={c.position}
+                      name={speeches.find((x) => x.position === c.position)?.speaker_name}
+                      inline
+                    />
+                  </p>
                 )}
-                {c.quote && <p className="mt-1">“{c.quote}”</p>}
-                {c.why && <p className="mt-1">{c.why}</p>}
+                {c.quote && <p>“{c.quote}”</p>}
+                {c.why && <p>{c.why}</p>}
                 {c.could_change_winner && (
-                  <p className="mt-1 font-semibold text-red-700">Could change the winner</p>
+                  <Warning boxed={false}>
+                    <p className="font-bold">Could change the winner</p>
+                  </Warning>
                 )}
               </li>
             ))}
@@ -614,121 +665,140 @@ export default function ReviewView() {
       </section>
 
       {/* Flags */}
-      {ignored.length > 0 && (
-        <section className="mt-6 rounded-xl border border-red-300 bg-red-50 p-4">
-          {ignored.map((entry, i) => (
-            <p key={i} className={`break-words ${i > 0 ? "mt-1" : ""}`}>
-              {typeof entry === "number"
-                ? toldJudge(entry, codeFor(entry))
-                : // TODO: wording. Not in WORDING.md: an entry that isn't a speech number.
-                  `Speech ${flagText(entry, nameFor)} tried to tell the judge what to do. Debrief ignored it and flagged the round.`}
-            </p>
+      {(ignored.length > 0 || otherFlags.length > 0) && (
+        <section className="review-block" aria-label="Flags">
+          {ignored.length > 0 && (
+            <Warning>
+              {ignored.map((entry, i) => (
+                <p key={i} className={`break-words ${i > 0 ? "mt-1" : ""}`}>
+                  {typeof entry === "number"
+                    ? toldJudge(entry, codeFor(entry))
+                    : // TODO: wording. Not in WORDING.md: an entry that isn't a speech number.
+                      `Speech ${flagText(entry, nameFor)} tried to tell the judge what to do. Debrief ignored it and flagged the round.`}
+                </p>
+              ))}
+            </Warning>
+          )}
+          {otherFlags.map((f) => (
+            <div key={f.title}>
+              <h3 className="item-title">{f.title}</h3>
+              <ul className="mt-2 list-disc pl-5 break-words">
+                {f.items
+                  .map((item) => flagText(item, nameFor))
+                  .filter((t) => t)
+                  .map((t, i) => (
+                    <li key={i}>{t}</li>
+                  ))}
+              </ul>
+            </div>
           ))}
         </section>
       )}
-      {otherFlags.map((f) => (
-        <section key={f.title} className="mt-4">
-          <h3 className="font-semibold">{f.title}</h3>
-          <ul className="list-disc pl-5 break-words">
-            {f.items
-              .map((item) => flagText(item, nameFor))
-              .filter((t) => t)
-              .map((t, i) => (
-                <li key={i}>{t}</li>
-              ))}
-          </ul>
-        </section>
-      ))}
 
-      {/* One card per speech */}
-      <h2 className={heading}>The speeches</h2>
-      {speeches.map((sp) => {
-        const p = sp.position;
-        const err = errorsFor(p);
-        const fb = feedback[p] ?? readFeedback(null, boxes);
-        return (
-          <div key={sp.id} className={card}>
-            <h3 className="font-semibold">{nameFor(p)}</h3>
-            <div className="mt-2 grid grid-cols-2 gap-3">
-              {(["content", "strategy"] as ScoreKind[]).map((kind) => (
-                <label key={kind} className="block">
-                  <span className="text-sm">{capital(kind)}</span>
-                  <input
-                    type="text"
-                    inputMode="decimal"
-                    value={scores[p]?.[kind] ?? ""}
-                    readOnly={!canEdit}
-                    onChange={(e) => setScore(p, kind, e.target.value)}
-                    aria-invalid={!!err[kind]}
-                    className={`${box} ${!canEdit ? readOnlyBox : ""} ${
-                      err[kind] ? "border-2 border-red-700" : ""
-                    }`}
-                  />
-                  {err[kind] && <span className="mt-1 block text-sm text-red-700">{err[kind]}</span>}
-                </label>
-              ))}
-            </div>
-            {out.score_reasons[p] && (
-              <p className="mt-2 text-sm text-neutral-600">{out.score_reasons[p]}</p>
-            )}
+      {/* One block per speech */}
+      <section className="review-block">
+        <h2 className={heading}>The speeches</h2>
+        {speeches.map((sp) => {
+          const p = sp.position;
+          const err = errorsFor(p);
+          const fb = feedback[p] ?? readFeedback(null, boxes);
+          return (
+            <div key={sp.id} className="speech">
+              <h3 className="m-0">
+                <SpeechTag position={p} name={sp.speaker_name} pinned />
+              </h3>
+              <div className="scores">
+                {(["content", "strategy"] as ScoreKind[]).map((kind) => (
+                  <label key={kind} className="flex flex-col gap-2">
+                    <span className="label">{capital(kind)}</span>
+                    <input
+                      type="text"
+                      inputMode="decimal"
+                      value={scores[p]?.[kind] ?? ""}
+                      readOnly={!canEdit}
+                      onChange={(e) => setScore(p, kind, e.target.value)}
+                      aria-invalid={!!err[kind]}
+                      className={`${box} score-field`}
+                    />
+                  </label>
+                ))}
+              </div>
+              {(err.content || err.strategy) && (
+                <Warning boxed={false}>
+                  {err.content && <p>{err.content}</p>}
+                  {err.strategy && <p>{err.strategy}</p>}
+                </Warning>
+              )}
+              {out.score_reasons[p] && (
+                <p className="hint max-w-[65ch]">{out.score_reasons[p]}</p>
+              )}
 
-            <label className="mt-3 block">
-              <span className="text-sm font-semibold">What worked</span>
-              <textarea
-                rows={3}
-                value={fb.worked}
-                readOnly={!canEdit}
-                onChange={(e) => setFb(p, { worked: e.target.value })}
-                className={`${box} ${!canEdit ? readOnlyBox : ""}`}
-              />
-            </label>
-            {fb.fixes.map((fix, i) => (
-              <label key={i} className="mt-3 block">
-                <span className="text-sm font-semibold">Fix {fb.fixes.length > 1 ? i + 1 : ""}</span>
+              <label className="flex flex-col gap-2">
+                <span className="label">What worked</span>
                 <textarea
                   rows={3}
-                  value={fix}
+                  value={fb.worked}
                   readOnly={!canEdit}
-                  onChange={(e) =>
-                    setFb(p, { fixes: fb.fixes.map((x, j) => (j === i ? e.target.value : x)) })
-                  }
-                  className={`${box} ${!canEdit ? readOnlyBox : ""}`}
+                  onChange={(e) => setFb(p, { worked: e.target.value })}
+                  className={box}
                 />
               </label>
-            ))}
-            <label className="mt-3 block">
-              <span className="text-sm font-semibold">For next round</span>
-              <textarea
-                rows={3}
-                value={fb.next_round}
-                readOnly={!canEdit}
-                onChange={(e) => setFb(p, { next_round: e.target.value })}
-                className={`${box} ${!canEdit ? readOnlyBox : ""}`}
-              />
-            </label>
-          </div>
-        );
-      })}
+              {fb.fixes.map((fix, i) => (
+                <label key={i} className="flex flex-col gap-2">
+                  <span className="label">Fix {fb.fixes.length > 1 ? i + 1 : ""}</span>
+                  <textarea
+                    rows={3}
+                    value={fix}
+                    readOnly={!canEdit}
+                    onChange={(e) =>
+                      setFb(p, { fixes: fb.fixes.map((x, j) => (j === i ? e.target.value : x)) })
+                    }
+                    className={box}
+                  />
+                </label>
+              ))}
+              <label className="flex flex-col gap-2">
+                <span className="label">For next round</span>
+                <textarea
+                  rows={3}
+                  value={fb.next_round}
+                  readOnly={!canEdit}
+                  onChange={(e) => setFb(p, { next_round: e.target.value })}
+                  className={box}
+                />
+              </label>
+            </div>
+          );
+        })}
+      </section>
 
       {/* Content and strategy, and the style-gap check */}
-      <section className={card}>
-        <h2 className="font-semibold">Content and strategy</h2>
-        <p className="mt-1">{sumLine(teamName("prop"), sums ? formatNumber(sums.prop) : "—")}</p>
-        <p>{sumLine(teamName("opp"), sums ? formatNumber(sums.opp) : "—")}</p>
-        <p className="mt-1 text-sm text-neutral-600">{REPLIES_HALF}</p>
+      <section className="review-block">
+        <h2 className={heading}>Content and strategy</h2>
+        <div className="sums">
+          <p>
+            <TeamName side="prop" name={teamName("prop")} />
+            {sumLine(sums ? formatNumber(sums.prop) : NOT_COUNTED)}
+          </p>
+          <p>
+            <TeamName side="opp" name={teamName("opp")} />
+            {sumLine(sums ? formatNumber(sums.opp) : NOT_COUNTED)}
+          </p>
+        </div>
+        <p className="hint">{REPLIES_HALF}</p>
         {canEdit && called && gap !== null && needsTick && (
-          <div className="mt-3 rounded-xl border border-amber-300 bg-amber-50 p-4">
+          <Warning>
             <p>
               {gap === 0
                 ? level(teamName("prop"), teamName("opp"), teamName(called), teamName(other(called)))
                 : behind(teamName(other(called)), teamName(called), formatNumber(gap))}
             </p>
             {tickCleared && !ticked && (
-              <p role="status" className="mt-2 font-semibold">
+              <p role="status" className="mt-2 font-bold">
                 {TICK_AGAIN}
               </p>
             )}
-            <label className="mt-3 flex items-center gap-3">
+            <label className="mt-4 flex items-center gap-3 text-fg">
               <input
                 type="checkbox"
                 checked={ticked}
@@ -737,134 +807,138 @@ export default function ReviewView() {
                   setTicked(e.target.checked);
                   if (e.target.checked) setTickCleared(false);
                 }}
-                className="h-6 w-6 shrink-0"
               />
               <span>{TICK}</span>
             </label>
-          </div>
+          </Warning>
         )}
         {canEdit && called && gap !== null && impossible && (
-          <p role="alert" className="mt-3 rounded-xl border border-red-300 bg-red-50 p-4 text-red-800">
-            {impossibleGap(teamName(other(called)), formatNumber(gap))}
-          </p>
+          <Warning role="alert">
+            <p>{impossibleGap(teamName(other(called)), formatNumber(gap))}</p>
+          </Warning>
         )}
       </section>
 
       {/* Decision text and team feedback */}
-      <h2 className={heading}>The decision</h2>
-      <div className="flex flex-col gap-4 md:flex-row">
-        <label className="block flex-1">
-          <span className="text-sm font-semibold">Decision text</span>
-          <textarea
-            rows={12}
-            value={decision}
-            readOnly={!canEdit}
-            onChange={(e) => setDecision(e.target.value)}
-            className={`${box} ${!canEdit ? readOnlyBox : ""}`}
-          />
-        </label>
-        {called && called !== aiCall && out.decision_text && (
-          <div className="flex-1">
-            <p className="text-sm font-semibold">
-              The AI&apos;s decision{aiCall ? ` (argues for ${teamName(aiCall)})` : ""}
-            </p>
-            <div className="mt-1 max-h-96 overflow-y-auto whitespace-pre-wrap break-words rounded-lg border border-neutral-300 bg-neutral-50 p-3">
-              {out.decision_text}
+      <section className="review-block">
+        <h2 className={heading}>The decision</h2>
+        <div className="grid gap-6 lg:grid-cols-2">
+          <label className="flex flex-col gap-2">
+            <span className="label">Decision text</span>
+            <textarea
+              rows={12}
+              value={decision}
+              readOnly={!canEdit}
+              onChange={(e) => setDecision(e.target.value)}
+              className={box}
+            />
+          </label>
+          {called && called !== aiCall && out.decision_text && (
+            <div className="flex min-w-0 flex-col gap-2">
+              <p className="label">
+                The AI&apos;s decision{aiCall ? ` (argues for ${teamName(aiCall)})` : ""}
+              </p>
+              <div className="paper max-h-[32rem] overflow-y-auto whitespace-pre-wrap break-words">
+                {out.decision_text}
+              </div>
             </div>
-          </div>
-        )}
-      </div>
-      {(["prop", "opp"] as Side[]).map((s) => (
-        <label key={s} className="mt-4 block">
-          <span className="text-sm font-semibold">Feedback for {teamName(s)}</span>
-          <textarea
-            rows={5}
-            value={teamFb[s]}
-            readOnly={!canEdit}
-            onChange={(e) => setTeamFb((prev) => ({ ...prev, [s]: e.target.value }))}
-            className={`${box} ${!canEdit ? readOnlyBox : ""}`}
-          />
-        </label>
-      ))}
+          )}
+        </div>
+        <Stage
+          prop={
+            <label className="flex flex-col gap-2">
+              <span className="label">
+                Feedback for <TeamName side="prop" name={teamName("prop")} />
+              </span>
+              <textarea
+                rows={5}
+                value={teamFb.prop}
+                readOnly={!canEdit}
+                onChange={(e) => setTeamFb((prev) => ({ ...prev, prop: e.target.value }))}
+                className={box}
+              />
+            </label>
+          }
+          opp={
+            <label className="flex flex-col gap-2">
+              <span className="label">
+                Feedback for <TeamName side="opp" name={teamName("opp")} />
+              </span>
+              <textarea
+                rows={5}
+                value={teamFb.opp}
+                readOnly={!canEdit}
+                onChange={(e) => setTeamFb((prev) => ({ ...prev, opp: e.target.value }))}
+                className={box}
+              />
+            </label>
+          }
+        />
+      </section>
 
       {/* Actions */}
       {editableStatus && (
-        <section className="mt-8 mb-12 flex flex-col gap-3">
-          {notice && (
-            <div
-              role={notice.tone === "error" ? "alert" : "status"}
-              className={`rounded-xl border p-4 ${
-                notice.tone === "error"
-                  ? "border-red-300 bg-red-50 text-red-800"
-                  : "border-green-300 bg-green-50 text-green-900"
-              }`}
-            >
-              <p>{notice.text}</p>
-              {notice.kind === "signin" && (
-                <Link href="/signin" className="link mt-2 inline-block">
-                  Sign in
-                </Link>
-              )}
-              {notice.kind === "retry" && notice.retry && (
+        <section className="review-block mb-6" aria-label="Your decision">
+          {notice &&
+            (notice.tone === "error" ? (
+              <Warning role="alert">
+                <p>{notice.text}</p>
+                {notice.kind === "signin" && (
+                  <Link href="/signin" className="link mt-2 inline-block">
+                    Sign in
+                  </Link>
+                )}
+                {notice.kind === "retry" && notice.retry && (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => notice.retry && onRetry(notice.retry)}
+                    className="btn btn-secondary mt-3"
+                  >
+                    Try again
+                  </button>
+                )}
+              </Warning>
+            ) : (
+              <div role="status" className="note-box">
+                <p>{notice.text}</p>
+              </div>
+            ))}
+
+          <div className="actions">
+            {canEdit && called && (
+              <>
+                <button
+                  type="button"
+                  disabled={busy || !!approveBlock}
+                  onClick={onApprove}
+                  className="btn btn-primary"
+                >
+                  Approve
+                </button>
+                <button type="button" disabled={busy} onClick={onSave} className="btn btn-secondary">
+                  {busy ? "Working…" : "Save changes"}
+                </button>
                 <button
                   type="button"
                   disabled={busy}
-                  onClick={() => notice.retry && onRetry(notice.retry)}
-                  className="btn btn-secondary mt-2"
+                  onClick={onChangeCall}
+                  className="btn btn-secondary btn-wrap"
                 >
-                  Try again
+                  Change the call to {teamName(other(called))}
                 </button>
-              )}
-            </div>
-          )}
-
-          {canEdit && called && (
-            <>
-              <button
-                type="button"
-                disabled={busy}
-                onClick={onSave}
-                className="btn btn-secondary"
-              >
-                {busy ? "Working…" : "Save changes"}
-              </button>
-              <button
-                type="button"
-                disabled={busy}
-                onClick={onChangeCall}
-                className="btn btn-secondary"
-              >
-                Change the call to {teamName(other(called))}
-              </button>
-              <button
-                type="button"
-                disabled={busy || !!approveBlock}
-                onClick={onApprove}
-                className="btn btn-primary"
-              >
-                Approve
-              </button>
-              {approveBlock && <p className="-mt-1 text-sm text-neutral-700">{approveBlock}</p>}
-              <button
-                type="button"
-                disabled={busy}
-                onClick={onReject}
-                className="btn btn-secondary"
-              >
-                Reject
-              </button>
-            </>
-          )}
-          <button
-            type="button"
-            disabled={busy}
-            onClick={onDelete}
-            className="btn btn-danger"
-          >
-            Delete
-          </button>
+                <button type="button" disabled={busy} onClick={onReject} className="btn btn-secondary">
+                  Reject
+                </button>
+              </>
+            )}
+            <button type="button" disabled={busy} onClick={onDelete} className="btn btn-danger">
+              Delete
+            </button>
+          </div>
+          {canEdit && called && approveBlock && <p className="hint">{approveBlock}</p>}
         </section>
       )}
-    </>
+    </div>
   );
 }

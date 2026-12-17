@@ -2,7 +2,7 @@
 
 Qazi approved this look on 17 Dec 2026. It decides how every page looks. CLAUDE.md still wins on what a page does and says. Change this file only on purpose, after Qazi agrees.
 
-Working examples you can open: `/look/home` (the homepage's first screen) and `/look/board` (every other page).
+Every page on the site now uses this look. The homepage shows the first screen; every other page shows the board. The classes and pieces to build with are listed under Code.
 
 ## The idea
 
@@ -14,7 +14,7 @@ Never: cream or beige, purple gradients, or anything that looks AI-made. That me
 
 ## Colours
 
-Taken from the room photo. Tokens live in `components/tokens.css` as `--lk-*` (see Code, below).
+Taken from the room photo. Tokens live in `app/globals.css` as `--lk-*` (see Code, below).
 
 | Name | Hex | Job |
 |---|---|---|
@@ -61,13 +61,20 @@ Amber, never mustard, and always with a triangle icon and words. On slate: text 
 
 ## Parts
 
-- **Menu (signed in):** DEBRIEF in Bungee Hairline 40 px, chalk, on the left. Links in Cormorant 18 px, chalk. The current page is ringed with a chalk oval. "Sign out" is text with a brass underline, on the right. On a phone the links sit in one row under the mark and scroll sideways.
+- **Menu (signed in):** New round, Your rounds, News, Drills, and Admin for the owner only (`rpc('is_owner')`). News and Drills stay hidden behind one switch, `NEWS_AND_DRILLS_LIVE` in `components/Menu.tsx`, until Qazi says they're live.
+  - **Laptop (60rem and wider):** a top bar on walnut. DEBRIEF in Bungee Hairline 40 px, chalk, on the left, linking home. The links in Cormorant 18 px, chalk, beside it. "Sign out" is text with a brass underline, on the right.
+  - **Phone (under 60rem):** the top bar keeps only DEBRIEF and "Sign out". The links move to a bar fixed to the bottom of the screen, 64 px tall, walnut with a brass rule on top, the links spread evenly. This replaces the old row of links that scrolled sideways. The page leaves room for the bar, and the bar leaves room for the phone's home strip.
+  - The current page is ringed with a chalk oval, top or bottom. Links never wrap onto a second line at any width; under 24rem they drop to 16 px.
+- **Menu (visitors):** on every page but the homepage's first screen. DEBRIEF on the left, linking home. On the right: Pricing, Sample debate, Sign in, and "Sign up free" in a thin chalk outline. Under 48rem only "Menu" and "Sign up free" show; Menu opens a walnut panel with the other links, which works before the script loads and closes with Escape, a tap outside or a link.
+- **Footer:** a walnut strip with Pricing and Privacy, on every page.
 - **Speech tag:** "3 · P2 · Ayesha" on a white index card with a 4 px team-colour top edge, team-colour text and a brass pin. The dots stay, as CLAUDE.md says.
 - **Verdict:** "Proposition wins" in Bungee Hairline, the winner's light colour, 40 to 88 px, with a chalk underline. On phones (below 48rem) the chalk is a little thicker: stroke 0.045em instead of 0.024em. It has its own reveal (see Motion).
 - **Confidence:** "Confidence", then High, Medium and Low in a row, in chalk. The right one is ringed with a chalk oval and in bold, like the current page in the menu; the other two are in second chalk. Screen readers hear "Confidence: medium".
 - **Clash:** the title as a chalk heading, then two papers facing each other, Prop left and Opp right, with a "v" between. Who took it, and why, in chalk under them.
-- **Main button:** chalk-white fill, ink text, 4 px corners, 48 px tall. One per screen. Its words say what it does.
+- **Main button:** chalk-white fill, ink text, 4 px corners, 48 px tall. One per screen. Its words say what it does. On paper it flips: ink fill, paper text.
 - **Quiet button:** transparent, chalk text, a 1.5 px chalk outline, same size.
+- **Danger button** (Delete, Cancel round): the quiet button with a dashed outline. Never red, because red belongs to Opp. The confirm box and its words do the warning.
+- **Choices** (radio buttons): each choice is a chalk word; the chosen one is ringed with a chalk oval and bold, like Confidence.
 - **Field:** dark slate fill, a 1.5 px chalk border, chalk text, a mustard caret.
 - **Focus:** an amber ring (`#F3BF5A`) on dark, a teal ring (`#1F5A50`) on paper. It shows instantly, never fades in.
 - **"Sample":** a small mustard tag with ink text, on any made-up debate.
@@ -75,7 +82,7 @@ Amber, never mustard, and always with a triangle icon and words. On slate: text 
 
 ## Homepage first screen
 
-Built exactly from Qazi's two approved pictures: laptop (1344 × 756) and phone (375 × 812). It lives in `components/Room` (`Room.tsx`, `RoomMenu.tsx`, `Room.css`), so the real homepage uses the same thing. `/look/home` shows it.
+Built exactly from Qazi's two approved pictures: laptop (1344 × 756) and phone (375 × 812). It lives in `components/Room` (`Room.tsx`, `RoomMenu.tsx`, `Room.css`), and the homepage (`app/page.tsx`) shows it at the top, with the board below.
 
 The photo fills the width and 90% of the screen height, centred, with the sides or top cropped. The site serves small versions with the blur already in them (no live blur): 3 px at the photo's own width, scaled with it, so about 1.6 px on a 375 px phone. No pale edges.
 
@@ -133,7 +140,44 @@ With reduced motion, everything is still. Tag tilts are not motion and stay.
 
 ## Code
 
-- The tokens are in `components/tokens.css`, on `:root`, all prefixed `--lk-` so they can't touch the rest of the site. It also holds `.hairline`, the Bungee Hairline style. `components/Room` imports it; so does `app/look/layout.tsx`. When the first real page moves to this look, move the tokens into `globals.css`, keep the prefix, and keep the `@source not` lines.
+- The tokens are in `app/globals.css`, on `:root`, all prefixed `--lk-`. Keep the prefix and keep the `@source not` lines. The fonts are imported once, in `app/layout.tsx`.
+- Pages read a few context colours, not the raw tokens: `--fg`, `--fg-2`, `--prop`, `--opp`, `--focus`, `--warn-text`. On the slate they are chalk colours; inside `.card`, `.paper` and `.cork` they switch to ink colours on their own. Tailwind names for them: `text-fg`, `text-fg-2`, `text-prop`, `text-opp`, `text-warn`, `border-rule`.
 - The first screen is `components/Room/Room.tsx`. Use it as it is; don't copy its parts into a page.
+
+### Classes anyone can use (in `app/globals.css`)
+
+| Class | What it is |
+|---|---|
+| `.btn` + `.btn-primary` | The main button. One per screen |
+| `.btn` + `.btn-secondary` | The quiet button. `.btn` alone is the same |
+| `.btn` + `.btn-danger` | Delete, Cancel. Dashed outline, never red |
+| `.btn-wrap` | Lets a long button label (a team name) wrap |
+| `.link` | Text link with a brass underline |
+| `.field` | Text box, text area or select. `aria-invalid="true"` turns its edge amber |
+| `.file` | A file picker |
+| `.label`, `.hint` | A field's label (18 px, bold) and the small line under it (16 px) |
+| `.choice` | A radio or tick-box choice drawn as a chalk word |
+| `.card` | A white index card with a brass pin. `.card-flat` drops the pin |
+| `.paper` | Long reading: straight white paper, 65 characters a line, line height 1.65 |
+| `.cork`, `.felt` | Mustard cork board for short lists; teal felt board to hold a paper |
+| `.side-prop`, `.side-opp` | Colours text in that team's colour, right for slate, paper or cork. Always with a label |
+| `.warn-box`, `.warn` | The amber warning box, and amber warning text. Use the `Warning` piece below, which adds the icon |
+| `.note-box` | A plain chalk note that isn't a warning |
+| `.sample-tag` | The mustard "Sample" tag |
+| `.page-title`, `.section-title`, `.item-title`, `.lead` | Heading sizes 44, 36, 26 px and the 22 px opening line |
+| `.table` | A table with tabular figures |
+| `.skeleton`, `.skeleton-line`, `.skeleton-block` | Loading shapes. Use the `Loading` piece below |
+
+### Pieces (in `components/ui`)
+
+- `Board`: the framed blackboard a page sits on. `width="wide" | "read" | "narrow"`.
+- `TeamName`: "Prop" or "Opp" as a small label, then the team's name, both in the team colour.
+- `SpeechTag`: "3 · P2 · Ayesha" on an index card in its side's colour. `pinned` adds the pin, `inline` makes it sit in a line of text.
+- `Confidence`: High, Medium, Low with the right one ringed.
+- `Stage`: Prop's side on the left facing Opp's side on the right; `versus` puts a "v" between; stacks Prop first under 48rem unless `stack={false}`.
+- `EmptyState`: the chalk note for an empty page, with one button.
+- `Warning`: the amber box with its icon, a title and what to do.
+- `Loading`: the faint chalk shapes, with "Loading…" after 2 seconds.
+- The menus are `components/Menu.tsx` (signed in) and `components/PublicMenu.tsx` (visitors).
 - Fonts come from @fontsource only. Pictures are made ahead of time; there are no live blur filters.
 - Hallmark exceptions, on purpose: speech tags keep their dots (CLAUDE.md). On the homepage, the menu spacing and the button size come from Qazi's pictures, not the spacing scale.

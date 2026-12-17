@@ -1,8 +1,4 @@
 import Link from "next/link";
-import "@fontsource/bungee-hairline/400.css";
-import "@fontsource/cormorant-garamond/600.css";
-import "@fontsource/cormorant-garamond/700.css";
-import "../tokens.css";
 import "./Room.css";
 import RoomMenu from "./RoomMenu";
 
@@ -15,6 +11,7 @@ import RoomMenu from "./RoomMenu";
 // The switch happens where the two crop the same amount: when the first
 // screen (90% of the height) is narrower than it is tall. DEBRIEF, its
 // shadow and the button are placed in the photo's own pixels (Room.css).
+// Its tokens and fonts come from app/globals.css and app/layout.tsx.
 
 const LINKS = [
   { href: "/pricing", label: "Pricing" },

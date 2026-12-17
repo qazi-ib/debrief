@@ -1,0 +1,94 @@
+/* Hallmark · home below the room · shape: the owner's first screen (components/Room), then one blackboard: the three lines chalked large with Bungee numerals, the two plans pinned to cork · tokens: app/globals.css · copy: verbatim (WORDING.md) */
+
+.home-board {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--lk-space-2xl) var(--lk-space-xl);
+  align-items: start;
+}
+.home-steps {
+  grid-column: 1 / span 7;
+  display: flex;
+  flex-direction: column;
+  gap: var(--lk-space-xl);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.home-step {
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr);
+  gap: var(--lk-space-lg);
+  align-items: baseline;
+}
+.home-num {
+  font-size: 64px;
+  line-height: 0.9;
+  color: var(--lk-brass-light);
+}
+.home-step p {
+  margin: 0;
+  max-width: 34ch;
+  font-size: clamp(24px, 3vw, 32px);
+  line-height: 1.3;
+  font-weight: 700;
+  color: var(--fg);
+}
+.home-plans {
+  grid-column: 8 / span 5;
+  display: flex;
+  flex-direction: column;
+  gap: var(--lk-space-lg);
+}
+.home-cards {
+  display: grid;
+  gap: var(--lk-space-lg);
+}
+.home-cards .card {
+  padding-top: var(--lk-space-xl);
+}
+.home-cards .card:nth-child(odd) {
+  transform: rotate(-0.6deg);
+}
+.home-cards .card:nth-child(even) {
+  transform: rotate(0.5deg);
+}
+.home-cards .card p {
+  margin: var(--lk-space-xs) 0 0;
+}
+.home-plan {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--lk-space-2xs) var(--lk-space-md);
+  margin: 0;
+  font-size: var(--lk-text-title);
+}
+.home-price {
+  font-size: var(--lk-text-body);
+  white-space: nowrap;
+}
+.home-note {
+  margin: 0;
+  max-width: 48ch;
+}
+
+@media (max-width: 63.99rem) {
+  .home-board {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .home-steps,
+  .home-plans {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 47.99rem) {
+  .home-step {
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    gap: var(--lk-space-md);
+  }
+  .home-num {
+    font-size: 48px;
+  }
+}

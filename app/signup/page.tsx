@@ -5,6 +5,9 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { plainAuthError } from "@/lib/authErrors";
+import PublicMenu from "@/components/PublicMenu";
+import Board from "@/components/ui/Board";
+import Warning from "@/components/ui/Warning";
 
 export default function SignUpPage() {
   const router = useRouter();
@@ -49,46 +52,49 @@ export default function SignUpPage() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-md px-4 pt-6">
-      <Link href="/" className="font-bold tracking-tight">
-        Debrief
-      </Link>
-      <h1 className="mt-8 mb-4 text-2xl font-bold tracking-tight">Make an account</h1>
-      <form onSubmit={onSubmit} className="card flex flex-col gap-4">
-        <label className="flex flex-col gap-1 font-medium">
-          Email
-          <input
-            type="email"
-            autoComplete="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="field"
-          />
-        </label>
-        <label className="flex flex-col gap-1 font-medium">
-          Password (at least 6 characters)
-          <input
-            type="password"
-            autoComplete="new-password"
-            required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="field"
-          />
-        </label>
-        {error && (
-          <p role="alert" className="rounded-lg bg-red-50 p-3 text-red-800">
-            {error}
-          </p>
-        )}
-        <button type="submit" disabled={busy} className="btn btn-primary">
-          {busy ? "Making your account…" : "Make account"}
-        </button>
-      </form>
-      <p className="mt-4">
-        Already have an account? <Link href="/signin" className="link">Sign in</Link>
-      </p>
-    </main>
+    <>
+      <PublicMenu />
+      <Board width="narrow">
+        <h1 className="page-title">Make an account</h1>
+        <form onSubmit={onSubmit} className="mt-8 flex flex-col gap-6">
+          <label className="label flex flex-col gap-2">
+            Email
+            <input
+              type="email"
+              autoComplete="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="field"
+            />
+          </label>
+          <label className="label flex flex-col gap-2">
+            Password (at least 6 characters)
+            <input
+              type="password"
+              autoComplete="new-password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="field"
+            />
+          </label>
+          {error && (
+            <Warning role="alert">
+              <p>{error}</p>
+            </Warning>
+          )}
+          <button type="submit" disabled={busy} className="btn btn-primary w-full">
+            {busy ? "Making your account…" : "Make account"}
+          </button>
+        </form>
+        <p className="mt-8">
+          Already have an account?{" "}
+          <Link href="/signin" className="link">
+            Sign in
+          </Link>
+        </p>
+      </Board>
+    </>
   );
 }

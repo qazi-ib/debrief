@@ -1,8 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
+import "@fontsource/bungee-hairline/400.css";
+import "@fontsource/cormorant-garamond/600.css";
+import "@fontsource/cormorant-garamond/700.css";
 import "./globals.css";
 
-// System fonts only: no next/font/google (see CLAUDE.md).
+// Fonts come from npm (@fontsource) and are served by us: no next/font/google
+// (see CLAUDE.md). The look is in DESIGN.md; its tokens are in globals.css.
 
 export const metadata: Metadata = {
   title: "Debrief",
@@ -13,15 +17,17 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#2a1c13",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className="h-full antialiased">
-      <body className="flex min-h-full flex-col font-sans">
+    <html lang="en" className="h-full">
+      <body className="flex min-h-full flex-col">
         <div className="flex flex-1 flex-col">{children}</div>
-        <footer className="mt-12 border-t border-neutral-200 bg-white">
-          <nav className="mx-auto flex w-full max-w-2xl gap-6 px-4 py-5 text-sm text-neutral-700">
+        <footer className="site-foot">
+          <nav aria-label="About Debrief">
             <Link href="/pricing" className="link">
               Pricing
             </Link>

@@ -5,6 +5,9 @@
 // fails, it logs one failed ai_runs row as the coach and answers 504. If n8n
 // answers 404 or any 5xx, it logs one failed row too, then passes the answer
 // back unchanged.
+//
+// round_id is optional: /api/drill sends { drill_id } and no round. Its
+// failed row then has no round_id (ai_runs has no drill column).
 
 import { createClient } from "@supabase/supabase-js";
 
@@ -23,7 +26,7 @@ export function badRequest(): Response {
 
 async function logFailure(
   authorization: string | null,
-  roundId: string,
+  roundId: string | null,
   reason: string,
   msTaken: number,
 ): Promise<void> {
@@ -42,7 +45,7 @@ async function logFailure(
       auth: { persistSession: false, autoRefreshToken: false },
     });
     const { error } = await supabase.from("ai_runs").insert({
-      round_id: roundId,
+      ...(roundId ? { round_id: roundId } : {}),
       step: "website",
       service: "n8n",
       status: "failed",
@@ -68,8 +71,10 @@ function isUnloggedFailure(status: number): boolean {
 export async function forwardToN8n(
   request: Request,
   webhookUrl: string | undefined,
-  body: { round_id: string } & Record<string, unknown>,
+  body: Record<string, unknown>,
 ): Promise<Response> {
+  const roundId = typeof body.round_id === "string" && body.round_id ? body.round_id : null;
+
   if (!webhookUrl) {
     console.error("The n8n webhook address is not set in Vercel.");
     return json(500, { error: "server" });
@@ -102,7 +107,7 @@ export async function forwardToN8n(
       : err instanceof Error
         ? err.message
         : String(err);
-    await logFailure(authorization, body.round_id, reason, msTaken);
+    await logFailure(authorization, roundId, reason, msTaken);
     return json(504, { error: "no_answer" });
   } finally {
     clearTimeout(timer);
@@ -111,7 +116,7 @@ export async function forwardToN8n(
   if (isUnloggedFailure(status)) {
     await logFailure(
       authorization,
-      body.round_id,
+      roundId,
       `n8n answered ${status}`,
       Date.now() - started,
     );

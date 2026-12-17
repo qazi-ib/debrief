@@ -22,3 +22,10 @@ export function codeFor(position: number): string {
 export function speechName(position: number, speakerName: string): string {
   return `${position} · ${codeFor(position)} · ${speakerName}`;
 }
+
+export type Side = "prop" | "opp";
+
+// Prop speaks 1, 3, 5 and the Prop reply (8). Opp speaks 2, 4, 6 and the Opp reply (7).
+export function sideOf(position: number): Side {
+  return position === 1 || position === 3 || position === 5 || position === 8 ? "prop" : "opp";
+}

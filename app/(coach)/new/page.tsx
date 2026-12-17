@@ -1,11 +1,14 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { startTransition, useEffect, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
-import { POSITIONS, codeFor, speechName } from "@/lib/positions";
+import { POSITIONS, codeFor, sideOf, speechName } from "@/lib/positions";
 import { sendStart } from "@/lib/start";
 import PlanLimitBox from "@/components/PlanLimitBox";
+import SpeechTag from "@/components/ui/SpeechTag";
+import Stage from "@/components/ui/Stage";
+import Warning from "@/components/ui/Warning";
 
 // Umair's wording from WORDING.md ("New round page") where it has a line.
 // Strings marked TODO: wording are not in WORDING.md and are still placeholders.
@@ -66,8 +69,25 @@ function isAlreadyThere(error: unknown): boolean {
   );
 }
 
+// Next keeps this page alive in the background after you leave it (React
+// Activity), so a sent round's form would still be there when the coach taps
+// New round again. Once a round is sent, the form is swapped for a fresh one
+// in the same step as the move to the round page.
 export default function NewRoundPage() {
+  const [form, setForm] = useState(0);
+  return <NewRoundForm key={form} onSent={() => setForm((n) => n + 1)} />;
+}
+
+function NewRoundForm({ onSent }: { onSent: () => void }) {
   const router = useRouter();
+
+  // The round is sent: go to its page with a fresh form left behind.
+  function leaveFor(url: string) {
+    startTransition(() => {
+      onSent();
+      router.push(url);
+    });
+  }
 
   // The ballot
   const [motion, setMotion] = useState("");
@@ -245,7 +265,7 @@ export default function NewRoundPage() {
     setError("");
     const r = await sendStart(id, false);
     if (r.ok) {
-      router.push(`/rounds/${id}`);
+      leaveFor(`/rounds/${id}`);
       return;
     }
     if (r.kind === "limit") {
@@ -254,7 +274,7 @@ export default function NewRoundPage() {
       return;
     }
     // The round page explains the rest and offers Start judging or Try again.
-    router.push(`/rounds/${id}?start=${r.status}`);
+    leaveFor(`/rounds/${id}?start=${r.status}`);
   }
 
   async function startAgain() {
@@ -270,18 +290,35 @@ export default function NewRoundPage() {
   const showProgress = roundId !== null || phase !== "form";
   const someFailed = uploads.some((s) => s === "failed");
 
+  const propSlots = POSITIONS.filter((p) => sideOf(p.position) === "prop");
+  const oppSlots = POSITIONS.filter((p) => sideOf(p.position) === "opp");
+  const progressFor = (slots: typeof POSITIONS) =>
+    slots.map(({ position }) => {
+      const i = position - 1;
+      return (
+        <p key={position} className="flex flex-col items-start gap-1">
+          <SpeechTag position={position} name={names[i].trim()} inline />
+          <span className="hint">{UPLOAD_WORDS[uploads[i]]}</span>
+        </p>
+      );
+    });
+
   return (
-    <>
-      <h1 className="mb-4 text-2xl font-bold tracking-tight">New round</h1>
+    <div className="mx-auto max-w-3xl">
+      <h1 className="page-title">New round</h1>
 
       {!locked && (
-        <section className="card mb-6">
-          <h2 className="font-semibold">{TEST_DEBATE_TITLE}</h2>
-          <p className="mt-1 text-sm text-neutral-600">{TEST_DEBATE_HOW}</p>
-          <ul className="mt-2 grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+        <section className="cork mt-8">
+          <h2 className="item-title">{TEST_DEBATE_TITLE}</h2>
+          <p className="mt-1">{TEST_DEBATE_HOW}</p>
+          <ul className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
             {TEST_FILES.map((f) => (
               <li key={f.position}>
-                <a href={f.url} download={f.name} className="link inline-block py-2">
+                <a
+                  href={f.url}
+                  download={f.name}
+                  className={`tag dl-link side-${sideOf(f.position)}`}
+                >
                   {f.label}
                 </a>
               </li>
@@ -295,10 +332,10 @@ export default function NewRoundPage() {
           e.preventDefault();
           if (complete && !locked) send(uploads);
         }}
-        className="flex flex-col gap-4"
+        className="mt-10 flex flex-col gap-6"
       >
-        <fieldset disabled={locked} className="card flex min-w-0 flex-col gap-4">
-          <label className="flex flex-col gap-1 font-medium">
+        <fieldset disabled={locked} className="flex min-w-0 flex-col gap-6">
+          <label className="label flex flex-col gap-2">
             Motion
             <textarea
               required
@@ -308,7 +345,7 @@ export default function NewRoundPage() {
               className="field"
             />
           </label>
-          <label className="flex flex-col gap-1 font-medium">
+          <label className="label flex flex-col gap-2">
             Info slide (optional)
             <textarea
               rows={3}
@@ -317,62 +354,75 @@ export default function NewRoundPage() {
               className="field"
             />
           </label>
-          <label className="flex flex-col gap-1 font-medium">
-            Prop team name
-            <input
-              required
-              value={propTeam}
-              onChange={(e) => setPropTeam(e.target.value)}
-              className="field"
-            />
-          </label>
-          <label className="flex flex-col gap-1 font-medium">
-            Opp team name
-            <input
-              required
-              value={oppTeam}
-              onChange={(e) => setOppTeam(e.target.value)}
-              className="field"
-            />
-          </label>
+          <div className="grid gap-6 md:grid-cols-2">
+            <label className="label flex flex-col gap-2">
+              <span>
+                <span className="side-prop">Prop</span> team name
+              </span>
+              <input
+                required
+                value={propTeam}
+                onChange={(e) => setPropTeam(e.target.value)}
+                className="field"
+              />
+            </label>
+            <label className="label flex flex-col gap-2">
+              <span>
+                <span className="side-opp">Opp</span> team name
+              </span>
+              <input
+                required
+                value={oppTeam}
+                onChange={(e) => setOppTeam(e.target.value)}
+                className="field"
+              />
+            </label>
+          </div>
 
-          <h2 className="mt-2 text-lg font-semibold">Speakers, in speaking order</h2>
-          {POSITIONS.map(({ position, label }, i) => (
-            <div key={position} className="flex flex-col gap-2 border-t border-neutral-200 pt-4">
-              <label className="flex flex-col gap-1 font-medium">
-                {label}: first name
-                <input
-                  required
-                  autoComplete="off"
-                  value={names[i]}
-                  onChange={(e) => setName(i, e.target.value)}
-                  className="field"
-                />
-              </label>
-              <label className="flex flex-col gap-1 font-medium">
-                Audio file
-                <input
-                  type="file"
-                  accept={ACCEPT}
-                  onChange={(e) => pickFile(i, e.target.files?.[0] ?? null)}
-                  className="w-full min-w-0 text-sm font-normal file:mr-3 file:rounded-lg file:border file:border-neutral-400 file:bg-white file:px-3 file:py-2 file:font-semibold"
-                />
-              </label>
-              {fileErrors[i] && (
-                <p role="alert" className="break-words rounded-lg bg-red-50 p-2 text-sm text-red-800">
-                  {fileErrors[i]}
-                </p>
-              )}
-            </div>
-          ))}
-          <p className="border-t border-neutral-200 pt-4 text-sm text-neutral-600">{ONE_RECORDING}</p>
+          <h2 className="section-title mt-6">Speakers, in speaking order</h2>
+          <ol className="flex flex-col">
+            {POSITIONS.map(({ position, label }, i) => (
+              <li
+                key={position}
+                className="grid gap-4 border-t border-rule py-5 md:grid-cols-2 md:items-start"
+              >
+                <label className="label flex flex-col gap-2">
+                  <span>
+                    <span className={`side-${sideOf(position)}`}>{label}</span>: first name
+                  </span>
+                  <input
+                    required
+                    autoComplete="off"
+                    value={names[i]}
+                    onChange={(e) => setName(i, e.target.value)}
+                    className="field"
+                  />
+                </label>
+                <label className="label flex flex-col gap-2">
+                  Audio file
+                  <input
+                    type="file"
+                    accept={ACCEPT}
+                    onChange={(e) => pickFile(i, e.target.files?.[0] ?? null)}
+                    className="file"
+                  />
+                </label>
+                {fileErrors[i] && (
+                  <Warning role="alert" className="md:col-span-2">
+                    <p>{fileErrors[i]}</p>
+                  </Warning>
+                )}
+              </li>
+            ))}
+          </ol>
+          <p className="hint border-t border-rule pt-5">{ONE_RECORDING}</p>
 
-          <h2 className="mt-2 text-lg font-semibold">Settings</h2>
+          <h2 className="section-title mt-6">Settings</h2>
           <fieldset className="flex flex-col gap-1">
-            <legend>Fixes per speaker</legend>
-            <div className="flex gap-4">
+            <legend className="label">Fixes per speaker</legend>
+            <div className="flex flex-wrap gap-2">
               {([1, 2, 3] as const).map((n) => (
-                <label key={n} className="flex items-center gap-1">
+                <label key={n} className="choice">
                   <input
                     type="radio"
                     name="fixes"
@@ -385,9 +435,9 @@ export default function NewRoundPage() {
             </div>
           </fieldset>
           <fieldset className="flex flex-col gap-1">
-            <legend>Feedback length</legend>
-            <div className="flex gap-4">
-              <label className="flex items-center gap-1">
+            <legend className="label">Feedback length</legend>
+            <div className="flex flex-wrap gap-2">
+              <label className="choice">
                 <input
                   type="radio"
                   name="length"
@@ -396,7 +446,7 @@ export default function NewRoundPage() {
                 />
                 Short
               </label>
-              <label className="flex items-center gap-1">
+              <label className="choice">
                 <input
                   type="radio"
                   name="length"
@@ -408,9 +458,9 @@ export default function NewRoundPage() {
             </div>
           </fieldset>
           <fieldset className="flex flex-col gap-1">
-            <legend>Scores in the PDF</legend>
-            <div className="flex gap-4">
-              <label className="flex items-center gap-1">
+            <legend className="label">Scores in the PDF</legend>
+            <div className="flex flex-wrap gap-2">
+              <label className="choice">
                 <input
                   type="radio"
                   name="scores"
@@ -419,7 +469,7 @@ export default function NewRoundPage() {
                 />
                 Yes
               </label>
-              <label className="flex items-center gap-1">
+              <label className="choice">
                 <input
                   type="radio"
                   name="scores"
@@ -431,7 +481,7 @@ export default function NewRoundPage() {
             </div>
           </fieldset>
 
-          <label className="mt-2 flex items-start gap-2">
+          <label className="mt-4 flex items-start gap-3">
             <input
               type="checkbox"
               required
@@ -449,43 +499,39 @@ export default function NewRoundPage() {
         </fieldset>
 
         {!locked && (
-          <button type="submit" disabled={!complete} className="btn btn-primary w-full">
+          <button
+            type="submit"
+            disabled={!complete}
+            className="btn btn-primary w-full sm:w-auto sm:self-start sm:px-12"
+          >
             Judge
           </button>
         )}
-        {!locked && consentAt === null && (
-          <p className="-mt-2 text-sm text-neutral-600">{TICK_FIRST}</p>
-        )}
+        {!locked && consentAt === null && <p className="hint -mt-2">{TICK_FIRST}</p>}
       </form>
 
       {showProgress && (
-        <section className="card mt-6 flex flex-col gap-2" aria-live="polite">
-          <h2 className="font-semibold">Progress</h2>
-          <p>
+        <section className="mt-10 flex flex-col gap-4" aria-live="polite">
+          <h2 className="section-title">Progress</h2>
+          <p className="lead">
             {phase === "saving" && "Saving the ballot…"}
             {phase === "uploading" && "Uploading the recordings…"}
             {phase === "starting" && "Starting the judge…"}
             {phase === "limit" && "Ballot and recordings saved. Judging hasn't started."}
             {phase === "form" && roundId && "Ballot saved."}
           </p>
-          <ul className="flex flex-col gap-1 text-sm">
-            {POSITIONS.map(({ position }, i) => (
-              <li key={position} className="break-words">
-                {speechName(position, names[i].trim())}: {UPLOAD_WORDS[uploads[i]]}
-              </li>
-            ))}
-          </ul>
+          <Stage stack={false} prop={progressFor(propSlots)} opp={progressFor(oppSlots)} />
         </section>
       )}
 
       {error && (
-        <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-red-800">
-          {error}
-        </p>
+        <Warning role="alert" className="mt-6">
+          <p>{error}</p>
+        </Warning>
       )}
 
       {phase === "limit" && limitInfo && roundId && (
-        <div ref={limitRef} className="mt-4 flex flex-col items-start gap-3">
+        <div ref={limitRef} className="mt-6 flex flex-col items-start gap-4">
           <PlanLimitBox
             used={limitInfo.used}
             limit={limitInfo.limit}
@@ -510,11 +556,11 @@ export default function NewRoundPage() {
         <button
           type="button"
           onClick={() => send(uploads)}
-          className="btn btn-secondary mt-3 w-full"
+          className="btn btn-secondary mt-4 w-full"
         >
           {speechesSaved ? "Upload again" : "Try again"}
         </button>
       )}
-    </>
+    </div>
   );
 }
