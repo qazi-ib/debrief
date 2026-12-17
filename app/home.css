@@ -58,6 +58,81 @@
   padding: clamp(56px, 10svh, 112px) clamp(20px, 5vw, 80px) clamp(32px, 7svh, 72px);
 }
 
+/* ----- The small top links after the first screen (HomeBar.tsx): DEBRIEF
+   and "Sign up free" on the photo, no bar behind them, only a soft shadow
+   on the letters so they read on a light photo. They slide up out of view
+   while you scroll down and come back when you scroll up. ----- */
+.homebar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px clamp(18px, 3vw, 34px) 0;
+  pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-120%);
+  transition:
+    transform var(--lk-dur-long) var(--lk-ease-out),
+    opacity var(--lk-dur-short) var(--lk-ease-out),
+    visibility 0s linear var(--lk-dur-long);
+}
+.homebar[data-shown="true"] {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition:
+    transform var(--lk-dur-long) var(--lk-ease-out),
+    opacity var(--lk-dur-short) var(--lk-ease-out),
+    visibility 0s;
+}
+.homebar a {
+  pointer-events: auto;
+  color: var(--lk-white);
+  text-decoration: none;
+  white-space: nowrap;
+  text-shadow: 0 1px 10px color-mix(in srgb, var(--lk-scrim) 80%, transparent);
+}
+.homebar a:focus-visible {
+  outline: 2px solid var(--lk-focus-dark);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+.homebar__mark {
+  font-size: 34px;
+  padding: 6px 0;
+}
+.homebar__out {
+  padding: 9px 16px;
+  border: 1px solid var(--lk-white);
+  border-radius: 6px;
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1;
+  box-shadow: 0 2px 14px -4px color-mix(in srgb, var(--lk-scrim) 70%, transparent);
+  transition: background-color var(--lk-dur-short) var(--lk-ease-out);
+}
+.homebar__out:hover {
+  background: color-mix(in srgb, var(--lk-white) 12%, transparent);
+}
+@media (max-width: 47.99rem) {
+  .homebar__mark {
+    font-size: 26px;
+  }
+  .homebar__out {
+    padding: 11px 14px;
+    font-size: 19px;
+  }
+}
+/* With reduced motion they simply fade, without sliding */
+@media (prefers-reduced-motion: reduce) {
+  .homebar {
+    transform: none;
+  }
+}
+
 /* ----- The big line on each stop. Cormorant 700, chalk white. A soft dark
    shade sits behind it, so it reads where the picture is light. ----- */
 .home-line {

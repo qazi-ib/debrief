@@ -126,9 +126,11 @@ The homepage is more scrolling and much less text: each stop is one full-screen 
 6. The same desk. The Free and Coach cards drop onto it, each with a button to /signup, and under them "Test mode for now. No payment is taken."
 7. `evening.png`. "You make the final call." One button, "Sign up free", then the footer.
 
+**The top links.** After the first screen there is no full menu: only DEBRIEF on the left (home) and "Sign up free" in a thin white outline on the right, sitting on the photo with no bar behind them (a soft shadow on the letters keeps them readable). They slide away while you scroll down and come back when you scroll up; with reduced motion they fade instead. On the first screen the room's own menu is used, and without scripting the top links never show.
+
 **How it moves.** gsap with ScrollTrigger, nothing else. Each scene is tall, and its photo stays put with `position: sticky` while its moment plays from the scroll position (scrubbed), then the next scene takes over. Nothing pins, traps or changes the speed of the scroll. The big lines appear with Text Emerge when their stop arrives: word by word from the middle, from 92% size, a slow fade, no blur, and a soft dark shade behind them that comes with them. They go back if you scroll back above them.
 
-**The walk** is 96 still frames of `walk.mp4` (webp, 1280 × 720, 3.3 MB) drawn on a canvas by scroll position, never the video itself. Phones get 64 frames cropped to the middle (540 × 720, 0.9 MB). They load after the text and the first photo, last frame and every 8th first. Originals live in `public/room/originals` and are never shown.
+**The walk** is 96 still frames of `walk.mp4` (webp, 1280 × 720, 3.3 MB) drawn on a canvas by scroll position, never the video itself. Phones get 64 frames cropped to the middle (540 × 720, 0.9 MB). They load after the text and the first photo, last frame and every 8th first. The originals live in `media/originals`, outside `public/`, so they are never served.
 
 **Photos:** each comes as avif and webp at two widths (768 and 1280 or 1344), cropped from the middle on phones.
 

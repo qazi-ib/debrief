@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import HomeBar from "./HomeBar";
 import TextEmerge, { emerge } from "@/components/fx/TextEmerge";
 import TiltCard from "@/components/fx/TiltCard";
 import SpeechTag from "@/components/ui/SpeechTag";
@@ -82,6 +83,7 @@ export default function Story({ room }: { room: ReactNode }) {
 
   return (
     <main ref={ref} className="home">
+      <HomeBar />
       {/* ----- 1 to 3: the first screen, then the walk to the blackboard ----- */}
       <div className="scene scene--walk" style={{ "--d": 440 } as CSSProperties}>
         <div className="scene__room">{room}</div>
