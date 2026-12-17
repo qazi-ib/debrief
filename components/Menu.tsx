@@ -14,7 +14,7 @@ import { slideTypes } from "@/components/pageSlide";
 
 // The one switch for Wania's two tabs. Turn it to true when Qazi says
 // /news and /drills are live.
-const NEWS_AND_DRILLS_LIVE = false;
+const NEWS_AND_DRILLS_LIVE = true;
 
 type Item = { href: string; label: string };
 
