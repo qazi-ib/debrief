@@ -691,18 +691,20 @@
   padding: 0 var(--lk-space-xl) var(--lk-space-2xl);
   min-width: 0;
 }
+/* The frame is a light touch: a thin walnut edge with a brass hairline, and
+   plenty of slate inside it */
 .board {
   min-width: 0;
   min-height: 60svh;
-  padding: var(--lk-space-2xl) clamp(var(--lk-space-lg), 5vw, var(--lk-space-3xl));
+  padding: var(--lk-space-3xl) clamp(var(--lk-space-xl), 7vw, var(--lk-space-3xl));
   background: var(--lk-board) url("/room/slate.webp") center / cover;
-  border: 14px solid var(--lk-walnut-2);
-  outline: 1px solid var(--lk-brass);
-  outline-offset: -14px;
-  box-shadow: inset 0 2px 10px color-mix(in srgb, var(--lk-scrim) 70%, transparent);
+  border: 8px solid var(--lk-walnut-2);
+  outline: 1px solid color-mix(in srgb, var(--lk-brass) 70%, transparent);
+  outline-offset: -8px;
+  box-shadow: inset 0 1px 6px color-mix(in srgb, var(--lk-scrim) 50%, transparent);
 }
 .ledge {
-  height: 14px;
+  height: 8px;
   margin: 0 calc(-1 * var(--lk-space-xs));
   background: var(--lk-walnut-3);
   border-top: 1px solid var(--lk-brass);
@@ -730,13 +732,186 @@
     padding: 0 var(--lk-space-xs) var(--lk-space-xl);
   }
   .board {
-    padding: var(--lk-space-xl) var(--lk-space-md);
-    border-width: 8px;
-    outline-offset: -8px;
+    padding: var(--lk-space-2xl) var(--lk-space-lg) var(--lk-space-xl);
+    border-width: 5px;
+    outline-offset: -5px;
   }
   .ledge {
     margin: 0 calc(-1 * var(--lk-space-2xs));
-    height: 10px;
+    height: 6px;
+  }
+}
+
+/* ---------- The sliding blackboard (components/pageSlide.ts) ----------
+   A menu tap slides the next board in from the side its link is on, and the
+   old board out the other way, side by side like a school's sliding boards.
+   Transform only, 360 ms. The menu and the bar along the bottom stay still
+   on top. Taps go straight through to the page while it moves. Browsers
+   without view transitions simply change the page. */
+::view-transition {
+  pointer-events: none;
+}
+html:active-view-transition-type(slide-from-right, slide-from-left) .topbar {
+  view-transition-name: menu-top;
+}
+html:active-view-transition-type(slide-from-right, slide-from-left) .tabbar {
+  view-transition-name: menu-bottom;
+}
+/* The rest of the page (the walnut ground, the footer) changes at once, and
+   any other move between pages has no fade: the page simply changes */
+::view-transition-group(root),
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+html:active-view-transition-type(slide-from-right, slide-from-left)::view-transition-old(root),
+::view-transition-old(menu-top),
+::view-transition-old(menu-bottom) {
+  display: none;
+}
+::view-transition-group(menu-top),
+::view-transition-group(menu-bottom),
+::view-transition-new(menu-top),
+::view-transition-new(menu-bottom) {
+  animation: none;
+}
+::view-transition-group(menu-top),
+::view-transition-group(menu-bottom) {
+  z-index: 100;
+}
+::view-transition-group(.slide-from-right),
+::view-transition-group(.slide-from-left) {
+  animation: none;
+}
+::view-transition-old(.slide-from-right),
+::view-transition-new(.slide-from-right),
+::view-transition-old(.slide-from-left),
+::view-transition-new(.slide-from-left) {
+  mix-blend-mode: normal;
+  animation-duration: 360ms;
+  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+  animation-fill-mode: both;
+}
+::view-transition-old(.slide-from-right) {
+  animation-name: lk-board-out-left;
+}
+::view-transition-new(.slide-from-right) {
+  animation-name: lk-board-in-right;
+}
+::view-transition-old(.slide-from-left) {
+  animation-name: lk-board-out-right;
+}
+::view-transition-new(.slide-from-left) {
+  animation-name: lk-board-in-left;
+}
+@keyframes lk-board-in-right {
+  from {
+    transform: translateX(100vw);
+  }
+}
+@keyframes lk-board-in-left {
+  from {
+    transform: translateX(-100vw);
+  }
+}
+@keyframes lk-board-out-left {
+  to {
+    transform: translateX(-100vw);
+  }
+}
+@keyframes lk-board-out-right {
+  to {
+    transform: translateX(100vw);
+  }
+}
+/* Reduced motion: no slide, the page simply changes */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+  ::view-transition-old(.slide-from-right),
+  ::view-transition-old(.slide-from-left) {
+    display: none;
+  }
+}
+
+/* ---------- /pricing: the two cards alone, the rest folded away ---------- */
+.pricing-plans {
+  padding-block: var(--lk-space-md) var(--lk-space-xl);
+}
+.pricing-more {
+  width: min(100%, 44rem);
+  margin: var(--lk-space-2xl) auto 0;
+}
+/* A thing you tap to open: a chalk line, its words and a chalk chevron */
+.disclose {
+  border-top: 1px solid color-mix(in srgb, var(--lk-chalk) 28%, transparent);
+}
+.disclose:last-child {
+  border-bottom: 1px solid color-mix(in srgb, var(--lk-chalk) 28%, transparent);
+}
+.disclose summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--lk-space-md);
+  min-height: 64px;
+  padding: var(--lk-space-xs) var(--lk-space-2xs);
+  list-style: none;
+  color: var(--lk-chalk);
+  font-size: var(--lk-text-title);
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.disclose summary::-webkit-details-marker {
+  display: none;
+}
+.disclose summary:hover .disclose__mark {
+  opacity: 1;
+}
+.disclose summary:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.disclose__mark {
+  flex: none;
+  opacity: 0.75;
+  transition:
+    transform var(--lk-dur-short) var(--lk-ease-out),
+    opacity var(--lk-dur-short) var(--lk-ease-out);
+}
+.disclose[open] .disclose__mark {
+  transform: rotate(180deg);
+}
+.disclose__body {
+  max-width: 65ch;
+  padding: var(--lk-space-2xs) var(--lk-space-2xs) var(--lk-space-xl);
+  line-height: 1.65;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .disclose[open] .disclose__body {
+    animation: lk-disclose 220ms var(--lk-ease-out);
+  }
+}
+@keyframes lk-disclose {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+@media (max-width: 63.99rem) {
+  .pricing-plans {
+    padding-block: 0 var(--lk-space-lg);
+  }
+  .pricing-more {
+    margin-top: var(--lk-space-xl);
+  }
+  .disclose summary {
+    font-size: var(--lk-text-lead);
   }
 }
 

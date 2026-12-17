@@ -51,7 +51,7 @@ Amber, never mustard, and always with a triangle icon and words. On slate: text 
 ## The board, piece by piece
 
 - **Page ground:** walnut.
-- **The board:** `public/room/slate.webp` (the real blackboard from the photo, enlarged) over blackboard colour. A 14 px walnut frame (8 px on phones) with a brass hairline inside it, and a walnut chalk ledge under it.
+- **The board:** `public/room/slate.webp` (the real blackboard from the photo, enlarged) over blackboard colour. The frame is a light touch: a thin 8 px walnut edge (5 px on phones) with a soft brass hairline inside it, a thin walnut chalk ledge under it (8 px, 6 px on phones), and plenty of slate inside (96 px top and bottom on laptops; 64 px top and 24 px sides on phones).
 - **Chalk on slate:** headings, short notes, the verdict, forms.
 - **Pinned paper:** anything over two sentences. White paper, a brass pin at the top, a shadow with offset. Cases get a 6 px team-colour top edge.
 - **Straight or tilted:** long reading (the decision, the feedback, the dissent, the two cases) is always on straight paper. Only small tags and short notes may tilt, by 1.5° or less: the speech tags and the "Sample" tag. On the homepage only, the eight small sheets fan out by up to 24° (they hold just a speech tag), and the two plan cards rest at 0.6° and 0.5° and tilt up to 6° under a mouse (homepage and /pricing).
@@ -152,6 +152,7 @@ The same two cards on the homepage desk and on /pricing (`components/plans`). Th
 - **Landing:** they drop one after the other with a little weight (a fall, a 3 px settle), a tiny turn as they come down, and the shadow tightening from big and faint to close and dark. Once a card has landed its marks are drawn one by one. On the homepage this follows the scroll; on /pricing it plays once when the cards come into view. With reduced motion or no scripting the cards lie in place, marks drawn.
 - Shadows are real ones lying on the desk (they stay put while a card tilts): no glow, no shine, no gradients on the cards. The hover tilt stays (up to 6°, mouse only).
 - Side by side from 64rem; below that one above the other, Free first, both fully on screen on a 375 × 667 phone.
+- **/pricing** shows only the two cards and "Test mode for now. No payment is taken." Every other fact sits behind two things you tap to open (`<details>`, so they work before scripts load): "Every round includes" and "How rounds are counted". Each is a chalk line with its words and a chalk chevron that turns when open.
 
 **Without motion.** With reduced motion, a short screen, or scripting off: no opening, nothing sticks, and each stop is one still photo with its line and its pieces already in place. Everything is real text in reading order, so screen readers read the page top to bottom, and anything you can tab to brings its stop into view.
 
@@ -174,6 +175,8 @@ Every big moment:
 - loads after the text and never stops anyone using the page.
 
 **The verdict reveal** today: the words are chalked on left to right, word by word, then the underline is drawn, then the confidence fades in (about 2.5 s in all). It plays once per round, and a tap or a key press skips it. It runs only when scripting is on and the reader allows motion (`@media (scripting: enabled) and (prefers-reduced-motion: no-preference)`), so it never hides anything.
+
+**The sliding blackboard.** Tapping a menu link slides the next page's board in like a school's sliding blackboard: from the right when its link is further right in the menu than the page you're on, from the left when it's further left. The old board slides out the other way, side by side with it. 360 ms, transform only. The menu (and the bottom bar on phones) stays still on top; the walnut ground and footer change at once. It uses React's `ViewTransition` in `components/ui/Board.tsx`, with the direction set by the menus through `components/pageSlide.ts` and the CSS under "The sliding blackboard" in `globals.css`. Any other move (a button, the footer, a refresh, the browser's Back) simply changes the page, with no fade. So does a browser without view transitions, and anyone with reduced motion. Taps go straight through while it moves.
 
 With reduced motion, everything is still. Tag tilts are not motion and stay.
 

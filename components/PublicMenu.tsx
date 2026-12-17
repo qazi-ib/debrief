@@ -10,6 +10,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef } from "react";
+import { slideTypes } from "@/components/pageSlide";
 
 const LINKS = [
   { href: "/pricing", label: "Pricing" },
@@ -17,6 +18,8 @@ const LINKS = [
   { href: "/signin", label: "Sign in" },
 ];
 const SIGN_UP = { href: "/signup", label: "Sign up free" };
+// Left to right, as on a laptop. The phone's panel lists them in the same order.
+const ALL = [...LINKS, SIGN_UP];
 
 export default function PublicMenu() {
   const path = usePathname() ?? "";
@@ -52,6 +55,9 @@ export default function PublicMenu() {
   }, []);
 
   const current = (href: string) => (path === href ? "page" : undefined);
+  // The next board slides in from the side its link is on (components/pageSlide.ts)
+  const here = ALL.findIndex((l) => l.href === path);
+  const slide = (href: string) => slideTypes(here, ALL.findIndex((l) => l.href === href));
   const close = () => {
     if (ref.current) ref.current.open = false;
   };
@@ -69,7 +75,12 @@ export default function PublicMenu() {
           <ul className="nav-list">
             {LINKS.map((l) => (
               <li key={l.href}>
-                <Link href={l.href} className="nav-link" aria-current={current(l.href)}>
+                <Link
+                  href={l.href}
+                  className="nav-link"
+                  aria-current={current(l.href)}
+                  transitionTypes={slide(l.href)}
+                >
                   {l.label}
                 </Link>
               </li>
@@ -79,6 +90,7 @@ export default function PublicMenu() {
                 href={SIGN_UP.href}
                 className="nav-link nav-out"
                 aria-current={current(SIGN_UP.href)}
+                transitionTypes={slide(SIGN_UP.href)}
               >
                 {SIGN_UP.label}
               </Link>
@@ -87,9 +99,14 @@ export default function PublicMenu() {
           <details ref={ref} className="pubmenu">
             <summary>Menu</summary>
             <ul className="pubmenu-list">
-              {[...LINKS, SIGN_UP].map((l) => (
+              {ALL.map((l) => (
                 <li key={l.href}>
-                  <Link href={l.href} onClick={close} aria-current={current(l.href)}>
+                  <Link
+                    href={l.href}
+                    onClick={close}
+                    aria-current={current(l.href)}
+                    transitionTypes={slide(l.href)}
+                  >
                     {l.label}
                   </Link>
                 </li>

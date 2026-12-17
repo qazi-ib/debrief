@@ -10,6 +10,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import { slideTypes } from "@/components/pageSlide";
 
 // The one switch for Wania's two tabs. Turn it to true when Qazi says
 // /news and /drills are live.
@@ -34,14 +35,18 @@ function isCurrent(path: string, href: string): boolean {
 }
 
 function Links({ items, path }: { items: Item[]; path: string }) {
+  // Where this page sits in the menu, so the next board slides in from the
+  // side its link is on (components/pageSlide.ts)
+  const here = items.findIndex((m) => isCurrent(path, m.href));
   return (
     <ul className="nav-list">
-      {items.map((m) => (
+      {items.map((m, i) => (
         <li key={m.href}>
           <Link
             href={m.href}
             className="nav-link"
             aria-current={isCurrent(path, m.href) ? "page" : undefined}
+            transitionTypes={slideTypes(here, i)}
           >
             {m.label}
           </Link>
