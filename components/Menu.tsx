@@ -21,6 +21,7 @@ type Item = { href: string; label: string };
 const COACH_LINKS: Item[] = [
   { href: "/new", label: "New round" },
   { href: "/rounds", label: "Your rounds" },
+  { href: "/coach", label: "Coach" },
   ...(NEWS_AND_DRILLS_LIVE
     ? [
         { href: "/news", label: "News" },
