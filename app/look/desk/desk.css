@@ -1,0 +1,596 @@
+/* Hallmark · desk · shape: app screen · idea: "you are at the judge's desk: walnut and brass around you, green leather under your hands, white score sheets for everything you read or fill in" · nav: walnut bar with a brass rule, current page underlined in brass · signature: the score sheet, a printed form with the call, the circled confidence and the clash */
+
+.dk {
+  flex: 1;
+  background: var(--lk-walnut);
+  color: var(--lk-white);
+}
+
+/* ---------- The bar: walnut, a brass rule under it ---------- */
+.dk-bar {
+  background: var(--lk-walnut);
+  border-bottom: 1px solid var(--lk-brass);
+  box-shadow: 0 1px 0 0 color-mix(in srgb, var(--lk-scrim) 60%, transparent);
+}
+.dk-bar__in {
+  max-width: 1280px;
+  margin: 0 auto;
+  min-height: 76px;
+  padding: 0 var(--lk-space-lg);
+  display: flex;
+  align-items: center;
+  gap: var(--lk-space-xl);
+}
+.dk-mark {
+  color: var(--lk-white);
+  font-size: 40px;
+  text-decoration: none;
+  letter-spacing: 0.007em;
+  line-height: 1;
+  padding: var(--lk-space-xs) 0;
+}
+.dk-mark:focus-visible,
+.dk-nav a:focus-visible,
+.dk-signout:focus-visible {
+  outline: 2px solid var(--lk-focus-dark);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+.dk-nav ul {
+  display: flex;
+  gap: var(--lk-space-lg);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.dk-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--lk-white);
+  font-size: var(--lk-text-label);
+  text-decoration: none;
+  white-space: nowrap;
+  border-bottom: 2px solid transparent;
+  transition: border-color var(--lk-dur-short) var(--lk-ease-out);
+}
+.dk-nav a:hover {
+  border-bottom-color: color-mix(in srgb, var(--lk-brass) 55%, transparent);
+}
+.dk-nav a[aria-current="page"] {
+  border-bottom-color: var(--lk-brass);
+  font-weight: 700;
+}
+.dk-signout {
+  margin-left: auto;
+  min-height: 44px;
+  padding: 0 var(--lk-space-md);
+  border: 1px solid color-mix(in srgb, var(--lk-brass) 70%, transparent);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--lk-white);
+  font: inherit;
+  font-size: var(--lk-text-label);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--lk-dur-short) var(--lk-ease-out);
+}
+.dk-signout:hover {
+  background: var(--lk-walnut-2);
+}
+.dk-signout:active {
+  background: var(--lk-walnut-3);
+}
+
+/* Phones: the mark and Sign out on top, the menu scrolls sideways under them */
+@media (max-width: 63.99rem) {
+  .dk-bar__in {
+    flex-wrap: wrap;
+    gap: 0 var(--lk-space-md);
+    padding: var(--lk-space-xs) var(--lk-space-md) 0;
+  }
+  .dk-nav {
+    order: 3;
+    flex-basis: 100%;
+    margin: 0 calc(-1 * var(--lk-space-md));
+    padding: 0 var(--lk-space-md);
+    overflow-x: auto;
+    border-top: 1px solid color-mix(in srgb, var(--lk-brass) 35%, transparent);
+  }
+  .dk-nav ul {
+    gap: var(--lk-space-lg);
+  }
+}
+
+/* ---------- The desk ---------- */
+.dk-main {
+  max-width: 1280px;
+  width: 100%;
+  margin: 0 auto;
+  padding: var(--lk-space-xl) var(--lk-space-lg) var(--lk-space-3xl);
+  display: grid;
+  grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
+  gap: var(--lk-space-xl);
+  align-items: start;
+}
+@media (max-width: 63.99rem) {
+  .dk-main {
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--lk-space-lg) var(--lk-space-md) var(--lk-space-2xl);
+    gap: var(--lk-space-lg);
+  }
+}
+
+/* The green leather pad, with a brass tooled line inside its edge */
+.dk-pad {
+  position: sticky;
+  top: var(--lk-space-lg);
+  background: var(--lk-green);
+  border-radius: 14px;
+  padding: var(--lk-space-xl) var(--lk-space-lg);
+  outline: 1px solid color-mix(in srgb, var(--lk-brass) 75%, transparent);
+  outline-offset: -10px;
+  box-shadow: 0 2px 0 0 color-mix(in srgb, var(--lk-scrim) 55%, transparent);
+}
+@media (max-width: 63.99rem) {
+  .dk-pad {
+    position: static;
+    padding: var(--lk-space-lg) var(--lk-space-lg) var(--lk-space-xl);
+  }
+}
+.dk-sample {
+  display: inline-block;
+  margin: 0 0 var(--lk-space-md);
+  padding: var(--lk-space-3xs) var(--lk-space-sm);
+  border: 1px solid var(--lk-brass);
+  border-radius: 4px;
+  color: var(--lk-brass-light);
+  font-size: var(--lk-text-label);
+  font-weight: 700;
+  line-height: 1.4;
+}
+.dk-sample--paper {
+  margin: 0;
+  border-color: var(--lk-walnut-3);
+  color: var(--lk-walnut-3);
+}
+.dk-motion {
+  margin: 0;
+  font-size: var(--lk-text-title);
+  line-height: 1.2;
+  color: var(--lk-white);
+}
+.dk-teams {
+  margin: var(--lk-space-lg) 0 0;
+  display: grid;
+  gap: var(--lk-space-xs);
+}
+.dk-teams__row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--lk-space-sm);
+}
+.dk-teams dt {
+  min-width: 3.2em;
+  font-weight: 700;
+  font-size: var(--lk-text-label);
+}
+.dk-teams dd {
+  margin: 0;
+}
+.dk-teams__row--prop dt {
+  color: var(--lk-prop-light);
+}
+.dk-teams__row--opp dt {
+  color: var(--lk-opp-light);
+}
+.dk-pad__head {
+  margin: var(--lk-space-xl) 0 var(--lk-space-sm);
+  padding-top: var(--lk-space-lg);
+  border-top: 1px solid color-mix(in srgb, var(--lk-brass) 45%, transparent);
+  font-size: 22px;
+}
+
+/* Speech tags: small white name cards, Prop on the left, Opp on the right */
+.dk-tags {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--lk-space-sm);
+}
+.dk-tags__col {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--lk-space-xs);
+  align-content: start;
+}
+.dk-tags__label {
+  font-size: var(--lk-text-label);
+  font-weight: 700;
+}
+.dk-tags__col--prop .dk-tags__label {
+  color: var(--lk-prop-light);
+}
+.dk-tags__col--opp .dk-tags__label {
+  color: var(--lk-opp-light);
+}
+.dk-tag {
+  padding: var(--lk-space-xs) var(--lk-space-sm);
+  background: var(--lk-paper);
+  color: var(--lk-ink);
+  border-radius: 4px;
+  border-top: 4px solid;
+  font-size: var(--lk-text-label);
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--lk-scrim) 40%, transparent);
+}
+.dk-tag--prop {
+  border-top-color: var(--lk-prop);
+  color: var(--lk-prop);
+}
+.dk-tag--opp {
+  border-top-color: var(--lk-opp);
+  color: var(--lk-opp);
+}
+
+/* ---------- White score sheets ---------- */
+.dk-sheets {
+  display: grid;
+  gap: var(--lk-space-xl);
+  min-width: 0;
+}
+.dk-sheet {
+  background: var(--lk-paper);
+  color: var(--lk-ink);
+  border-radius: 3px;
+  padding: var(--lk-space-xl) clamp(var(--lk-space-lg), 5vw, var(--lk-space-2xl));
+  box-shadow:
+    0 1px 1px color-mix(in srgb, var(--lk-scrim) 45%, transparent),
+    0 14px 28px -12px color-mix(in srgb, var(--lk-scrim) 70%, transparent);
+}
+@media (max-width: 63.99rem) {
+  .dk-sheet {
+    padding: var(--lk-space-lg) var(--lk-space-md) var(--lk-space-xl);
+  }
+}
+.dk-sheet__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--lk-space-md);
+  font-size: var(--lk-text-label);
+  color: var(--lk-ink-2);
+}
+/* The form's double rule under the heading */
+.dk-rule {
+  height: 4px;
+  margin: var(--lk-space-sm) 0 var(--lk-space-lg);
+  border-top: 1px solid var(--lk-ink);
+  border-bottom: 1px solid var(--lk-ink);
+  transform-origin: left center;
+}
+.dk-sheet__title {
+  margin: 0 0 var(--lk-space-lg);
+  padding-bottom: var(--lk-space-sm);
+  border-bottom: 1px solid var(--lk-paper-rule);
+  font-size: var(--lk-text-title);
+  color: var(--lk-ink);
+}
+
+.dk-call {
+  margin: 0;
+  font-size: clamp(44px, 6vw, var(--lk-text-verdict));
+  line-height: 1.05;
+  color: var(--lk-prop);
+  letter-spacing: -0.01em;
+}
+.dk-conf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--lk-space-xs) var(--lk-space-md);
+  margin-top: var(--lk-space-md);
+  font-size: var(--lk-text-label);
+}
+.dk-conf__label {
+  color: var(--lk-ink-2);
+}
+.dk-conf__opts {
+  display: flex;
+  gap: var(--lk-space-sm);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  color: var(--lk-ink-2);
+}
+.dk-conf__opts li {
+  padding: 0 var(--lk-space-sm);
+  border: 1.5px solid transparent;
+  border-radius: 50%;
+}
+/* The chosen answer is ringed in ink, as on a paper form */
+.dk-conf__opts li.is-on {
+  border-color: var(--lk-ink);
+  color: var(--lk-ink);
+  font-weight: 700;
+}
+
+.dk-clash {
+  margin-top: var(--lk-space-xl);
+  padding-top: var(--lk-space-lg);
+  border-top: 1px solid var(--lk-paper-rule);
+}
+.dk-clash__head {
+  margin: 0;
+  font-size: var(--lk-text-title);
+  line-height: 1.2;
+  max-width: 34ch;
+}
+.dk-clash__note {
+  margin: var(--lk-space-2xs) 0 var(--lk-space-lg);
+  font-size: var(--lk-text-label);
+  color: var(--lk-ink-2);
+}
+.dk-clash__cases {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid var(--lk-ink);
+  border-bottom: 1px solid var(--lk-ink);
+}
+.dk-case {
+  padding: var(--lk-space-md) var(--lk-space-lg) var(--lk-space-lg) 0;
+}
+.dk-case + .dk-case {
+  padding: var(--lk-space-md) 0 var(--lk-space-lg) var(--lk-space-lg);
+  border-left: 1px solid var(--lk-paper-rule);
+}
+.dk-case p {
+  margin: 0;
+}
+.dk-case__who {
+  display: flex;
+  align-items: center;
+  gap: var(--lk-space-xs);
+  margin-bottom: var(--lk-space-xs) !important;
+  font-size: var(--lk-text-label);
+  font-weight: 700;
+}
+.dk-case--prop .dk-case__who {
+  color: var(--lk-prop);
+}
+.dk-case--opp .dk-case__who {
+  color: var(--lk-opp);
+}
+.dk-chip {
+  padding: 0 var(--lk-space-xs);
+  border-radius: 3px;
+  color: var(--lk-paper);
+  font-size: var(--lk-text-label);
+  line-height: 1.5;
+}
+.dk-chip--prop {
+  background: var(--lk-prop);
+}
+.dk-chip--opp {
+  background: var(--lk-opp);
+}
+@media (max-width: 40rem) {
+  .dk-clash__cases {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dk-case,
+  .dk-case + .dk-case {
+    padding: var(--lk-space-md) 0;
+    border-left: 0;
+  }
+  .dk-case + .dk-case {
+    border-top: 1px solid var(--lk-paper-rule);
+  }
+}
+.dk-clash__won {
+  margin: var(--lk-space-md) 0 0;
+  max-width: 65ch;
+}
+
+/* The feedback sheet's head: the word, then the speaker's tag beside it */
+.dk-fb-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--lk-space-xs) var(--lk-space-sm);
+  margin: 0 0 var(--lk-space-lg);
+  padding-bottom: var(--lk-space-sm);
+  border-bottom: 1px solid var(--lk-paper-rule);
+}
+.dk-fb-head h2 {
+  margin: 0;
+  font-size: var(--lk-text-title);
+  color: var(--lk-ink);
+  text-wrap: balance;
+}
+.dk-fb-head .dk-tag {
+  font-size: var(--lk-text-label);
+  box-shadow: none;
+  outline: 1px solid var(--lk-paper-rule);
+}
+
+/* Long reading: 20px, about 65 characters a line */
+.dk-read {
+  margin: 0;
+  max-width: 65ch;
+  font-size: var(--lk-text-body);
+  line-height: 1.65;
+}
+
+/* ---------- The form ---------- */
+.dk-label {
+  display: block;
+  margin-bottom: var(--lk-space-xs);
+  font-size: var(--lk-text-label);
+  font-weight: 700;
+}
+.dk-field {
+  display: block;
+  width: 100%;
+  max-width: 65ch;
+  min-height: 8.5rem;
+  padding: var(--lk-space-sm) var(--lk-space-md);
+  border: 1px solid var(--lk-ink-2);
+  border-radius: 6px;
+  background: var(--lk-white);
+  color: var(--lk-ink);
+  font: inherit;
+  font-size: var(--lk-text-body);
+  line-height: 1.6;
+  caret-color: var(--lk-teal);
+  resize: vertical;
+  outline: 2px solid transparent;
+  outline-offset: -3px;
+}
+.dk-field:focus-visible {
+  outline-color: var(--lk-focus-paper);
+}
+.dk-field[aria-invalid="true"] {
+  border-color: var(--lk-warn);
+}
+.dk-error {
+  display: flex;
+  gap: var(--lk-space-xs);
+  max-width: 65ch;
+  min-height: 1lh;
+  margin: var(--lk-space-sm) 0 0;
+  padding: var(--lk-space-sm) var(--lk-space-md);
+  border: 1px solid var(--lk-warn-edge);
+  border-radius: 6px;
+  background: var(--lk-white);
+  color: var(--lk-warn);
+  font-size: var(--lk-text-label);
+  line-height: 1.45;
+}
+.dk-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lk-space-sm);
+  margin-top: var(--lk-space-lg);
+}
+.dk-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 var(--lk-space-lg);
+  border: 1px solid var(--lk-walnut);
+  border-radius: 8px;
+  background: var(--lk-walnut);
+  color: var(--lk-white);
+  font: inherit;
+  font-size: var(--lk-text-label);
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--lk-dur-short) var(--lk-ease-out),
+    transform var(--lk-dur-micro) var(--lk-ease-out);
+}
+.dk-btn:hover {
+  background: var(--lk-walnut-3);
+}
+.dk-btn:active {
+  transform: translateY(1px);
+}
+.dk-btn:focus-visible {
+  outline: 2px solid var(--lk-focus-paper);
+  outline-offset: 3px;
+}
+.dk-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+.dk-btn--quiet {
+  background: transparent;
+  color: var(--lk-walnut);
+  border-color: var(--lk-walnut-3);
+}
+.dk-btn--quiet:hover {
+  background: color-mix(in srgb, var(--lk-walnut) 8%, transparent);
+}
+@media (max-width: 40rem) {
+  .dk-actions .dk-btn {
+    flex: 1 1 100%;
+  }
+}
+
+/* ---------- The verdict's reveal: rule, call, ring, clash. Tap skips ---------- */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .dk-verdict.reveal:not([data-done]) {
+    cursor: pointer;
+  }
+  .dk-verdict.reveal:not([data-done]) .rv-rule {
+    animation: dk-draw 700ms var(--lk-ease-out) 150ms both;
+  }
+  .dk-verdict.reveal:not([data-done]) .rv-call {
+    animation: dk-rise 700ms var(--lk-ease-out) 550ms both;
+  }
+  .dk-verdict.reveal:not([data-done]) .rv-conf {
+    animation: dk-fade 500ms var(--lk-ease-out) 1150ms both;
+  }
+  .dk-verdict.reveal:not([data-done]) .rv-conf .is-on {
+    animation: dk-ring 500ms var(--lk-ease-out) 1450ms both;
+  }
+  .dk-verdict.reveal:not([data-done]) .rv-clash {
+    animation: dk-rise 600ms var(--lk-ease-out) 1750ms both;
+  }
+}
+@keyframes dk-draw {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes dk-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes dk-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes dk-ring {
+  from {
+    border-color: transparent;
+    transform: scale(1.25);
+  }
+  to {
+    border-color: var(--lk-ink);
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dk-nav a,
+  .dk-signout,
+  .dk-btn {
+    transition: none;
+  }
+  .dk-btn:active {
+    transform: none;
+  }
+}
