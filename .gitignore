@@ -47,3 +47,6 @@ next-env.d.ts
 
 # Hallmark working files
 .hallmark/
+
+# ffmpeg.wasm files, copied from node_modules by the prebuild script
+/public/ffmpeg/
