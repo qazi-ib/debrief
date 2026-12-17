@@ -175,6 +175,12 @@
   color: var(--lk-prop-light);
   overflow-wrap: break-word;
 }
+/* A little thicker on phones, where the letters are smaller */
+@media (max-width: 47.99rem) {
+  .bd-call {
+    -webkit-text-stroke-width: 0.045em;
+  }
+}
 .bd-call .rv-w {
   display: inline-block;
 }
@@ -188,14 +194,37 @@
   transform-origin: left center;
 }
 .bd-conf {
-  margin: 0;
-  max-width: 48ch;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--lk-space-xs) var(--lk-space-md);
   font-size: 22px;
   color: var(--lk-chalk);
 }
-.bd-conf strong {
+.bd-conf__label {
   font-weight: 700;
-  border-bottom: 1.5px solid var(--lk-chalk-2);
+}
+.bd-conf__opts {
+  display: flex;
+  gap: var(--lk-space-xs);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  color: var(--lk-chalk-2);
+}
+.bd-conf__opts li {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--lk-space-md);
+  border: 1.5px solid transparent;
+  border-radius: 50%;
+}
+/* The right answer, ringed in chalk like the current page in the menu */
+.bd-conf__opts li.is-on {
+  border-color: var(--lk-chalk-2);
+  color: var(--lk-chalk);
+  font-weight: 700;
 }
 
 /* ---------- Cork pin board: the speeches ---------- */
@@ -347,11 +376,9 @@
   margin: 0;
 }
 .bd-paper--prop {
-  transform: rotate(-0.6deg);
   border-top: 6px solid var(--lk-prop);
 }
 .bd-paper--opp {
-  transform: rotate(0.5deg);
   border-top: 6px solid var(--lk-opp);
 }
 .bd-paper__who {
@@ -415,7 +442,6 @@
   box-shadow: 0 8px 18px -8px color-mix(in srgb, var(--lk-scrim) 80%, transparent);
 }
 .bd-paper--read {
-  transform: rotate(-0.3deg);
   padding: var(--lk-space-xl) clamp(var(--lk-space-md), 3vw, var(--lk-space-xl));
 }
 .bd-paper__title {

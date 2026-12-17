@@ -2,7 +2,7 @@
 
 Qazi approved this look on 17 Dec 2026. It decides how every page looks. CLAUDE.md still wins on what a page does and says. Change this file only on purpose, after Qazi agrees.
 
-Working examples you can open: `/look/home` (the homepage's first screen) and `/look/board` (every other page). `/look/desk` was the other proposal. It is **not** the look; use nothing from it.
+Working examples you can open: `/look/home` (the homepage's first screen) and `/look/board` (every other page).
 
 ## The idea
 
@@ -14,7 +14,7 @@ Never: cream or beige, purple gradients, or anything that looks AI-made. That me
 
 ## Colours
 
-Taken from the room photo. Tokens live in `app/look/look.css` as `--lk-*` (see Code, below).
+Taken from the room photo. Tokens live in `components/tokens.css` as `--lk-*` (see Code, below).
 
 | Name | Hex | Job |
 |---|---|---|
@@ -45,7 +45,7 @@ Amber, never mustard, and always with a triangle icon and words. On slate: text 
 - **Bungee Hairline** (`@fontsource/bungee-hairline`): capitals only, very thin. Use it at 40 px or more, for a few words only, thickened with `-webkit-text-stroke: 0.024em`. Where it goes: the DEBRIEF wordmark and the verdict. Never put it on a busy or bright part of a photo without a dark shadow behind it.
 - **Cormorant Garamond** (`@fontsource/cormorant-garamond`): 700 for every other heading, 600 for reading text at 20 px. Labels and buttons are 18 px or more.
 - Numbers: `lining-nums tabular-nums`.
-- Long reading (decision, feedback, dissent) is at most 65 characters a line, at line height 1.65, on paper.
+- Long reading (decision, feedback, dissent) is at most 65 characters a line, at line height 1.65, on straight paper.
 - Urdu: Noto Nastaliq Urdu, right to left, generous line height (ask Qazi for the file if it's not on npm).
 
 ## The board, piece by piece
@@ -53,7 +53,8 @@ Amber, never mustard, and always with a triangle icon and words. On slate: text 
 - **Page ground:** walnut.
 - **The board:** `public/room/slate.webp` (the real blackboard from the photo, enlarged) over blackboard colour. A 14 px walnut frame (8 px on phones) with a brass hairline inside it, and a walnut chalk ledge under it.
 - **Chalk on slate:** headings, short notes, the verdict, forms.
-- **Pinned paper:** anything over two sentences. White paper, a brass pin at the top, a tilt of 0.6° or less, a shadow with offset. Cases get a 6 px team-colour top edge.
+- **Pinned paper:** anything over two sentences. White paper, a brass pin at the top, a shadow with offset. Cases get a 6 px team-colour top edge.
+- **Straight or tilted:** long reading (the decision, the feedback, the dissent, the two cases) is always on straight paper. Only small tags and short notes may tilt, by 1.5° or less: the speech tags and the "Sample" tag.
 - **Cork board** (mustard, 6 px walnut border): lists of short items, such as the speakers.
 - **Felt board** (teal, 6 px walnut border): holds a long-reading paper, such as feedback.
 - Never tilt a field, a button or anything you type into.
@@ -62,7 +63,8 @@ Amber, never mustard, and always with a triangle icon and words. On slate: text 
 
 - **Menu (signed in):** DEBRIEF in Bungee Hairline 40 px, chalk, on the left. Links in Cormorant 18 px, chalk. The current page is ringed with a chalk oval. "Sign out" is text with a brass underline, on the right. On a phone the links sit in one row under the mark and scroll sideways.
 - **Speech tag:** "3 · P2 · Ayesha" on a white index card with a 4 px team-colour top edge, team-colour text and a brass pin. The dots stay, as CLAUDE.md says.
-- **Verdict:** "Proposition wins" in Bungee Hairline, the winner's light colour, 40 to 88 px, with a chalk underline. Confidence in words under it. It has its own reveal (see Motion).
+- **Verdict:** "Proposition wins" in Bungee Hairline, the winner's light colour, 40 to 88 px, with a chalk underline. On phones (below 48rem) the chalk is a little thicker: stroke 0.045em instead of 0.024em. It has its own reveal (see Motion).
+- **Confidence:** "Confidence", then High, Medium and Low in a row, in chalk. The right one is ringed with a chalk oval and in bold, like the current page in the menu; the other two are in second chalk. Screen readers hear "Confidence: medium".
 - **Clash:** the title as a chalk heading, then two papers facing each other, Prop left and Opp right, with a "v" between. Who took it, and why, in chalk under them.
 - **Main button:** chalk-white fill, ink text, 4 px corners, 48 px tall. One per screen. Its words say what it does.
 - **Quiet button:** transparent, chalk text, a 1.5 px chalk outline, same size.
@@ -73,23 +75,55 @@ Amber, never mustard, and always with a triangle icon and words. On slate: text 
 
 ## Homepage first screen
 
-Built exactly from Qazi's approved picture. `/look/home` is the reference.
+Built exactly from Qazi's two approved pictures: laptop (1344 × 756) and phone (375 × 812). It lives in `components/Room` (`Room.tsx`, `RoomMenu.tsx`, `Room.css`), so the real homepage uses the same thing. `/look/home` shows it.
 
-- **Photo:** `public/room/wide.png` (the original, kept). The site serves small versions with a blur already in them: 3 px at 1344 wide, scaled with the width, with no pale edges. On phones (taller than 4:3) it serves a crop centred on the blackboard. The photo fills the width and 90% of the screen height, and shows 1.25% larger than its frame, as in the picture.
-- **Placement** is in the photo's own pixels (1344 × 756), so things stay on the blackboard at every size:
-  - DEBRIEF in white Bungee Hairline, font size 124, stroke 3. The letters run x 395 to 955 and y 163 to 234. On phones it fits the width with a 20 px margin.
-  - A dark ellipse behind it: centre (672, 200), 400 × 120 each way, `#090C0A` at 75%, fading out.
-  - A soft darkening across the top 300 px, stronger behind the menu.
-  - The button "Click to upload your debate": `#14181A` at 88%, a thin white border, 10 px corners, its middle at y 540.
-- **Menu:** top right, tied to the screen. Pricing, Sample debate, Sign in, and "Sign up free" in a thin white outline. On narrow phones, Sign in and Sign up free sit on the top row.
-- **Under the photo:** the WORDING.md line for coaches, ending "Free for 2 rounds a month."
-- Nothing else on this screen.
+The photo fills the width and 90% of the screen height, centred, with the sides or top cropped. The site serves small versions with the blur already in them (no live blur): 3 px at the photo's own width, scaled with it, so about 1.6 px on a 375 px phone. No pale edges.
+
+Everything on the photo is placed in the photo's own pixels, so it stays on the blackboard at every size.
+
+### Wide screens (laptops, tablets on their side)
+
+- **Photo:** `public/room/wide.png` (1344 × 756), shown 1.25% larger than its frame, as in the picture.
+- DEBRIEF in white Bungee Hairline, font size 124, stroke 3. The letters run x 395 to 955 and y 163 to 234.
+- A dark ellipse behind it: centre (672, 200), 400 × 120 each way, `#090C0A` at 75%, fading out.
+- A soft darkening across the top 300 px, stronger behind the menu.
+- The button "Click to upload your debate": `#14181A` at 88%, a thin white border, 10 px corners, its middle at y 540.
+- **Menu:** top right. Pricing, Sample debate, Sign in, and "Sign up free" in a thin white outline.
+- **Under the photo:** on the blackboard colour, centred: the WORDING.md line for coaches, ending "Free for 2 rounds a month."
+
+### Phones and any tall, narrow screen (narrower than 9:10)
+
+- **Photo:** `public/room/tall.png` (756 × 1344), shown 2% larger than its frame. 9:10 is where both photos would lose the same amount, so the switch is invisible.
+- DEBRIEF across the blackboard, centred at y 617. On a 375 px phone it is 68 px with a 1.8 px stroke, about 305 px wide. It never touches the window on the right (about 10 photo px clear at every size).
+- Its dark ellipse is wider: 1000 × 370, centred at y 617, same colour and fade.
+- The top darkening reaches 440 px down and is a little stronger.
+- The button is centred at y 880 in the photo, about 275 × 60 px on a 375 phone.
+- **Menu:** top right, only "Menu" and "Sign up free". Menu opens a dark panel (`#14181A`, thin white border, 10 px corners) under it, lined up with Sign up free, holding Pricing, Sample debate and Sign in, each 48 px tall. It works before the page's script loads, and closes with Escape, a tap outside or a link.
+- **Under the photo:** on the blackboard colour, left-aligned: "For World Schools debate coaches. Free for 2 rounds a month."
+
+Nothing else on this screen.
 
 ## Motion
 
-- Move only `transform`, `opacity` and `clip-path`. Times: 120 ms for a press, 220 ms for a hover, 420 ms for a panel. Ease out. No bounce, no loops, no parallax.
-- **The verdict reveal** is the one big moment. The words are chalked on left to right, word by word, then the underline is drawn, then the confidence fades in (about 2.5 s in all). It plays once per round, and a tap or a key press skips it. It runs only when scripting is on and the reader allows motion (`@media (scripting: enabled) and (prefers-reduced-motion: no-preference)`), so it never hides anything.
-- With reduced motion, everything is still. Paper tilts are not motion and stay.
+**Everyday parts** (buttons, cards, menus, text): move only `transform` and `opacity` (and `clip-path`). Times: 120 ms for a press, 220 ms for a hover, 420 ms for a panel. Ease out. No bounce, no loops, no parallax.
+
+**Big moments** are allowed and wanted. They may loop, follow the mouse or the scroll, and move more than transform and opacity:
+
+- **The homepage room:** faint tree shadows moving on the wall; slight depth with the mouse or phone tilt; an opening that starts close up on the blackboard while DEBRIEF is chalked on and pulls back to the judge's seat; and a story below that moves as you scroll.
+- **The waiting screen:** a slowly turning globe of debate words while a round is judged.
+- **The verdict reveal**, and **the clash board** coming alive as you scroll.
+- **The drills motion wheel.**
+
+Every big moment:
+
+- is smooth on an ordinary phone;
+- stops when the tab is hidden;
+- is a still picture with reduced motion on;
+- loads after the text and never stops anyone using the page.
+
+**The verdict reveal** today: the words are chalked on left to right, word by word, then the underline is drawn, then the confidence fades in (about 2.5 s in all). It plays once per round, and a tap or a key press skips it. It runs only when scripting is on and the reader allows motion (`@media (scripting: enabled) and (prefers-reduced-motion: no-preference)`), so it never hides anything.
+
+With reduced motion, everything is still. Tag tilts are not motion and stay.
 
 ## Layout
 
@@ -99,6 +133,7 @@ Built exactly from Qazi's approved picture. `/look/home` is the reference.
 
 ## Code
 
-- Today the tokens are in `app/look/look.css`, on `:root`, all prefixed `--lk-` so they can't touch the rest of the site. When the first real page moves to this look, move the tokens into `globals.css`, keep the prefix, and keep the `@source not` lines.
+- The tokens are in `components/tokens.css`, on `:root`, all prefixed `--lk-` so they can't touch the rest of the site. It also holds `.hairline`, the Bungee Hairline style. `components/Room` imports it; so does `app/look/layout.tsx`. When the first real page moves to this look, move the tokens into `globals.css`, keep the prefix, and keep the `@source not` lines.
+- The first screen is `components/Room/Room.tsx`. Use it as it is; don't copy its parts into a page.
 - Fonts come from @fontsource only. Pictures are made ahead of time; there are no live blur filters.
-- Hallmark exceptions, on purpose: speech tags keep their dots (CLAUDE.md). On the homepage, the menu spacing and the button size come from Qazi's picture, not the spacing scale.
+- Hallmark exceptions, on purpose: speech tags keep their dots (CLAUDE.md). On the homepage, the menu spacing and the button size come from Qazi's pictures, not the spacing scale.

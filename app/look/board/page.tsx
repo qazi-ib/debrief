@@ -59,9 +59,16 @@ export default function BoardLook() {
                 <span className="rv-w">Proposition</span> <span className="rv-w rv-w2">wins</span>
               </h1>
               <div className="bd-underline rv-line" aria-hidden="true" />
-              <p className="bd-conf rv-conf" data-last>
-                Confidence: <strong>medium</strong>. Check the deciding clash before you approve.
-              </p>
+              <div className="bd-conf rv-conf" data-last>
+                <span className="bd-conf__label">Confidence</span>
+                <ul className="bd-conf__opts" aria-label={`Confidence: ${SAMPLE.confidence}`}>
+                  {(["high", "medium", "low"] as const).map((c) => (
+                    <li key={c} className={c === SAMPLE.confidence ? "is-on" : undefined} aria-hidden="true">
+                      {c[0].toUpperCase() + c.slice(1)}
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </VerdictReveal>
           </section>
 

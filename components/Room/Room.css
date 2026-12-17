@@ -1,0 +1,367 @@
+/* Hallmark · Room: the homepage's first screen, matched to the owner's two approved comps (laptop 1344 x 756 on the wide photo, phone 375 x 812 on the tall photo) · nav: top-right links (wide), Menu and Sign up free (phone) · footer: none on this screen */
+/* Hallmark · waive 24b · the menu gaps (30px, 19px) and paddings (9px 16px, 10px, 11px 14px, 17px 20px) are measured off the owner's approved comps · the first screen must land on the approved pictures to the pixel, so its lengths come from the comps, not the scale */
+/* Hallmark · waive 39b · a.room__cta stands 62px tall at 1344 and 58px at 375, scaled with the photo · the owner's approved comps set the upload button's size in the aisle, and it grows with the photo like the title */
+/* Hallmark · answered F3 · DEBRIEF is one word set nowrap and cannot wrap, so balance has nothing to do */
+
+/* ---------- The first screen ----------
+   Everything on the photo is placed in the photo's own pixels.
+   --lk-s is how many screen px one photo px takes after object-fit: cover.
+   The photo is centred, so a photo point (x, y) lands at
+   (50cqw + (x - pw/2) * s, 50cqh + (y - ph/2) * s).
+   Wide photo: 1344 x 756. Tall photo: 756 x 1344. */
+
+.room {
+  background: var(--lk-board);
+  color: var(--lk-white);
+  font-family: var(--lk-font-serif);
+  font-weight: 600;
+  font-synthesis: none;
+  font-variant-numeric: lining-nums tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+.room__scene {
+  position: relative;
+  height: 90svh;
+  min-height: 420px;
+  overflow: hidden;
+  container-type: size;
+  background: var(--lk-walnut);
+  --lk-pw: 1344;
+  --lk-ph: 756;
+  --lk-title-y: 198.5;
+  --lk-shade-y: 200;
+  --lk-cta-y: 540;
+  --lk-s: max(100cqw / var(--lk-pw), 100cqh / var(--lk-ph));
+}
+/* Phones and any tall, narrow screen: the tall photo. This is where the two
+   photos would crop the same amount (the scene is 90% of the height). */
+@media (max-aspect-ratio: 9/10) {
+  .room__scene {
+    --lk-pw: 756;
+    --lk-ph: 1344;
+    --lk-title-y: 617;
+    --lk-shade-y: 617;
+    /* y 880 in the photo, moved out by the photo's 2% zoom below */
+    --lk-cta-y: 884;
+  }
+}
+
+.room__photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 50%;
+  display: block;
+  /* The laptop comp shows the photo 1.25% larger than the frame, about its centre */
+  transform: scale(1.0125);
+}
+/* The phone comp shows the tall photo 2% larger than the frame */
+@media (max-aspect-ratio: 9/10) {
+  .room__photo {
+    transform: scale(1.02);
+  }
+}
+
+/* Soft dark shadow behind the title: an ellipse 400 x 120 photo px each way,
+   centred on the title, #090C0A at 75%, fading to nothing (wide photo) */
+.room__shade {
+  position: absolute;
+  left: calc(50cqw - 400 * var(--lk-s));
+  top: calc(50cqh + (var(--lk-shade-y) - 120 - var(--lk-ph) / 2) * var(--lk-s));
+  width: calc(800 * var(--lk-s));
+  height: calc(240 * var(--lk-s));
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--lk-scrim) 75%, transparent) 0%,
+    color-mix(in srgb, var(--lk-scrim) 73%, transparent) 30%,
+    color-mix(in srgb, var(--lk-scrim) 63%, transparent) 50%,
+    color-mix(in srgb, var(--lk-scrim) 37%, transparent) 67%,
+    color-mix(in srgb, var(--lk-scrim) 20%, transparent) 80%,
+    color-mix(in srgb, var(--lk-scrim) 9%, transparent) 90%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+
+/* Phone comp: the title's shadow is wider and taller, 1000 x 370 photo px */
+@media (max-aspect-ratio: 9/10) {
+  .room__shade {
+    left: calc(50cqw - 500 * var(--lk-s));
+    top: calc(50cqh + (var(--lk-shade-y) - 185 - var(--lk-ph) / 2) * var(--lk-s));
+    width: calc(1000 * var(--lk-s));
+    height: calc(370 * var(--lk-s));
+  }
+}
+
+/* A soft darkening across the top of the photo, as in the comps, so the menu
+   reads over the bright window. Measured from the comps in photo px. */
+.room__top {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: max(0px, calc(50cqh - var(--lk-ph) / 2 * var(--lk-s)));
+  height: calc(300 * var(--lk-s));
+  background:
+    radial-gradient(
+      calc(300 * var(--lk-s)) calc(150 * var(--lk-s)) at 100% 0,
+      color-mix(in srgb, var(--lk-scrim) 30%, transparent) 0%,
+      color-mix(in srgb, var(--lk-scrim) 18%, transparent) 50%,
+      transparent 100%
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--lk-scrim) 59%, transparent) 0%,
+      color-mix(in srgb, var(--lk-scrim) 46%, transparent) 7%,
+      color-mix(in srgb, var(--lk-scrim) 35%, transparent) 17%,
+      color-mix(in srgb, var(--lk-scrim) 31%, transparent) 23%,
+      color-mix(in srgb, var(--lk-scrim) 26%, transparent) 32%,
+      color-mix(in srgb, var(--lk-scrim) 20%, transparent) 43%,
+      color-mix(in srgb, var(--lk-scrim) 12%, transparent) 58%,
+      color-mix(in srgb, var(--lk-scrim) 5%, transparent) 77%,
+      transparent 100%
+    );
+  pointer-events: none;
+}
+/* Phone comp: the top darkening reaches further down and is a little stronger */
+@media (max-aspect-ratio: 9/10) {
+  .room__top {
+    height: calc(440 * var(--lk-s));
+    background:
+      radial-gradient(
+        calc(300 * var(--lk-s)) calc(150 * var(--lk-s)) at 100% 0,
+        color-mix(in srgb, var(--lk-scrim) 30%, transparent) 0%,
+        color-mix(in srgb, var(--lk-scrim) 18%, transparent) 50%,
+        transparent 100%
+      ),
+      linear-gradient(
+        to bottom,
+      color-mix(in srgb, var(--lk-scrim) 82.6%, transparent) 0%,
+      color-mix(in srgb, var(--lk-scrim) 64.4%, transparent) 7%,
+      color-mix(in srgb, var(--lk-scrim) 49.0%, transparent) 17%,
+      color-mix(in srgb, var(--lk-scrim) 43.4%, transparent) 23%,
+      color-mix(in srgb, var(--lk-scrim) 36.4%, transparent) 32%,
+      color-mix(in srgb, var(--lk-scrim) 28.0%, transparent) 43%,
+      color-mix(in srgb, var(--lk-scrim) 16.8%, transparent) 58%,
+      color-mix(in srgb, var(--lk-scrim) 7.0%, transparent) 77%,
+        transparent 100%
+      );
+  }
+}
+
+/* DEBRIEF. Wide photo: ink x 395 to 955, y 163 to 234, size 124, stroke 3.
+   Tall photo: the same size in photo px, centred at y 617; on a 375 phone
+   that is 68px with a 1.8px stroke, about 305px wide. */
+.room .room__title {
+  --lk-track: 0.007em;
+  font-family: var(--lk-font-display);
+  font-weight: 400;
+  --lk-ratio: 4.516;
+  position: absolute;
+  left: 50cqw;
+  top: calc(50cqh + (var(--lk-title-y) - var(--lk-ph) / 2) * var(--lk-s));
+  margin: 0;
+  color: var(--lk-white);
+  font-size: min(calc(124 * var(--lk-s)), (100cqw - 40px) / var(--lk-ratio));
+  line-height: 1;
+  letter-spacing: var(--lk-track);
+  padding-left: var(--lk-track);
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+  overflow-wrap: normal;
+  min-width: 0;
+}
+@media (max-aspect-ratio: 9/10) {
+  .room .room__title {
+    -webkit-text-stroke-width: 0.0265em;
+  }
+}
+
+/* The button, centred in the aisle: middle at y 540 (wide) or 880 (tall) */
+.room__cta {
+  position: absolute;
+  left: 50cqw;
+  top: calc(50cqh + (var(--lk-cta-y) - var(--lk-ph) / 2) * var(--lk-s));
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0.64em 1.2em 0.66em;
+  border: 1px solid var(--lk-white);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--lk-btn-dark) 88%, transparent);
+  color: var(--lk-white);
+  font-family: var(--lk-font-serif);
+  font-weight: 600;
+  font-size: clamp(20px, calc(24 * var(--lk-s)), 30px);
+  line-height: 1.2;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background-color var(--lk-dur-short) var(--lk-ease-out);
+}
+@media (max-aspect-ratio: 9/10) {
+  .room__cta {
+    padding: 0.775em 1.07em;
+    font-size: clamp(20px, calc(38.6 * var(--lk-s)), 26px);
+  }
+}
+.room__cta:hover {
+  background: color-mix(in srgb, var(--lk-btn-dark) 98%, transparent);
+}
+.room__cta:active {
+  background: var(--lk-btn-dark);
+}
+.room__cta:focus-visible {
+  outline: 2px solid var(--lk-focus-dark);
+  outline-offset: 3px;
+}
+
+/* ---------- The menu, top right, tied to the screen ---------- */
+.room__nav {
+  position: absolute;
+  top: 22px;
+  right: 34px;
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1;
+}
+.room__links {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+}
+.room__nav a,
+.room__menu summary {
+  color: var(--lk-white);
+  text-decoration: none;
+  white-space: nowrap;
+  padding: 10px 0;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+}
+.room__nav a:hover,
+.room__menu summary:hover {
+  text-decoration-line: underline;
+}
+.room__nav a:focus-visible,
+.room__menu summary:focus-visible {
+  outline: 2px solid var(--lk-focus-dark);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+.room__nav a.room__out {
+  padding: 9px 16px;
+  border: 1px solid var(--lk-white);
+  border-radius: 6px;
+}
+.room__nav a.room__out:hover {
+  text-decoration-line: none;
+  background: color-mix(in srgb, var(--lk-white) 12%, transparent);
+}
+
+/* Phone menu: hidden on wide screens */
+.room__menu {
+  display: none;
+}
+.room__menu summary {
+  display: block;
+  list-style: none;
+  cursor: pointer;
+  padding: 12px 0;
+}
+.room__menu summary::-webkit-details-marker {
+  display: none;
+}
+/* Hangs from the nav, so its right edge lines up with Sign up free */
+.room__menu-list {
+  position: absolute;
+  top: calc(100% + var(--lk-space-xs));
+  right: 0;
+  z-index: 300;
+  min-width: 14rem;
+  margin: 0;
+  padding: var(--lk-space-xs) 0;
+  list-style: none;
+  background: var(--lk-btn-dark);
+  border: 1px solid color-mix(in srgb, var(--lk-white) 55%, transparent);
+  border-radius: 10px;
+  box-shadow: 0 12px 24px -8px color-mix(in srgb, var(--lk-scrim) 80%, transparent);
+}
+.room__menu-list a {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 var(--lk-space-lg) !important;
+  font-size: var(--lk-text-body);
+}
+.room__menu-list li + li {
+  border-top: 1px solid color-mix(in srgb, var(--lk-white) 14%, transparent);
+}
+
+/* Phones: Menu and Sign up free only. Matched to the phone comp:
+   18px from the top and right, a 19px gap, the outline 15px either side. */
+@media (max-width: 47.99rem) {
+  .room__nav {
+    top: 18px;
+    right: 18px;
+    gap: 19px;
+    font-size: 19px;
+  }
+  .room__links {
+    display: none;
+  }
+  .room__menu {
+    display: block;
+  }
+  .room__nav a.room__out {
+    padding: 11px 14px;
+  }
+}
+
+/* ---------- The line that peeks out under the photo ---------- */
+.room__line {
+  margin: 0 auto;
+  max-width: 1360px;
+  padding: var(--lk-space-lg) var(--lk-space-lg) var(--lk-space-xl);
+  text-wrap: balance;
+  text-align: center;
+  font-size: 22px;
+  line-height: 1.45;
+  color: var(--lk-white);
+}
+.room__line strong {
+  font-weight: 700;
+  color: var(--lk-brass-light);
+  white-space: nowrap;
+}
+.room__line-short {
+  display: none;
+}
+/* Phones: the short line from the phone comp */
+@media (max-width: 47.99rem) {
+  .room__line {
+    font-size: var(--lk-text-body);
+    line-height: 1.3;
+    text-align: left;
+    text-wrap: pretty;
+    padding: 17px 20px var(--lk-space-xl);
+  }
+  .room__line-long {
+    display: none;
+  }
+  .room__line-short {
+    display: inline;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .room__cta {
+    transition: none;
+  }
+}

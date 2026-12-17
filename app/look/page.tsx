@@ -3,13 +3,12 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Debrief: the look",
-  description: "Three design proposals for Debrief: the homepage first screen, the desk style and the board style.",
+  description: "Debrief's approved look: the homepage first screen and the board style for every other page.",
 };
 
 const PAGES = [
   { href: "/look/home", name: "Home", what: "The first screen of the homepage, on the photo of the room." },
-  { href: "/look/board", name: "Board", what: "Every other page: slate, chalk lines and papers pinned up to read. Chosen." },
-  { href: "/look/desk", name: "Desk", what: "The other proposal, kept for reference. Not chosen." },
+  { href: "/look/board", name: "Board", what: "Every other page: slate, chalk lines and papers pinned up to read." },
 ];
 
 export default function LookIndex() {
