@@ -2,14 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Debrief: design proposals",
+  title: "Debrief: the look",
   description: "Three design proposals for Debrief: the homepage first screen, the desk style and the board style.",
 };
 
 const PAGES = [
   { href: "/look/home", name: "Home", what: "The first screen of the homepage, on the photo of the room." },
-  { href: "/look/desk", name: "Desk", what: "Working at the judge's desk: walnut, green leather, brass and white score sheets." },
-  { href: "/look/board", name: "Board", what: "Working at the blackboard: slate, chalk lines and papers pinned up to read." },
+  { href: "/look/board", name: "Board", what: "Every other page: slate, chalk lines and papers pinned up to read. Chosen." },
+  { href: "/look/desk", name: "Desk", what: "The other proposal, kept for reference. Not chosen." },
 ];
 
 export default function LookIndex() {
@@ -19,7 +19,7 @@ export default function LookIndex() {
         <h1 className="lk-index__mark hairline" aria-label="Debrief">
           Debrief
         </h1>
-        <p className="lk-index__lede">Design proposals. Pick a style for the rest of the site; the homepage is already approved.</p>
+        <p className="lk-index__lede">The approved look: Home for the homepage, Board for every other page. DESIGN.md holds the rules.</p>
         <ul className="lk-index__list">
           {PAGES.map((p) => (
             <li key={p.href}>
