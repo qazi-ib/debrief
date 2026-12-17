@@ -1,0 +1,74 @@
+/* /new: the drop area for the whole debate, and the progress bars.
+   Chalk on slate, built from the site's own tokens (globals.css). */
+
+@layer components {
+  .drop {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--lk-space-xs);
+    min-height: 200px;
+    padding: var(--lk-space-xl) var(--lk-space-lg);
+    border: 2px dashed var(--fg-2);
+    border-radius: var(--lk-radius);
+    background: var(--field-bg);
+    color: var(--fg);
+    text-align: center;
+    cursor: pointer;
+    transition:
+      border-color var(--lk-dur-short) var(--lk-ease-out),
+      background-color var(--lk-dur-short) var(--lk-ease-out);
+  }
+  .drop:hover,
+  .drop-over {
+    border-color: var(--lk-brass-light);
+    background: color-mix(in srgb, var(--lk-chalk) 8%, var(--field-bg));
+  }
+  .drop:focus-within {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+  }
+  .drop-off {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+  .drop-bad {
+    border-color: var(--warn-line);
+  }
+  .drop-title {
+    font-size: var(--lk-text-lead);
+    font-weight: 700;
+    line-height: 1.25;
+    max-width: 22ch;
+  }
+  .drop-icon {
+    width: 40px;
+    height: 40px;
+    color: var(--lk-brass-light);
+  }
+
+  /* A chalk bar that fills with brass */
+  .meter {
+    height: 10px;
+    border: 1.5px solid var(--fg-2);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .meter-fill {
+    height: 100%;
+    background: var(--lk-brass-light);
+    transition: width var(--lk-dur-short) linear;
+  }
+  .pct {
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drop,
+  .meter-fill {
+    transition: none;
+  }
+}

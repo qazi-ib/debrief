@@ -5,32 +5,89 @@ import { startTransition, useEffect, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { POSITIONS, codeFor, sideOf, speechName } from "@/lib/positions";
 import { sendStart } from "@/lib/start";
+import {
+  MAX_INPUT_BYTES,
+  MB,
+  isAudio,
+  isVideo,
+  needsShrinking,
+  shrink,
+} from "@/lib/shrink";
 import PlanLimitBox from "@/components/PlanLimitBox";
 import SpeechTag from "@/components/ui/SpeechTag";
 import Stage from "@/components/ui/Stage";
 import Warning from "@/components/ui/Warning";
+import { uploadWithProgress } from "./uploadWithProgress";
+import "./new.css";
+
+// Our short debate (public bucket test-debate, file full-debate.mp3).
+// TODO: Qazi, put the short debate's real motion, teams and first names here.
+// These are placeholders until then; they are not real people.
+const SHORT_DEBATE = {
+  file: "full-debate.mp3",
+  motion: "Placeholder motion for the short debate",
+  infoSlide: "",
+  propTeam: "Prop team",
+  oppTeam: "Opp team",
+  // In speaking order: P1, O1, P2, O2, P3, O3, OR, PR.
+  names: ["P1 speaker", "O1 speaker", "P2 speaker", "O2 speaker", "P3 speaker", "O3 speaker", "OR speaker", "PR speaker"],
+};
 
 // Umair's wording from WORDING.md ("New round page") where it has a line.
 // Strings marked TODO: wording are not in WORDING.md and are still placeholders.
 
 const MAX_BYTES = 50 * 1024 * 1024;
 const ACCEPT = "audio/*,.mp3,.m4a,.wav,.aac";
+const ACCEPT_FULL =
+  "audio/*,video/*,.mp3,.m4a,.wav,.aac,.ogg,.opus,.flac,.mp4,.mov,.m4v,.webm,.mkv,.3gp";
 
 type UploadState = "waiting" | "uploading" | "done" | "failed";
 type Phase = "form" | "saving" | "uploading" | "starting" | "limit";
 type Limit = { used: number | null; limit: number | null; resetsOn: string | null };
+type Mode = "one" | "eight";
+// The one recording, from the moment it's chosen to ready to upload.
+type Prep =
+  | { state: "empty" }
+  | { state: "fetching" }
+  | { state: "shrinking"; name: string; pct: number }
+  | { state: "ready"; file: File; from: number | null }
+  | { state: "error"; message: string };
 
 const TEST_DEBATE_TITLE = "No recording? Download our test debate.";
 const TEST_DEBATE_HOW = "Upload the 8 files here like any round. It counts as one of your rounds.";
 const CONSENT = "I have permission to record these speakers.";
 const CONSENT_LINK = "How we use the recordings";
 const TICK_FIRST = "Tick the permission box to judge this round.";
-// TODO: wording. Not in WORDING.md: the one-recording tip, the Start judging
-// button after an upgrade, the upload states and the save and upload errors.
-const ONE_RECORDING =
-  "Only have one recording of the whole debate? Debrief needs one file per speech. Cut it into 8 parts first (Audacity is free), save each as MP3, and attach them here.";
+// TODO: wording. Not in WORDING.md: the Start judging button after an
+// upgrade, the upload states and the save and upload errors.
 const START = "Start judging";
 const STARTING = "Starting…";
+
+// TODO: wording. New lines for the one-recording way, in the same voice;
+// not in WORDING.md yet.
+const DROP_TITLE = "Drop the whole debate here. Audio or video, up to 1 GB.";
+const DROP_TAP = "Or tap to choose a file.";
+const DROP_AGAIN = "Tap or drop to choose a different file.";
+const EIGHT_LINK = "I have 8 separate files";
+const ONE_LINK = "I have one recording of the whole debate";
+const EIGHT_HOW = "Choose each speech's file next to the speaker's name below.";
+const SHORT_TITLE = "No recording? Use our short debate.";
+const SHORT_HOW =
+  "It goes in the box above, with its motion, teams and names filled in. Nothing to download. It counts as one of your rounds.";
+const SHORT_BUTTON = "Use our short debate";
+const SHORT_FETCHING = "Getting the short debate…";
+const SHORT_FAILED = "We couldn't get the short debate. Check your internet and try again.";
+const SHRINKING = "Shrinking it on your device. Nothing has been uploaded yet.";
+const SHRINK_FAILED =
+  "This device couldn't shrink the file. Try on a laptop, or save it as a small MP3 first.";
+const TOO_LONG =
+  "This recording is too long. Even shrunk, it's over 50 MB. Trim it to just the debate and try again.";
+const OVER_1GB = "This file is over 1 GB. Trim it to just the debate, or save a smaller copy, and try again.";
+const notMedia = (name: string) =>
+  `${name} isn't an audio or video file. Choose the recording of the debate.`;
+const READY_NOTE = "It uploads when you press Judge.";
+const UPLOAD_FAILED = "The recording didn't upload. Check your internet and press Upload again.";
+const SIGNED_OUT = "You're signed out. Sign in, then press Judge again. Your ballot and files are saved.";
 
 // The public test-debate bucket: 1-P1.mp3 to 8-PR.mp3. download: true makes
 // phones save the file instead of playing it.
@@ -69,6 +126,45 @@ function isAlreadyThere(error: unknown): boolean {
   );
 }
 
+// "18 MB", or "0.4 MB" for a small file.
+function sizeOf(bytes: number): string {
+  const mb = bytes / MB;
+  return mb >= 10 ? `${Math.round(mb)} MB` : `${mb.toFixed(1)} MB`;
+}
+
+function Meter({ pct, label }: { pct: number; label: string }) {
+  return (
+    <div
+      className="meter"
+      role="progressbar"
+      aria-label={label}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={pct}
+    >
+      <div className="meter-fill" style={{ width: `${pct}%` }} />
+    </div>
+  );
+}
+
+function DropIcon() {
+  return (
+    <svg
+      className="drop-icon"
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M12 15V4m0 0L8 8m4-4 4 4" />
+      <path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" />
+    </svg>
+  );
+}
+
 // Next keeps this page alive in the background after you leave it (React
 // Activity), so a sent round's form would still be there when the coach taps
 // New round again. Once a round is sent, the form is swapped for a fresh one
@@ -97,16 +193,24 @@ function NewRoundForm({ onSent }: { onSent: () => void }) {
   const [names, setNames] = useState<string[]>(emptyRow(""));
   const [files, setFiles] = useState<(File | null)[]>(emptyRow<File | null>(null));
   const [fileErrors, setFileErrors] = useState<string[]>(emptyRow(""));
-  const [fixes, setFixes] = useState<1 | 2 | 3>(3);
-  const [length, setLength] = useState<"short" | "full">("full");
+  const [fixes, setFixes] = useState<1 | 2 | 3>(2);
+  const [length, setLength] = useState<"short" | "full">("short");
   const [scoresInPdf, setScoresInPdf] = useState(false);
   const [consentAt, setConsentAt] = useState<string | null>(null);
+
+  // The recording: one file of the whole debate (the default) or 8 files.
+  const [mode, setMode] = useState<Mode>("one");
+  const [prep, setPrep] = useState<Prep>({ state: "empty" });
+  const [dragOver, setDragOver] = useState(false);
+  const shrinkStop = useRef<AbortController | null>(null);
 
   // Sending it
   const [phase, setPhase] = useState<Phase>("form");
   const [roundId, setRoundId] = useState<string | null>(null);
   const [speechesSaved, setSpeechesSaved] = useState(false);
   const [uploads, setUploads] = useState<UploadState[]>(emptyRow<UploadState>("waiting"));
+  const [fullUpload, setFullUpload] = useState<UploadState>("waiting");
+  const [fullPct, setFullPct] = useState(0);
   const [error, setError] = useState("");
   // After a 402: the limit, whether the upgrade went through, and a second start.
   const [limitInfo, setLimitInfo] = useState<Limit | null>(null);
@@ -119,14 +223,22 @@ function NewRoundForm({ onSent }: { onSent: () => void }) {
     if (phase === "limit") limitRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
   }, [phase]);
 
+  // Leaving the page (or a fresh form) stops any shrinking still running.
+  useEffect(() => () => shrinkStop.current?.abort(), []);
+
   const locked = roundId !== null || phase !== "form";
+
+  const recordingReady =
+    mode === "one"
+      ? prep.state === "ready"
+      : files.every((f, i) => f !== null && fileErrors[i] === "");
 
   const complete =
     motion.trim() !== "" &&
     propTeam.trim() !== "" &&
     oppTeam.trim() !== "" &&
     names.every((n) => n.trim() !== "") &&
-    files.every((f, i) => f !== null && fileErrors[i] === "") &&
+    recordingReady &&
     consentAt !== null;
 
   function setName(i: number, value: string) {
@@ -141,6 +253,76 @@ function NewRoundForm({ onSent }: { onSent: () => void }) {
 
   function setUpload(i: number, state: UploadState) {
     setUploads((prev) => prev.map((s, j) => (j === i ? state : s)));
+  }
+
+  // The one recording: check it, shrink it if it's a video or over 45 MB,
+  // otherwise keep it as it is.
+  async function chooseFull(file: File) {
+    if (locked) return;
+    shrinkStop.current?.abort();
+    shrinkStop.current = null;
+
+    if (file.size > MAX_INPUT_BYTES) {
+      setPrep({ state: "error", message: OVER_1GB });
+      return;
+    }
+    if (!isAudio(file) && !isVideo(file)) {
+      setPrep({ state: "error", message: notMedia(file.name) });
+      return;
+    }
+    if (!needsShrinking(file)) {
+      setPrep({ state: "ready", file, from: null });
+      return;
+    }
+
+    const stop = new AbortController();
+    shrinkStop.current = stop;
+    setPrep({ state: "shrinking", name: file.name, pct: 0 });
+    const result = await shrink(
+      file,
+      (pct) => {
+        if (!stop.signal.aborted) setPrep({ state: "shrinking", name: file.name, pct });
+      },
+      stop.signal,
+    );
+    if (stop.signal.aborted) return;
+    shrinkStop.current = null;
+    if (result.ok) setPrep({ state: "ready", file: result.file, from: file.size });
+    else setPrep({ state: "error", message: result.reason === "too_long" ? TOO_LONG : SHRINK_FAILED });
+  }
+
+  // Our short debate: fetched from the public bucket straight into the drop
+  // area, with its ballot filled in.
+  async function loadShortDebate() {
+    if (locked) return;
+    shrinkStop.current?.abort();
+    shrinkStop.current = null;
+    setPrep({ state: "fetching" });
+    try {
+      const { data } = supabase.storage.from("test-debate").getPublicUrl(SHORT_DEBATE.file);
+      const res = await fetch(data.publicUrl);
+      if (!res.ok) throw new Error(`status ${res.status}`);
+      const blob = await res.blob();
+      const type = blob.type.startsWith("audio/") ? blob.type : "audio/mpeg";
+      const file = new File([blob], SHORT_DEBATE.file, { type });
+      setMotion(SHORT_DEBATE.motion);
+      setInfoSlide(SHORT_DEBATE.infoSlide);
+      setPropTeam(SHORT_DEBATE.propTeam);
+      setOppTeam(SHORT_DEBATE.oppTeam);
+      setNames([...SHORT_DEBATE.names]);
+      await chooseFull(file);
+    } catch (err) {
+      console.error("Short debate not fetched:", err);
+      setPrep({ state: "error", message: SHORT_FAILED });
+    }
+  }
+
+  function switchMode(next: Mode) {
+    if (locked) return;
+    shrinkStop.current?.abort();
+    shrinkStop.current = null;
+    setPrep({ state: "empty" });
+    setMode(next);
   }
 
   async function uploadOne(userId: string, id: string, i: number): Promise<boolean> {
@@ -197,6 +379,7 @@ function NewRoundForm({ onSent }: { onSent: () => void }) {
             length,
             scores_in_pdf: scoresInPdf,
           },
+          upload_mode: mode,
         })
         .select("id")
         .single();
@@ -229,28 +412,52 @@ function NewRoundForm({ onSent }: { onSent: () => void }) {
       setSpeechesSaved(true);
     }
 
-    // c) The 8 files, three at a time, skipping any already done
+    // c) The recording
     setPhase("uploading");
-    const todo = current
-      .map((s, i) => (s === "done" ? -1 : i))
-      .filter((i) => i >= 0);
-    const results = [...current];
-    let next = 0;
-    async function worker() {
-      while (next < todo.length) {
-        const i = todo[next++];
-        results[i] = (await uploadOne(session!.user.id, id!, i)) ? "done" : "failed";
+    if (mode === "one") {
+      if (fullUpload !== "done") {
+        if (prep.state !== "ready") return;
+        const file = prep.file;
+        setFullUpload("uploading");
+        setFullPct(0);
+        const result = await uploadWithProgress(
+          "audio",
+          `${session.user.id}/${id}/full`,
+          file,
+          file.type || "audio/mpeg",
+          setFullPct,
+        );
+        if (result !== "done") {
+          setFullUpload("failed");
+          setError(result === "signed_out" ? SIGNED_OUT : UPLOAD_FAILED);
+          setPhase("form");
+          return;
+        }
+        setFullUpload("done");
       }
-    }
-    await Promise.all([worker(), worker(), worker()]);
+    } else {
+      // The 8 files, three at a time, skipping any already done
+      const todo = current
+        .map((s, i) => (s === "done" ? -1 : i))
+        .filter((i) => i >= 0);
+      const results = [...current];
+      let next = 0;
+      async function worker() {
+        while (next < todo.length) {
+          const i = todo[next++];
+          results[i] = (await uploadOne(session!.user.id, id!, i)) ? "done" : "failed";
+        }
+      }
+      await Promise.all([worker(), worker(), worker()]);
 
-    const failed = results
-      .map((s, i) => (s === "done" ? null : speechName(i + 1, names[i].trim())))
-      .filter((s): s is string => s !== null);
-    if (failed.length > 0) {
-      setError(`These files didn't upload: ${failed.join(", ")}.`);
-      setPhase("form");
-      return;
+      const failed = results
+        .map((s, i) => (s === "done" ? null : speechName(i + 1, names[i].trim())))
+        .filter((s): s is string => s !== null);
+      if (failed.length > 0) {
+        setError(`These files didn't upload: ${failed.join(", ")}.`);
+        setPhase("form");
+        return;
+      }
     }
 
     // d) Start judging
@@ -288,7 +495,7 @@ function NewRoundForm({ onSent }: { onSent: () => void }) {
   }
 
   const showProgress = roundId !== null || phase !== "form";
-  const someFailed = uploads.some((s) => s === "failed");
+  const someFailed = mode === "one" ? fullUpload === "failed" : uploads.some((s) => s === "failed");
 
   const propSlots = POSITIONS.filter((p) => sideOf(p.position) === "prop");
   const oppSlots = POSITIONS.filter((p) => sideOf(p.position) === "opp");
@@ -303,11 +510,13 @@ function NewRoundForm({ onSent }: { onSent: () => void }) {
       );
     });
 
+  const busyPrep = prep.state === "fetching" || prep.state === "shrinking";
+
   return (
     <div className="mx-auto max-w-3xl">
       <h1 className="page-title">New round</h1>
 
-      {!locked && (
+      {!locked && mode === "eight" && (
         <section className="cork mt-8">
           <h2 className="item-title">{TEST_DEBATE_TITLE}</h2>
           <p className="mt-1">{TEST_DEBATE_HOW}</p>
@@ -335,6 +544,109 @@ function NewRoundForm({ onSent }: { onSent: () => void }) {
         className="mt-10 flex flex-col gap-6"
       >
         <fieldset disabled={locked} className="flex min-w-0 flex-col gap-6">
+          <h2 className="section-title">The recording</h2>
+          {mode === "one" ? (
+            <div className="flex flex-col gap-4">
+              <label
+                className={`drop ${dragOver ? "drop-over" : ""} ${locked ? "drop-off" : ""} ${
+                  prep.state === "error" ? "drop-bad" : ""
+                }`}
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  if (!locked) setDragOver(true);
+                }}
+                onDragLeave={() => setDragOver(false)}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  setDragOver(false);
+                  const file = e.dataTransfer.files?.[0];
+                  if (file) chooseFull(file);
+                }}
+              >
+                <DropIcon />
+                {prep.state === "ready" ? (
+                  <>
+                    <span className="drop-title break-all">{prep.file.name}</span>
+                    <span className="hint">
+                      <span className="pct">{sizeOf(prep.file.size)}</span>
+                      {prep.from !== null && (
+                        <>
+                          , shrunk from <span className="pct">{sizeOf(prep.from)}</span>
+                        </>
+                      )}
+                      . {READY_NOTE}
+                    </span>
+                    {!locked && <span className="hint">{DROP_AGAIN}</span>}
+                  </>
+                ) : (
+                  <>
+                    <span className="drop-title">{DROP_TITLE}</span>
+                    <span className="hint">{DROP_TAP}</span>
+                  </>
+                )}
+                <input
+                  type="file"
+                  accept={ACCEPT_FULL}
+                  className="sr-only"
+                  disabled={locked || prep.state === "fetching"}
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    e.target.value = "";
+                    if (file) chooseFull(file);
+                  }}
+                />
+              </label>
+
+              <div aria-live="polite" className="flex flex-col gap-2">
+                {prep.state === "fetching" && <p className="lead">{SHORT_FETCHING}</p>}
+                {prep.state === "shrinking" && (
+                  <>
+                    <p className="lead">
+                      {SHRINKING} <span className="pct">{prep.pct}%</span>
+                    </p>
+                    <Meter pct={prep.pct} label="Shrinking" />
+                  </>
+                )}
+              </div>
+              {prep.state === "error" && (
+                <Warning role="alert">
+                  <p>{prep.message}</p>
+                </Warning>
+              )}
+
+              <p>
+                <button type="button" className="link hint" onClick={() => switchMode("eight")}>
+                  {EIGHT_LINK}
+                </button>
+              </p>
+
+              {!locked && (
+                <section className="cork mt-2">
+                  <h3 className="item-title">{SHORT_TITLE}</h3>
+                  <p className="mt-1">{SHORT_HOW}</p>
+                  <button
+                    type="button"
+                    onClick={loadShortDebate}
+                    disabled={busyPrep}
+                    className="btn btn-secondary mt-4 w-full sm:w-auto"
+                  >
+                    {prep.state === "fetching" ? SHORT_FETCHING : SHORT_BUTTON}
+                  </button>
+                </section>
+              )}
+            </div>
+          ) : (
+            <div className="flex flex-col gap-2">
+              <p>{EIGHT_HOW}</p>
+              <p>
+                <button type="button" className="link hint" onClick={() => switchMode("one")}>
+                  {ONE_LINK}
+                </button>
+              </p>
+            </div>
+          )}
+
+          <h2 className="section-title mt-6">The ballot</h2>
           <label className="label flex flex-col gap-2">
             Motion
             <textarea
@@ -398,16 +710,18 @@ function NewRoundForm({ onSent }: { onSent: () => void }) {
                     className="field"
                   />
                 </label>
-                <label className="label flex flex-col gap-2">
-                  Audio file
-                  <input
-                    type="file"
-                    accept={ACCEPT}
-                    onChange={(e) => pickFile(i, e.target.files?.[0] ?? null)}
-                    className="file"
-                  />
-                </label>
-                {fileErrors[i] && (
+                {mode === "eight" && (
+                  <label className="label flex flex-col gap-2">
+                    Audio file
+                    <input
+                      type="file"
+                      accept={ACCEPT}
+                      onChange={(e) => pickFile(i, e.target.files?.[0] ?? null)}
+                      className="file"
+                    />
+                  </label>
+                )}
+                {mode === "eight" && fileErrors[i] && (
                   <Warning role="alert" className="md:col-span-2">
                     <p>{fileErrors[i]}</p>
                   </Warning>
@@ -415,7 +729,6 @@ function NewRoundForm({ onSent }: { onSent: () => void }) {
               </li>
             ))}
           </ol>
-          <p className="hint border-t border-rule pt-5">{ONE_RECORDING}</p>
 
           <h2 className="section-title mt-6">Settings</h2>
           <fieldset className="flex flex-col gap-1">
@@ -515,12 +828,28 @@ function NewRoundForm({ onSent }: { onSent: () => void }) {
           <h2 className="section-title">Progress</h2>
           <p className="lead">
             {phase === "saving" && "Saving the ballot…"}
-            {phase === "uploading" && "Uploading the recordings…"}
+            {phase === "uploading" &&
+              (mode === "one" ? (
+                <>
+                  Uploading the recording… <span className="pct">{fullPct}%</span>
+                </>
+              ) : (
+                "Uploading the recordings…"
+              ))}
             {phase === "starting" && "Starting the judge…"}
             {phase === "limit" && "Ballot and recordings saved. Judging hasn't started."}
             {phase === "form" && roundId && "Ballot saved."}
           </p>
-          <Stage stack={false} prop={progressFor(propSlots)} opp={progressFor(oppSlots)} />
+          {mode === "one" ? (
+            (phase === "uploading" || fullUpload !== "waiting") && (
+              <>
+                <Meter pct={fullUpload === "done" ? 100 : fullPct} label="Uploading" />
+                <p className="hint">{UPLOAD_WORDS[fullUpload]}</p>
+              </>
+            )
+          ) : (
+            <Stage stack={false} prop={progressFor(propSlots)} opp={progressFor(oppSlots)} />
+          )}
         </section>
       )}
 
