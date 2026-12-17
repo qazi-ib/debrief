@@ -1,0 +1,215 @@
+/* Ask about your debates (/coach) · the coach's words are chalk on the
+   board, Debrief's answers are white paper pinned up · tokens: app/globals.css.
+   No team colours here: blue and red belong to Prop and Opp alone. */
+
+.chat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lk-space-lg);
+}
+.chat-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lk-space-sm);
+}
+.chat-intro {
+  margin: 0;
+}
+.chat-examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lk-space-xs);
+  margin: var(--lk-space-xs) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.chat-example {
+  min-height: 44px;
+  font-size: var(--lk-text-small);
+  text-align: left;
+}
+
+.chat-log {
+  min-height: 8rem;
+}
+.chat-empty {
+  margin: 0;
+  padding: var(--lk-space-lg);
+  border: 1.5px dashed color-mix(in srgb, var(--lk-chalk) 45%, transparent);
+  border-radius: 6px;
+  color: var(--fg-2);
+}
+.chat-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lk-space-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.chat-msg {
+  max-width: min(100%, 65ch);
+  overflow-wrap: anywhere;
+}
+.chat-text {
+  display: flex;
+  flex-direction: column;
+}
+.chat-line {
+  display: block;
+}
+.chat-gap {
+  display: block;
+  height: 0.6em;
+}
+
+/* The coach: chalk words in a chalk outline, on the right */
+.chat-coach {
+  align-self: flex-end;
+  padding: var(--lk-space-sm) var(--lk-space-md);
+  border: 1.5px solid var(--fg-2);
+  border-radius: var(--lk-radius);
+  background: color-mix(in srgb, var(--lk-board) 70%, transparent);
+  color: var(--fg);
+  line-height: 1.5;
+}
+/* What the microphone heard */
+.chat-heard {
+  font-style: italic;
+}
+
+/* Debrief: a sheet of paper on the left. The pin is dropped: a chat has
+   many small sheets. */
+.chat-assistant.paper {
+  align-self: flex-start;
+  padding: var(--lk-space-md) var(--lk-space-lg);
+  line-height: 1.6;
+}
+.chat-assistant.paper::before {
+  display: none;
+}
+.chat-assistant strong {
+  font-weight: 700;
+}
+
+/* Urdu: Noto Nastaliq Urdu, right to left, with room for its tall letters */
+.chat .urdu {
+  font-family: "Noto Nastaliq Urdu", var(--lk-font-serif);
+  font-weight: 400;
+  line-height: 2.3;
+  text-align: right;
+}
+
+.chat-waiting {
+  display: flex;
+  align-items: center;
+  gap: var(--lk-space-sm);
+  color: var(--fg-2);
+}
+.chat-dots {
+  display: inline-flex;
+  gap: 4px;
+}
+.chat-dots span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.6;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .chat-dots span {
+    animation: chat-dot 1.2s var(--lk-ease-in-out) infinite;
+  }
+  .chat-dots span:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+  .chat-dots span:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+}
+@keyframes chat-dot {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+
+.chat-alert p {
+  margin: 0;
+}
+
+.chat-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lk-space-xs);
+}
+.chat-box {
+  min-height: 6rem;
+}
+.chat-count {
+  margin: 0;
+  text-align: right;
+}
+.chat-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lk-space-sm);
+  margin-top: var(--lk-space-xs);
+}
+.chat-mic {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+/* Recording: a line of words, and a brass bar that moves with the voice */
+.chat-rec {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lk-space-xs);
+  margin-top: var(--lk-space-xs);
+}
+.chat-rec-line {
+  display: flex;
+  align-items: center;
+  gap: var(--lk-space-xs);
+  margin: 0;
+  font-size: var(--lk-text-label);
+  font-variant-numeric: tabular-nums;
+}
+.chat-rec-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--lk-mustard);
+}
+.chat-level {
+  display: block;
+  height: 10px;
+  border: 1px solid var(--fg-2);
+  border-radius: 5px;
+  overflow: hidden;
+}
+.chat-level-bar {
+  display: block;
+  height: 100%;
+  background: var(--lk-brass-light);
+  transform: scaleX(0.04);
+  transform-origin: left center;
+}
+
+.chat-foot {
+  margin: 0;
+}
+
+@media (max-width: 40rem) {
+  .chat-actions .btn {
+    flex: 1 1 auto;
+  }
+}
