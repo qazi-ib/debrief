@@ -1,12 +1,17 @@
 // The Debrief PDF, made in the browser from an approved round.
 // PLAN.md section 5 item 3.
 //
-// Page 1: the decision. Page 2: case feedback. Then one page per speaker, in
-// speaking order. Content and strategy only if the coach chose them, and never
+// Page 1: the decision, then the dissent ("What a judge on the other side
+// would say") when the coach kept the AI's call. Page 2: case feedback. Then
+// one page per speaker, in speaking order. Content and strategy only if the coach chose them, and never
 // a team sum, a total, the confidence, a flag or "Check me here".
 //
 // Every field may be missing or the wrong shape: anything empty is left out,
 // heading and all. Nothing here throws on odd data.
+//
+// Colour is used lightly, on white (DESIGN.md): brass rules, Prop blue and
+// Opp red only beside a "Prop" or "Opp" label or a speech code, teal for the
+// dissent's heading. Everything long stays in ink.
 //
 // Import this file with a dynamic import() so jsPDF loads only when a coach
 // taps Download PDF.
@@ -27,6 +32,8 @@ const W = {
   opp: "Opp",
   approved: "Approved",
   decision: (team: string) => `Decision: ${team} wins`,
+  // The same heading as the review page.
+  dissent: "What a judge on the other side would say",
   caseFeedback: "Case feedback",
   worked: "What worked",
   fixes: "Fixes",
@@ -47,6 +54,9 @@ export type PdfRound = {
   final_decision?: unknown;
   final_team_feedback?: unknown;
   settings?: unknown;
+  // For the dissent. Without both, or when they differ, it is left out.
+  ai_call?: unknown;
+  final_dissent?: unknown;
 };
 
 export type PdfSpeech = {
@@ -174,7 +184,18 @@ const FIX_INDENT = 18;
 const INK = 20;
 const SOFT = 90;
 
-type Style = { size: number; bold?: boolean; italic?: boolean; gray?: number };
+// The room's colours, for use on white paper (DESIGN.md).
+type RGB = [number, number, number];
+const WALNUT: RGB = [42, 28, 19];
+const BRASS: RGB = [176, 141, 76];
+const TEAL: RGB = [31, 90, 80];
+const PROP: RGB = [31, 63, 122];
+const OPP: RGB = [166, 58, 36];
+function sideColour(position: number): RGB {
+  return position === 1 || position === 3 || position === 5 || position === 8 ? PROP : OPP;
+}
+
+type Style = { size: number; bold?: boolean; italic?: boolean; gray?: number; color?: RGB };
 
 const BODY: Style = { size: 11 };
 const LINE = 1.4; // line height, as a multiple of the font size
@@ -191,7 +212,8 @@ class Writer {
     const variant = style.bold ? (style.italic ? "bolditalic" : "bold") : style.italic ? "italic" : "normal";
     this.doc.setFont("helvetica", variant);
     this.doc.setFontSize(style.size);
-    this.doc.setTextColor(style.gray ?? INK);
+    if (style.color) this.doc.setTextColor(...style.color);
+    else this.doc.setTextColor(style.gray ?? INK);
   }
 
   newPage() {
@@ -249,8 +271,8 @@ class Writer {
     }
   }
 
-  heading(text: string, size: number, keepWith = BODY.size * LINE * 2) {
-    this.text(text, { size, bold: true }, { keepWith });
+  heading(text: string, size: number, keepWith = BODY.size * LINE * 2, color?: RGB) {
+    this.text(text, { size, bold: true, color }, { keepWith });
     this.gap(size * 0.25);
   }
 
@@ -279,9 +301,10 @@ class Writer {
     });
   }
 
+  // A brass hairline across the page.
   rule() {
     this.room(12);
-    this.doc.setDrawColor(200);
+    this.doc.setDrawColor(...BRASS);
     this.doc.setLineWidth(0.75);
     this.doc.line(MARGIN_X, this.y + 4, PAGE_W - MARGIN_X, this.y + 4);
     this.y += 14;
@@ -298,9 +321,9 @@ class Writer {
 }
 
 // A labelled block: the label in bold, then the text. Left out when empty.
-function block(w: Writer, label: string, text: string, after = 12) {
+function block(w: Writer, label: string, text: string, after = 12, color?: RGB) {
   if (!has(text)) return;
-  w.text(label, { size: 11, bold: true }, { keepWith: BODY.size * LINE });
+  w.text(label, { size: 11, bold: true, color }, { keepWith: BODY.size * LINE });
   w.gap(2);
   w.text(text);
   w.gap(after);
@@ -321,19 +344,17 @@ export function buildDebriefPdf(
   });
 
   // ----- Page 1: the decision -----
-  w.text(W.title, { size: 26, bold: true });
-  w.gap(10);
+  w.text(W.title, { size: 26, bold: true, color: WALNUT });
+  w.gap(2);
+  w.rule();
 
   block(w, W.motion, str(round.motion));
   block(w, W.infoSlide, str(round.info_slide));
 
-  const teams: string[] = [];
-  if (has(prop)) teams.push(`${W.prop}: ${prop}`);
-  if (has(opp)) teams.push(`${W.opp}: ${opp}`);
-  if (teams.length) {
-    w.text(teams.join("\n"));
-    w.gap(6);
-  }
+  // Each team in its colour, always after its label.
+  if (has(prop)) w.text(`${W.prop}: ${prop}`, { ...BODY, bold: true, color: PROP });
+  if (has(opp)) w.text(`${W.opp}: ${opp}`, { ...BODY, bold: true, color: OPP });
+  if (has(prop) || has(opp)) w.gap(6);
 
   const approved = karachiDate(str(round.approved_at));
   if (has(approved)) {
@@ -351,6 +372,17 @@ export function buildDebriefPdf(
   }
   if (has(decision)) w.text(decision);
 
+  // The dissent argues against the AI's call. After a changed call it would
+  // argue for the new winner, so it is left out.
+  const aiCall = round.ai_call === "prop" || round.ai_call === "opp" ? round.ai_call : null;
+  const dissent = str(round.final_dissent);
+  if (call && aiCall === call && has(dissent)) {
+    w.gap(18);
+    w.heading(W.dissent, 13, BODY.size * LINE * 2, TEAL);
+    w.gap(2);
+    w.text(dissent);
+  }
+
   // ----- Page 2: case feedback -----
   const tf = obj(round.final_team_feedback);
   const propFb = str(tf.prop);
@@ -359,8 +391,8 @@ export function buildDebriefPdf(
     w.newPage();
     w.heading(W.caseFeedback, 18);
     w.gap(6);
-    block(w, prop ? `${W.prop}: ${prop}` : W.prop, propFb, 18);
-    block(w, opp ? `${W.opp}: ${opp}` : W.opp, oppFb, 18);
+    block(w, prop ? `${W.prop}: ${prop}` : W.prop, propFb, 18, PROP);
+    block(w, opp ? `${W.opp}: ${opp}` : W.opp, oppFb, 18, OPP);
   }
 
   // ----- One page per speaker -----
@@ -395,8 +427,13 @@ export function buildDebriefPdf(
 
     w.newPage();
     const name = str(s.speaker_name).trim();
-    w.heading(name ? `${p} · ${codeFor(p)} · ${name}` : `${p} · ${codeFor(p)}`, 18);
-    w.gap(4);
+    w.heading(
+      name ? `${p} · ${codeFor(p)} · ${name}` : `${p} · ${codeFor(p)}`,
+      18,
+      BODY.size * LINE * 2,
+      sideColour(p),
+    );
+    w.rule();
 
     if (content !== null || strategy !== null) {
       w.text(W.scoresLine, { size: 10, italic: true, gray: SOFT });
