@@ -71,7 +71,7 @@ const DROP_AGAIN = "Tap or drop to choose a different file.";
 const EIGHT_LINK = "I have 8 separate files";
 const ONE_LINK = "I have one recording of the whole debate";
 const EIGHT_HOW = "Choose each speech's file next to the speaker's name below.";
-const SHORT_TITLE = "No recording? Use our short debate.";
+const SHORT_TITLE = "No recording? Use our sample debate.";
 const SHORT_HOW =
   "It goes in the box above, with its motion, teams and names filled in. Nothing to download. It counts as one of your rounds.";
 const SHORT_BUTTON = "Use our short debate";
