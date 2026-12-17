@@ -20,7 +20,7 @@ import SampleReview, {
 } from "@/app/(coach)/rounds/[id]/review/SampleReview";
 
 // TODO: wording. Not in WORDING.md yet; written in its voice.
-const LABEL = "Sample: a short debate our own team recorded.";
+const LABEL = "Sample: a public World Schools debate (WSDC).";
 const NOT_SAVED = "Nothing here is saved.";
 const NOT_READY =
   "The sample debate isn\u2019t ready yet. Soon you can open one judged debate here and see the call, the clashes and the feedback for every speaker.";
