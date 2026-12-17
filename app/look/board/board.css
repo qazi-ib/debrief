@@ -1,0 +1,650 @@
+/* Hallmark · board · shape: app screen · idea: "you are at the blackboard: the verdict is chalked up large, the speakers are pinned to the cork board, long reading is on white paper pinned to the felt" · nav: chalk text on the walnut frame, the current page ringed in chalk · signature: PROPOSITION WINS chalked in Bungee Hairline, wiped on left to right · texture: the slate is the room photo's own blackboard, enlarged */
+
+.bd {
+  flex: 1;
+  background: var(--lk-walnut);
+  color: var(--lk-chalk);
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------- Top: chalk on the walnut frame ---------- */
+.bd-top {
+  max-width: 1440px;
+  width: 100%;
+  margin: 0 auto;
+  min-height: 80px;
+  padding: var(--lk-space-sm) var(--lk-space-xl);
+  display: flex;
+  align-items: center;
+  gap: var(--lk-space-xl);
+}
+.bd-mark {
+  font-size: 40px;
+  line-height: 1;
+  color: var(--lk-chalk);
+  text-decoration: none;
+  letter-spacing: 0.007em;
+}
+.bd-nav ul {
+  display: flex;
+  gap: var(--lk-space-sm);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.bd-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--lk-space-md);
+  border: 1.5px solid transparent;
+  border-radius: 50%;
+  color: var(--lk-chalk);
+  font-size: var(--lk-text-label);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: border-color var(--lk-dur-short) var(--lk-ease-out);
+}
+.bd-nav a:hover {
+  border-color: color-mix(in srgb, var(--lk-chalk) 35%, transparent);
+}
+/* The current page, ringed in chalk */
+.bd-nav a[aria-current="page"] {
+  border-color: var(--lk-chalk-2);
+  font-weight: 700;
+}
+.bd-signout {
+  margin-left: auto;
+  min-height: 44px;
+  padding: 0 var(--lk-space-md);
+  border: 0;
+  background: transparent;
+  color: var(--lk-chalk);
+  font: inherit;
+  font-size: var(--lk-text-label);
+  text-decoration: underline;
+  text-decoration-color: var(--lk-brass);
+  text-underline-offset: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.bd-signout:hover {
+  text-decoration-color: var(--lk-chalk);
+}
+.bd-mark:focus-visible,
+.bd-nav a:focus-visible,
+.bd-signout:focus-visible {
+  outline: 2px solid var(--lk-focus-dark);
+  outline-offset: 3px;
+}
+@media (max-width: 63.99rem) {
+  .bd-top {
+    flex-wrap: wrap;
+    gap: 0 var(--lk-space-md);
+    padding: var(--lk-space-sm) var(--lk-space-md) var(--lk-space-xs);
+  }
+  .bd-nav {
+    order: 3;
+    flex-basis: 100%;
+    overflow-x: auto;
+    margin: var(--lk-space-2xs) calc(-1 * var(--lk-space-md)) 0;
+    padding: var(--lk-space-2xs) var(--lk-space-xs);
+  }
+  .bd-nav ul {
+    gap: 0;
+  }
+  .bd-nav a {
+    padding: 0 var(--lk-space-xs);
+  }
+}
+
+/* ---------- The board in its frame ---------- */
+.bd-frame {
+  flex: 1;
+  max-width: 1440px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 var(--lk-space-xl) var(--lk-space-2xl);
+}
+.bd-board {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--lk-space-2xl) var(--lk-space-xl);
+  padding: var(--lk-space-2xl) clamp(var(--lk-space-lg), 4vw, var(--lk-space-2xl));
+  background: var(--lk-board) url("/room/slate.webp") center / cover;
+  border: 14px solid var(--lk-walnut-2);
+  outline: 1px solid var(--lk-brass);
+  outline-offset: -14px;
+  box-shadow: inset 0 2px 10px color-mix(in srgb, var(--lk-scrim) 70%, transparent);
+}
+/* The chalk ledge under the board */
+.bd-ledge {
+  height: 14px;
+  margin: 0 calc(-1 * var(--lk-space-xs));
+  background: var(--lk-walnut-3);
+  border-top: 1px solid var(--lk-brass);
+  border-radius: 0 0 4px 4px;
+  box-shadow: 0 6px 12px -6px color-mix(in srgb, var(--lk-scrim) 80%, transparent);
+}
+@media (max-width: 63.99rem) {
+  .bd-frame {
+    padding: 0 var(--lk-space-xs) var(--lk-space-xl);
+  }
+  .bd-board {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--lk-space-2xl);
+    padding: var(--lk-space-xl) var(--lk-space-md);
+    border-width: 8px;
+    outline-offset: -8px;
+  }
+  .bd-ledge {
+    margin: 0 -4px;
+    height: 10px;
+  }
+}
+
+/* ---------- The verdict, chalked large ---------- */
+.bd-head {
+  grid-column: 1 / span 8;
+  align-self: center;
+}
+.bd-motion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--lk-space-xs) var(--lk-space-sm);
+  margin: 0 0 var(--lk-space-xl);
+  font-size: 22px;
+  color: var(--lk-chalk-2);
+}
+.bd-sample {
+  padding: var(--lk-space-3xs) var(--lk-space-sm);
+  background: var(--lk-mustard);
+  color: var(--lk-ink);
+  font-size: var(--lk-text-label);
+  font-weight: 700;
+  border-radius: 2px;
+  transform: rotate(-1.5deg);
+  box-shadow: 0 2px 3px color-mix(in srgb, var(--lk-scrim) 60%, transparent);
+}
+.bd-call {
+  margin: 0;
+  font-size: clamp(40px, 6.4vw, 88px);
+  line-height: 1.08;
+  color: var(--lk-prop-light);
+  overflow-wrap: break-word;
+}
+/* A little thicker on phones, where the letters are smaller */
+@media (max-width: 47.99rem) {
+  .bd-call {
+    -webkit-text-stroke-width: 0.045em;
+  }
+}
+.bd-call .rv-w {
+  display: inline-block;
+}
+.bd-underline {
+  height: 3px;
+  width: min(100%, 22ch);
+  margin: var(--lk-space-md) 0 var(--lk-space-lg);
+  background: var(--lk-chalk-2);
+  border-radius: 2px;
+  opacity: 0.85;
+  transform-origin: left center;
+}
+.bd-conf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--lk-space-xs) var(--lk-space-md);
+  font-size: 22px;
+  color: var(--lk-chalk);
+}
+.bd-conf__label {
+  font-weight: 700;
+}
+.bd-conf__opts {
+  display: flex;
+  gap: var(--lk-space-xs);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  color: var(--lk-chalk-2);
+}
+.bd-conf__opts li {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--lk-space-md);
+  border: 1.5px solid transparent;
+  border-radius: 50%;
+}
+/* The right answer, ringed in chalk like the current page in the menu */
+.bd-conf__opts li.is-on {
+  border-color: var(--lk-chalk-2);
+  color: var(--lk-chalk);
+  font-weight: 700;
+}
+
+/* ---------- Cork pin board: the speeches ---------- */
+.bd-cork {
+  grid-column: 9 / span 4;
+  align-self: start;
+  padding: var(--lk-space-lg);
+  background: var(--lk-mustard);
+  border: 6px solid var(--lk-walnut-2);
+  border-radius: 3px;
+  color: var(--lk-ink);
+  box-shadow: 0 8px 18px -8px color-mix(in srgb, var(--lk-scrim) 80%, transparent);
+}
+.bd-cork__head {
+  margin: 0 0 var(--lk-space-md);
+  font-size: var(--lk-text-title);
+  color: var(--lk-ink);
+}
+.bd-seats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--lk-space-sm);
+}
+.bd-seats__side {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--lk-space-sm);
+  align-content: start;
+}
+.bd-seats__label {
+  font-size: var(--lk-text-label);
+  font-weight: 700;
+  line-height: 1.25;
+}
+/* Ink on the mustard cork for contrast; the team colour is the rule under it */
+.bd-seats__label {
+  color: var(--lk-ink);
+  padding-bottom: var(--lk-space-2xs);
+  border-bottom: 3px solid;
+  justify-self: start;
+}
+.bd-seats__label--prop {
+  border-bottom-color: var(--lk-prop);
+}
+.bd-seats__label--opp {
+  border-bottom-color: var(--lk-opp);
+}
+/* Index cards pinned up: a brass pin at the top, a slight tilt */
+.bd-card {
+  position: relative;
+  padding: var(--lk-space-sm) var(--lk-space-sm) var(--lk-space-xs);
+  background: var(--lk-paper);
+  border-top: 4px solid;
+  font-size: var(--lk-text-label);
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+  box-shadow: 0 3px 5px -1px color-mix(in srgb, var(--lk-scrim) 45%, transparent);
+}
+.bd-card::before {
+  content: "";
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: var(--lk-brass);
+  border: 1px solid var(--lk-walnut-3);
+}
+.bd-seats__side li.bd-card:nth-child(odd) {
+  transform: rotate(-0.8deg);
+}
+.bd-seats__side li.bd-card:nth-child(even) {
+  transform: rotate(0.6deg);
+}
+.bd-card--prop {
+  border-top-color: var(--lk-prop);
+  color: var(--lk-prop);
+}
+.bd-card--opp {
+  border-top-color: var(--lk-opp);
+  color: var(--lk-opp);
+}
+.bd-card--inline {
+  display: inline-block;
+  padding: var(--lk-space-3xs) var(--lk-space-sm);
+  outline: 1px solid var(--lk-paper-rule);
+  box-shadow: none;
+  vertical-align: middle;
+}
+.bd-card--inline::before {
+  display: none;
+}
+
+/* ---------- The clash ---------- */
+.bd-clash {
+  grid-column: 1 / -1;
+}
+.bd-chalk-head {
+  margin: 0;
+  font-size: var(--lk-text-section);
+  line-height: 1.15;
+  color: var(--lk-chalk);
+  max-width: 30ch;
+}
+.bd-chalk-note {
+  margin: var(--lk-space-xs) 0 var(--lk-space-xl);
+  font-size: var(--lk-text-body);
+  color: var(--lk-chalk-2);
+}
+.bd-face {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: var(--lk-space-lg);
+  align-items: stretch;
+}
+.bd-v {
+  align-self: center;
+  margin: 0;
+  font-size: 44px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--lk-chalk-2);
+}
+.bd-paper {
+  position: relative;
+  padding: var(--lk-space-xl) var(--lk-space-lg) var(--lk-space-lg);
+  background: var(--lk-paper);
+  color: var(--lk-ink);
+  box-shadow: 0 10px 20px -10px color-mix(in srgb, var(--lk-scrim) 90%, transparent);
+}
+.bd-paper::before {
+  content: "";
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: var(--lk-brass);
+  border: 1px solid var(--lk-walnut-3);
+}
+.bd-paper p {
+  margin: 0;
+}
+.bd-paper--prop {
+  border-top: 6px solid var(--lk-prop);
+}
+.bd-paper--opp {
+  border-top: 6px solid var(--lk-opp);
+}
+.bd-paper__who {
+  display: flex;
+  align-items: center;
+  gap: var(--lk-space-xs);
+  margin-bottom: var(--lk-space-sm) !important;
+  font-size: var(--lk-text-label);
+  font-weight: 700;
+}
+.bd-paper--prop .bd-paper__who {
+  color: var(--lk-prop);
+}
+.bd-paper--opp .bd-paper__who {
+  color: var(--lk-opp);
+}
+.bd-chip {
+  padding: 0 var(--lk-space-xs);
+  border-radius: 2px;
+  color: var(--lk-paper);
+  line-height: 1.5;
+}
+.bd-chip--prop {
+  background: var(--lk-prop);
+}
+.bd-chip--opp {
+  background: var(--lk-opp);
+}
+.bd-tip {
+  margin: var(--lk-space-xl) 0 0;
+  max-width: 65ch;
+  color: var(--lk-chalk);
+}
+.bd-tip__label {
+  font-weight: 700;
+  color: var(--lk-mustard);
+  margin-right: var(--lk-space-2xs);
+}
+@media (max-width: 47.99rem) {
+  .bd-face {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--lk-space-md);
+  }
+  .bd-v {
+    justify-self: center;
+    font-size: 40px;
+  }
+  .bd-chalk-head {
+    font-size: 30px;
+  }
+}
+
+/* ---------- Teal felt board with the feedback ---------- */
+.bd-felt {
+  grid-column: 1 / span 7;
+  align-self: start;
+  padding: var(--lk-space-xl) var(--lk-space-lg);
+  background: var(--lk-teal);
+  border: 6px solid var(--lk-walnut-2);
+  border-radius: 3px;
+  box-shadow: 0 8px 18px -8px color-mix(in srgb, var(--lk-scrim) 80%, transparent);
+}
+.bd-paper--read {
+  padding: var(--lk-space-xl) clamp(var(--lk-space-md), 3vw, var(--lk-space-xl));
+}
+.bd-paper__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--lk-space-xs) var(--lk-space-sm);
+  margin: 0 0 var(--lk-space-md);
+  font-size: var(--lk-text-title);
+  color: var(--lk-ink);
+}
+.bd-paper__title h2 {
+  margin: 0;
+  font-size: inherit;
+  text-wrap: balance;
+}
+.bd-read {
+  max-width: 65ch;
+  font-size: var(--lk-text-body);
+  line-height: 1.65;
+}
+@media (max-width: 63.99rem) {
+  .bd-felt {
+    padding: var(--lk-space-lg) var(--lk-space-sm);
+  }
+  .bd-paper--read {
+    padding: var(--lk-space-xl) var(--lk-space-md) var(--lk-space-lg);
+  }
+}
+
+/* ---------- The form, chalked on the slate ---------- */
+.bd-form {
+  grid-column: 8 / span 5;
+  align-self: start;
+}
+.bd-form .bd-chalk-head {
+  margin-bottom: var(--lk-space-lg);
+  font-size: var(--lk-text-title);
+}
+.bd-label {
+  display: block;
+  margin-bottom: var(--lk-space-xs);
+  font-size: var(--lk-text-label);
+  font-weight: 700;
+  color: var(--lk-chalk);
+}
+.bd-field {
+  display: block;
+  width: 100%;
+  min-height: 9rem;
+  padding: var(--lk-space-sm) var(--lk-space-md);
+  border: 1.5px solid var(--lk-chalk-2);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--lk-board) 70%, transparent);
+  color: var(--lk-chalk);
+  font: inherit;
+  font-size: var(--lk-text-body);
+  line-height: 1.6;
+  caret-color: var(--lk-mustard);
+  resize: vertical;
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+}
+.bd-field:focus-visible {
+  outline-color: var(--lk-focus-dark);
+}
+.bd-field[aria-invalid="true"] {
+  border-color: var(--lk-warn-light);
+}
+.bd-error {
+  display: flex;
+  gap: var(--lk-space-xs);
+  min-height: 1lh;
+  margin: var(--lk-space-sm) 0 0;
+  color: var(--lk-warn-light);
+  font-size: var(--lk-text-label);
+  line-height: 1.45;
+}
+.bd-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lk-space-sm);
+  margin-top: var(--lk-space-lg);
+}
+.bd-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 var(--lk-space-lg);
+  border: 1.5px solid var(--lk-chalk);
+  border-radius: 4px;
+  background: var(--lk-chalk);
+  color: var(--lk-ink);
+  font: inherit;
+  font-size: var(--lk-text-label);
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--lk-dur-short) var(--lk-ease-out),
+    transform var(--lk-dur-micro) var(--lk-ease-out);
+}
+.bd-btn:hover {
+  background: var(--lk-chalk-2);
+}
+.bd-btn:active {
+  transform: translateY(1px);
+}
+.bd-btn:focus-visible {
+  outline: 2px solid var(--lk-focus-dark);
+  outline-offset: 3px;
+}
+.bd-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+.bd-btn--quiet {
+  background: transparent;
+  color: var(--lk-chalk);
+  border-color: var(--lk-chalk-2);
+}
+.bd-btn--quiet:hover {
+  background: color-mix(in srgb, var(--lk-chalk) 10%, transparent);
+}
+@media (max-width: 63.99rem) {
+  .bd-head,
+  .bd-cork,
+  .bd-clash,
+  .bd-felt,
+  .bd-form {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 40rem) {
+  .bd-actions .bd-btn {
+    flex: 1 1 100%;
+  }
+  /* Phones: Prop stays on the left and Opp on the right, cards tighter */
+  .bd-cork {
+    padding: var(--lk-space-lg) var(--lk-space-sm);
+  }
+  .bd-seats {
+    gap: var(--lk-space-xs);
+  }
+  .bd-card {
+    padding-inline: var(--lk-space-xs);
+    letter-spacing: -0.005em;
+  }
+}
+
+/* ---------- The verdict's reveal: chalked on left to right. Tap skips ---------- */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .bd-verdict.reveal:not([data-done]) {
+    cursor: pointer;
+  }
+  /* Written word by word, left to right, like chalk */
+  .bd-verdict.reveal:not([data-done]) .rv-w {
+    animation: bd-chalk 1000ms cubic-bezier(0.45, 0.05, 0.4, 1) 200ms both;
+  }
+  .bd-verdict.reveal:not([data-done]) .rv-w2 {
+    animation-duration: 500ms;
+    animation-delay: 1250ms;
+  }
+  .bd-verdict.reveal:not([data-done]) .rv-line {
+    animation: bd-draw 600ms var(--lk-ease-out) 1800ms both;
+  }
+  .bd-verdict.reveal:not([data-done]) .rv-conf {
+    animation: bd-fade 600ms var(--lk-ease-out) 2200ms both;
+  }
+}
+@keyframes bd-chalk {
+  from {
+    clip-path: inset(-10% 100% -10% 0);
+  }
+  to {
+    clip-path: inset(-10% 0 -10% 0);
+  }
+}
+@keyframes bd-draw {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes bd-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bd-nav a,
+  .bd-btn {
+    transition: none;
+  }
+  .bd-btn:active {
+    transform: none;
+  }
+}
