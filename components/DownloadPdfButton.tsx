@@ -10,6 +10,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import Warning from "@/components/ui/Warning";
 
 // Umair's wording (WORDING.md).
 const LABEL = "Download PDF";
@@ -108,14 +109,14 @@ export default function DownloadPdfButton({
         {busy ? MAKING : LABEL}
       </button>
       {file && !busy && (
-        <a href={file.url} target="_blank" rel="noopener" className="link text-sm">
+        <a href={file.url} target="_blank" rel="noopener" className="link hint">
           {OPEN_LINK}
         </a>
       )}
       {error && (
-        <p role="alert" className="text-sm text-red-700">
-          {error}
-        </p>
+        <Warning role="alert" boxed={false}>
+          <p>{error}</p>
+        </Warning>
       )}
     </div>
   );

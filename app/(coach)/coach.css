@@ -1,0 +1,205 @@
+/* Hallmark · coach screens (Your rounds, the round page, the review page) · shape: app screen · the board holds the work; rounds are index cards pinned up; long reading is on straight paper · tokens: app/globals.css */
+
+/* ---------- Your rounds: index cards pinned to the board ---------- */
+.rounds-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  gap: var(--lk-space-xl) var(--lk-space-lg);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.round-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lk-space-sm);
+  padding-top: var(--lk-space-xl);
+}
+.round-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--lk-space-2xs) var(--lk-space-md);
+  margin: 0;
+}
+.round-state {
+  font-size: var(--lk-text-label);
+  font-weight: 700;
+  padding-bottom: var(--lk-space-3xs);
+  border-bottom: 2px solid var(--lk-brass);
+}
+.round-motion {
+  margin: 0;
+  font-size: var(--lk-text-title);
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+.round-gone {
+  padding: var(--lk-space-lg);
+  border: 1.5px dashed color-mix(in srgb, var(--lk-chalk) 35%, transparent);
+  border-radius: var(--lk-radius);
+  color: var(--fg-2);
+}
+
+/* ---------- The round page ---------- */
+.round-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lk-space-sm);
+  max-width: 48rem;
+}
+.round-motion-line {
+  margin: 0;
+  font-size: var(--lk-text-lead);
+  color: var(--fg-2);
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+.round-panel {
+  margin-top: var(--lk-space-xl);
+  max-width: 48rem;
+}
+.round-say {
+  margin: 0;
+  font-size: clamp(24px, 3.4vw, 30px);
+  font-weight: 700;
+  line-height: 1.3;
+}
+.round-speeches {
+  margin-top: var(--lk-space-xl);
+}
+.round-speech {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--lk-space-2xs);
+}
+
+/* ---------- The review page ---------- */
+.review {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lk-space-2xl);
+}
+.review-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lk-space-md);
+  min-width: 0;
+}
+.review-call {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--lk-space-xs) var(--lk-space-md);
+  margin: 0;
+  font-size: clamp(26px, 4vw, 36px);
+  font-weight: 700;
+  line-height: 1.2;
+}
+.clash {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lk-space-lg);
+  padding-top: var(--lk-space-xl);
+  border-top: 1px solid var(--rule);
+}
+.clash-tag {
+  align-self: flex-start;
+  padding: var(--lk-space-2xs) var(--lk-space-md);
+  border: 1.5px solid var(--lk-chalk-2);
+  border-radius: 50%;
+  font-size: var(--lk-text-label);
+  font-weight: 700;
+}
+.case {
+  height: 100%;
+  border-top: 6px solid;
+}
+.case-prop {
+  border-top-color: var(--lk-prop);
+}
+.case-opp {
+  border-top-color: var(--lk-opp);
+}
+.case .team {
+  margin-bottom: var(--lk-space-sm);
+}
+.case p {
+  margin: 0;
+}
+.clash-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lk-space-xs) var(--lk-space-xl);
+  margin: 0;
+}
+.lead-in {
+  font-weight: 700;
+  color: var(--lk-mustard);
+  margin-right: var(--lk-space-2xs);
+}
+.quote {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--lk-space-xs);
+  padding-left: var(--lk-space-md);
+  border-left: 2px solid var(--rule);
+}
+.quote p {
+  margin: 0;
+  max-width: 65ch;
+}
+.check-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+  gap: var(--lk-space-xl) var(--lk-space-lg);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.check-list .card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lk-space-xs);
+  padding-top: var(--lk-space-xl);
+}
+.speech {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lk-space-md);
+  padding-top: var(--lk-space-xl);
+  border-top: 1px solid var(--rule);
+}
+.scores {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 9rem));
+  gap: var(--lk-space-md);
+}
+.score-field {
+  text-align: center;
+  font-size: var(--lk-text-title);
+  font-weight: 700;
+}
+.sums {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lk-space-xs);
+  margin: 0;
+  font-size: var(--lk-text-lead);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lk-space-sm);
+  align-items: center;
+}
+@media (max-width: 39.99rem) {
+  .actions .btn {
+    flex: 1 1 100%;
+  }
+}

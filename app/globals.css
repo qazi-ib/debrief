@@ -1,69 +1,1288 @@
+/* Hallmark · v2.0.0 · theme: locked (DESIGN.md, the room) · redesign: full · shape: app screen (every page but the homepage); the owner's comp (homepage first screen) · idea: "you work at the blackboard: chalk on slate, long reading on white paper pinned up, lists on cork" · paper: clean white #F4F5F2 on walnut and slate · accent: brass and mustard (posture: full palette, the room's colours are surfaces) · faces: Bungee Hairline (wordmark and verdict, 40px and up), Cormorant Garamond 600/700 · nav: chalk on the walnut frame, the current page ringed in chalk; a bottom bar on phones · footer: a walnut strip, two links · copy: verbatim (WORDING.md) */
+/* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V4 · weakest: P on the app screens, which lean on the owner's metaphor rather than argue one; kept the board for work, paper only for reading, so the metaphor earns its place by sorting what you write from what you read */
+/* Hallmark · dropped onAnimationEnd, onClick={skip}, onKeyDown={skip}, decision, {p.href}, bd- · the owner asked to delete /look; its verdict reveal comes back with the verdict work */
+/* Hallmark · dropped /new, /rounds, setTeamFb((prev) · still wired: the menu and EmptyState take these links as props, and team feedback has one handler per side */
+/* Hallmark · reworded "For World Schools debate coaches" to the same words under the first screen · it is a line of text in components/Room now, not a heading */
+/* Hallmark · kept 63 · CLAUDE.md fixes the speech tag as "3 · P2 · Ayesha"; the project file beats the tool, so the dots stay in speech tags only */
+
 @import "tailwindcss";
 @source not "../.claude";
 @source not "../.hallmark";
 
-/* One light look for every page. System fonts only (see CLAUDE.md). */
-
+/* ---------- Tokens: Debrief's look. Every colour, face and step is here.
+   Prefixed --lk- (DESIGN.md). Pages read the context tokens further down
+   (--fg, --fg-2, --prop, --opp, --focus, --warn-text), which change on paper. ---------- */
 :root {
-  --background: #f7f7f5;
-  --foreground: #1c1c1a;
-  color-scheme: light;
+  /* The room, as the owner sampled it */
+  --lk-walnut: #2a1c13;
+  --lk-walnut-2: #3a281b;
+  --lk-walnut-3: #4a3524;
+  --lk-green: #24332a;
+  --lk-board: #1b1f1c;
+  --lk-mustard: #c8902e;
+  --lk-teal: #1f5a50;
+  --lk-brass: #b08d4c;
+  --lk-brass-light: #d2b27a;
+  --lk-white: #f4f5f2;
+  --lk-paper: #f4f5f2;
+  --lk-paper-rule: #d5d9d3;
+  --lk-ink: #1b1f1c;
+  --lk-ink-2: #444c46;
+  --lk-chalk: #f4f5f2;
+  --lk-chalk-2: #c3c9c4;
+  --lk-scrim: #090c0a;
+  --lk-btn-dark: #14181a;
+
+  /* Teams: blue is Prop's alone, red is Opp's alone */
+  --lk-prop: #1f3f7a;
+  --lk-prop-light: #9dbcf2;
+  --lk-opp: #a63a24;
+  --lk-opp-light: #f2a391;
+
+  /* Warnings: amber, always with an icon and words */
+  --lk-warn: #8a5300;
+  --lk-warn-edge: #c98a1b;
+  --lk-warn-light: #f3bf5a;
+
+  --lk-focus-dark: #f3bf5a;
+  --lk-focus-paper: #1f5a50;
+
+  --lk-font-display: "Bungee Hairline", "Arial Narrow", sans-serif;
+  --lk-font-serif: "Cormorant Garamond", Georgia, serif;
+
+  --lk-text-small: 16px;
+  --lk-text-label: 18px;
+  --lk-text-body: 20px;
+  --lk-text-lead: 22px;
+  --lk-text-title: 26px;
+  --lk-text-section: 36px;
+  --lk-text-page: 44px;
+
+  --lk-space-3xs: 2px;
+  --lk-space-2xs: 4px;
+  --lk-space-xs: 8px;
+  --lk-space-sm: 12px;
+  --lk-space-md: 16px;
+  --lk-space-lg: 24px;
+  --lk-space-xl: 40px;
+  --lk-space-2xl: 64px;
+  --lk-space-3xl: 96px;
+
+  --lk-radius: 4px;
+  --lk-tabbar: 64px;
+
+  --lk-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --lk-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --lk-dur-micro: 120ms;
+  --lk-dur-short: 220ms;
+  --lk-dur-long: 420ms;
+
+  --lk-z-raised: 10;
+  --lk-z-sticky-nav: 300;
+
+  /* Context: chalk on walnut and slate (the default) */
+  --fg: var(--lk-chalk);
+  --fg-2: var(--lk-chalk-2);
+  --btn-ink: var(--lk-ink);
+  --rule: color-mix(in srgb, var(--lk-chalk) 28%, transparent);
+  --focus: var(--lk-focus-dark);
+  --warn-text: var(--lk-warn-light);
+  --warn-line: var(--lk-warn-light);
+  --prop: var(--lk-prop-light);
+  --opp: var(--lk-opp-light);
+  --chip-ink: var(--lk-ink);
+  --field-bg: color-mix(in srgb, var(--lk-board) 72%, transparent);
+  --field-line: var(--lk-chalk-2);
+  --caret: var(--lk-mustard);
+
+  color-scheme: dark;
 }
 
+/* Context: ink on white paper and on mustard cork */
+.card,
+.paper,
+.cork {
+  --fg: var(--lk-ink);
+  --fg-2: var(--lk-ink-2);
+  --btn-ink: var(--lk-paper);
+  --rule: var(--lk-paper-rule);
+  --focus: var(--lk-focus-paper);
+  --warn-text: var(--lk-warn);
+  --warn-line: var(--lk-warn-edge);
+  --prop: var(--lk-prop);
+  --opp: var(--lk-opp);
+  --chip-ink: var(--lk-paper);
+  --field-bg: var(--lk-paper);
+  --field-line: var(--lk-ink-2);
+  --caret: var(--lk-teal);
+}
+/* On cork, team colours are too weak for text: ink words, a team-colour rule */
+.cork {
+  --fg-2: var(--lk-ink);
+  --side-text: var(--lk-ink);
+  --rule: color-mix(in srgb, var(--lk-ink) 30%, transparent);
+}
+/* Paper pinned to cork or felt is paper again */
+.cork .card,
+.cork .paper {
+  --side-text: initial;
+  --rule: var(--lk-paper-rule);
+}
+
+/* Tailwind names for the context tokens, so pages can write text-fg-2 */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-fg: var(--fg);
+  --color-fg-2: var(--fg-2);
+  --color-warn: var(--warn-text);
+  --color-prop: var(--prop);
+  --color-opp: var(--opp);
+  --color-rule: var(--rule);
+  --font-serif: var(--lk-font-serif);
+  --font-sans: var(--lk-font-serif);
+  --font-display: var(--lk-font-display);
 }
 
+/* ---------- Base ---------- */
 @layer base {
-  /* Soft grey lines everywhere, instead of Tailwind's black default. */
   *,
   ::after,
   ::before,
   ::backdrop,
   ::file-selector-button {
-    border-color: var(--color-neutral-300);
+    border-color: var(--rule);
+  }
+
+  html,
+  body {
+    overflow-x: clip;
+  }
+
+  html {
+    background: var(--lk-walnut);
   }
 
   body {
-    background: var(--background);
-    color: var(--foreground);
-    line-height: 1.55;
-    overflow-x: hidden;
+    background: var(--lk-walnut);
+    color: var(--fg);
+    font-family: var(--lk-font-serif);
+    font-weight: 600;
+    font-size: var(--lk-text-body);
+    line-height: 1.5;
+    font-synthesis: none;
+    font-variant-numeric: lining-nums tabular-nums;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--lk-font-serif);
+    font-weight: 700;
+    line-height: 1.12;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+    min-width: 0;
+  }
+
+  p {
+    text-wrap: pretty;
   }
 
   a {
-    text-underline-offset: 3px;
+    color: inherit;
+    text-underline-offset: 5px;
   }
 
-  /* 16 px in every box, so phones don't zoom in when a coach taps one. */
+  ::selection {
+    background: var(--lk-brass);
+    color: var(--lk-ink);
+  }
+
+  /* 16 px or more in every box, so phones don't zoom in when a coach taps one */
   input,
   textarea,
-  select {
-    font-size: 16px;
+  select,
+  button {
+    font: inherit;
+  }
+
+  input[type="checkbox"],
+  input[type="radio"] {
+    width: 22px;
+    height: 22px;
+    accent-color: var(--fg);
+    flex-shrink: 0;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
   }
 }
 
+/* ---------- The shared classes. Other people's pages use these. ---------- */
 @layer components {
+  /* The Bungee Hairline style: capitals, very thin, 40 px and up */
+  .hairline {
+    font-family: var(--lk-font-display);
+    font-weight: 400;
+    text-transform: uppercase;
+    -webkit-text-stroke: 0.024em currentColor;
+    line-height: 1.05;
+    letter-spacing: 0.007em;
+  }
+
+  /* ----- Buttons. .btn alone is the quiet button; add .btn-primary for the
+     main one (one per screen). The colours swap by themselves on paper. ----- */
   .btn {
-    @apply inline-flex min-h-12 items-center justify-center rounded-lg px-4 py-3 text-center font-semibold no-underline transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--lk-space-xs);
+    min-height: 48px;
+    max-width: 100%;
+    padding: 0 var(--lk-space-lg);
+    border: 1.5px solid var(--fg);
+    border-radius: var(--lk-radius);
+    background: transparent;
+    color: var(--fg);
+    font-family: var(--lk-font-serif);
+    font-size: var(--lk-text-label);
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      background-color var(--lk-dur-short) var(--lk-ease-out),
+      border-color var(--lk-dur-short) var(--lk-ease-out),
+      color var(--lk-dur-short) var(--lk-ease-out),
+      transform var(--lk-dur-micro) var(--lk-ease-out);
   }
+  .btn:hover {
+    background: color-mix(in srgb, var(--fg) 12%, transparent);
+  }
+  .btn:active {
+    transform: translateY(1px) scale(0.98);
+  }
+  .btn:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+  }
+  .btn:disabled,
+  .btn[aria-disabled="true"] {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+  }
+  .btn:disabled:hover {
+    background: transparent;
+  }
+
+  /* The main button: chalk fill on slate, ink fill on paper */
   .btn-primary {
-    @apply bg-neutral-900 text-white hover:bg-neutral-700;
+    background: var(--fg);
+    color: var(--btn-ink);
   }
+  .btn-primary:hover {
+    background: var(--fg-2);
+    border-color: var(--fg-2);
+  }
+  .btn-primary:disabled:hover {
+    background: var(--fg);
+    border-color: var(--fg);
+  }
+
+  /* The quiet button */
   .btn-secondary {
-    @apply border border-neutral-400 bg-white text-neutral-900 hover:bg-neutral-100;
+    border-color: var(--fg-2);
   }
+
+  /* For actions that remove something: the quietest button. Red is Opp's
+     alone, so it is told apart by its words and a confirm box. */
   .btn-danger {
-    @apply border border-red-700 bg-white text-red-700 hover:bg-red-50;
+    border-color: var(--fg-2);
+    border-style: dashed;
   }
-  .field {
-    @apply w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-base font-normal text-neutral-900 focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/15 focus:outline-none;
+  .btn-danger:hover {
+    border-style: solid;
   }
-  .card {
-    @apply rounded-xl border border-neutral-200 bg-white p-4;
+
+  /* A button whose words come from the round (a team name) may wrap */
+  .btn-wrap {
+    white-space: normal;
+    text-wrap: balance;
+    padding-block: var(--lk-space-xs);
   }
+
+  /* ----- A link in running text: a brass underline ----- */
   .link {
-    @apply underline decoration-neutral-400 hover:decoration-neutral-900;
+    color: inherit;
+    text-decoration-line: underline;
+    text-decoration-color: var(--lk-brass);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 5px;
+    cursor: pointer;
+    transition: text-decoration-color var(--lk-dur-short) var(--lk-ease-out);
+  }
+  .link:hover {
+    text-decoration-color: currentColor;
+  }
+  .link:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+  button.link {
+    background: none;
+    border: 0;
+    padding: 0;
+    font: inherit;
+  }
+
+  /* ----- Fields: dark slate fill, chalk edge, mustard caret. On paper: white
+     fill, ink edge, teal caret. The edge never changes width. ----- */
+  .field {
+    display: block;
+    width: 100%;
+    min-height: 48px;
+    padding: var(--lk-space-sm) var(--lk-space-md);
+    border: 1.5px solid var(--field-line);
+    border-radius: var(--lk-radius);
+    background: var(--field-bg);
+    color: var(--fg);
+    font-family: var(--lk-font-serif);
+    font-size: var(--lk-text-body);
+    font-weight: 600;
+    line-height: 1.5;
+    caret-color: var(--caret);
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+    transition: border-color var(--lk-dur-short) var(--lk-ease-out);
+  }
+  textarea.field {
+    resize: vertical;
+    line-height: 1.6;
+  }
+  select.field {
+    padding-right: var(--lk-space-xl);
+    appearance: none;
+    background-image: linear-gradient(45deg, transparent 50%, var(--fg) 50%),
+      linear-gradient(-45deg, transparent 50%, var(--fg) 50%);
+    background-position:
+      calc(100% - 22px) 50%,
+      calc(100% - 16px) 50%;
+    background-size: 6px 6px;
+    background-repeat: no-repeat;
+  }
+  select.field option {
+    background: var(--lk-board);
+    color: var(--lk-chalk);
+  }
+  .field:hover {
+    border-color: var(--fg);
+  }
+  .field:focus-visible {
+    outline-color: var(--focus);
+  }
+  .field[aria-invalid="true"] {
+    border-color: var(--warn-line);
+  }
+  .field[readonly] {
+    border-style: dashed;
+    color: var(--fg-2);
+  }
+  .field[readonly]:hover {
+    border-color: var(--field-line);
+  }
+  .field:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+  .field::placeholder {
+    color: var(--fg-2);
+    opacity: 1;
+  }
+
+  /* A file picker: its button looks like a quiet button */
+  .file {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    color: var(--fg-2);
+    font-size: var(--lk-text-small);
+    cursor: pointer;
+  }
+  .file::file-selector-button {
+    min-height: 44px;
+    margin-right: var(--lk-space-sm);
+    padding: 0 var(--lk-space-md);
+    border: 1.5px solid var(--fg-2);
+    border-radius: var(--lk-radius);
+    background: transparent;
+    color: var(--fg);
+    font-family: var(--lk-font-serif);
+    font-size: var(--lk-text-label);
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color var(--lk-dur-short) var(--lk-ease-out);
+  }
+  .file:hover::file-selector-button {
+    background: color-mix(in srgb, var(--fg) 12%, transparent);
+  }
+  .file:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+  }
+  .file:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
+  .label {
+    display: block;
+    font-size: var(--lk-text-label);
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .hint {
+    font-size: var(--lk-text-small);
+    color: var(--fg-2);
+    line-height: 1.45;
+  }
+
+  /* A choice drawn as a chalk word; the picked one is ringed, like the menu */
+  .choice {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 var(--lk-space-md);
+    border: 1.5px solid transparent;
+    border-radius: 50%;
+    color: var(--fg-2);
+    cursor: pointer;
+    transition:
+      border-color var(--lk-dur-short) var(--lk-ease-out),
+      color var(--lk-dur-short) var(--lk-ease-out),
+      transform var(--lk-dur-micro) var(--lk-ease-out);
+  }
+  .choice input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .choice:hover {
+    border-color: color-mix(in srgb, var(--fg) 35%, transparent);
+  }
+  .choice:active {
+    transform: scale(0.97);
+  }
+  .choice:has(input:checked) {
+    border-color: var(--fg-2);
+    color: var(--fg);
+    font-weight: 700;
+  }
+  .choice:has(input:focus-visible) {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+  .choice:has(input:disabled) {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
+  /* ----- Surfaces ----- */
+
+  /* An index card pinned to the board: white paper, ink, a brass pin */
+  .card {
+    position: relative;
+    padding: var(--lk-space-lg) var(--lk-space-lg) var(--lk-space-lg);
+    background: var(--lk-paper);
+    color: var(--fg);
+    border-radius: 2px;
+    box-shadow: 0 10px 20px -10px color-mix(in srgb, var(--lk-scrim) 90%, transparent);
+  }
+  .card::before,
+  .paper::before {
+    content: "";
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    width: 12px;
+    height: 12px;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    background: var(--lk-brass);
+    border: 1px solid var(--lk-walnut-3);
+  }
+  .card-flat::before {
+    display: none;
+  }
+
+  /* Long reading (the decision, the feedback, the dissent): straight paper,
+     about 65 characters a line */
+  .paper {
+    position: relative;
+    max-width: calc(65ch + 2 * var(--lk-space-xl));
+    padding: var(--lk-space-xl) clamp(var(--lk-space-md), 4vw, var(--lk-space-xl)) var(--lk-space-xl);
+    background: var(--lk-paper);
+    color: var(--fg);
+    font-size: var(--lk-text-body);
+    line-height: 1.65;
+    box-shadow: 0 10px 20px -10px color-mix(in srgb, var(--lk-scrim) 90%, transparent);
+  }
+  .paper p,
+  .paper li {
+    max-width: 65ch;
+  }
+  .paper h2,
+  .paper h3 {
+    line-height: 1.2;
+  }
+
+  /* Cork: lists of short things */
+  .cork {
+    padding: var(--lk-space-lg);
+    background: var(--lk-mustard);
+    color: var(--fg);
+    border: 6px solid var(--lk-walnut-2);
+    border-radius: 3px;
+    box-shadow: 0 8px 18px -8px color-mix(in srgb, var(--lk-scrim) 80%, transparent);
+  }
+
+  /* Felt: holds a long-reading paper */
+  .felt {
+    padding: var(--lk-space-xl) var(--lk-space-lg);
+    background: var(--lk-teal);
+    border: 6px solid var(--lk-walnut-2);
+    border-radius: 3px;
+    box-shadow: 0 8px 18px -8px color-mix(in srgb, var(--lk-scrim) 80%, transparent);
+  }
+
+  /* ----- Prop and Opp. The colour changes by itself on slate, paper and cork;
+     always pair it with a label (Prop, Opp, P2, O1). ----- */
+  .side-prop {
+    --side: var(--prop);
+    color: var(--side-text, var(--side));
+    border-color: var(--side);
+  }
+  .side-opp {
+    --side: var(--opp);
+    color: var(--side-text, var(--side));
+    border-color: var(--side);
+  }
+
+  /* ----- Warnings: amber words with a triangle ----- */
+  .warn {
+    display: flex;
+    gap: var(--lk-space-sm);
+    align-items: flex-start;
+    color: var(--warn-text);
+  }
+  .warn-box {
+    padding: var(--lk-space-md) var(--lk-space-lg);
+    border: 1.5px solid var(--warn-line);
+    border-radius: var(--lk-radius);
+    background: color-mix(in srgb, var(--lk-scrim) 35%, transparent);
+  }
+  :is(.card, .paper, .cork) .warn-box,
+  .warn-box:is(.card, .paper) {
+    background: color-mix(in srgb, var(--lk-warn-light) 14%, var(--lk-paper));
+  }
+  .warn-icon {
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    margin-top: 0.15em;
+  }
+
+  /* A quiet chalk note for good news ("Saved."); no colour of its own */
+  .note-box {
+    padding: var(--lk-space-md) var(--lk-space-lg);
+    border: 1.5px solid var(--fg-2);
+    border-radius: var(--lk-radius);
+  }
+
+  /* The "Sample" tag on any made-up debate */
+  .sample-tag {
+    display: inline-block;
+    padding: var(--lk-space-3xs) var(--lk-space-sm);
+    background: var(--lk-mustard);
+    color: var(--lk-ink);
+    font-size: var(--lk-text-label);
+    font-weight: 700;
+    line-height: 1.4;
+    border-radius: 2px;
+    transform: rotate(-1.5deg);
+    box-shadow: 0 2px 3px color-mix(in srgb, var(--lk-scrim) 60%, transparent);
+  }
+
+  /* A word ringed in chalk (the current page, the picked confidence) */
+  .ring {
+    border: 1.5px solid var(--fg-2);
+    border-radius: 50%;
+  }
+
+  /* Headings in chalk */
+  .page-title {
+    margin: 0;
+    font-size: clamp(34px, 6vw, var(--lk-text-page));
+    line-height: 1.08;
+  }
+  .section-title {
+    margin: 0;
+    font-size: clamp(28px, 4.4vw, var(--lk-text-section));
+    line-height: 1.15;
+  }
+  .item-title {
+    margin: 0;
+    font-size: var(--lk-text-title);
+    line-height: 1.2;
+  }
+  .lead {
+    font-size: var(--lk-text-lead);
+    color: var(--fg-2);
+    max-width: 60ch;
+  }
+
+  /* Admin tables, on paper */
+  .table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--lk-text-small);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  .table th {
+    padding: var(--lk-space-sm) var(--lk-space-sm);
+    border-bottom: 1.5px solid var(--fg);
+    font-weight: 700;
+    text-align: left;
+    white-space: nowrap;
+  }
+  .table td {
+    padding: var(--lk-space-sm) var(--lk-space-sm);
+    border-bottom: 1px solid var(--rule);
+    vertical-align: top;
+  }
+  .table tr:last-child td {
+    border-bottom: 0;
+  }
+  .table .num {
+    text-align: right;
+  }
+}
+
+/* ---------- The board: slate in a walnut frame, with a chalk ledge ---------- */
+.frame {
+  flex: 1;
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 var(--lk-space-xl) var(--lk-space-2xl);
+  min-width: 0;
+}
+.board {
+  min-width: 0;
+  min-height: 60svh;
+  padding: var(--lk-space-2xl) clamp(var(--lk-space-lg), 5vw, var(--lk-space-3xl));
+  background: var(--lk-board) url("/room/slate.webp") center / cover;
+  border: 14px solid var(--lk-walnut-2);
+  outline: 1px solid var(--lk-brass);
+  outline-offset: -14px;
+  box-shadow: inset 0 2px 10px color-mix(in srgb, var(--lk-scrim) 70%, transparent);
+}
+.ledge {
+  height: 14px;
+  margin: 0 calc(-1 * var(--lk-space-xs));
+  background: var(--lk-walnut-3);
+  border-top: 1px solid var(--lk-brass);
+  border-radius: 0 0 4px 4px;
+  box-shadow: 0 6px 12px -6px color-mix(in srgb, var(--lk-scrim) 80%, transparent);
+}
+/* What sits on the board, capped so lines stay readable */
+.board-inner {
+  width: 100%;
+  max-width: 72rem;
+  margin: 0 auto;
+}
+.board-narrow {
+  width: 100%;
+  max-width: 34rem;
+  margin: 0 auto;
+}
+.board-read {
+  width: 100%;
+  max-width: 48rem;
+  margin: 0 auto;
+}
+@media (max-width: 63.99rem) {
+  .frame {
+    padding: 0 var(--lk-space-xs) var(--lk-space-xl);
+  }
+  .board {
+    padding: var(--lk-space-xl) var(--lk-space-md);
+    border-width: 8px;
+    outline-offset: -8px;
+  }
+  .ledge {
+    margin: 0 calc(-1 * var(--lk-space-2xs));
+    height: 10px;
+  }
+}
+
+.skip {
+  position: absolute;
+  left: var(--lk-space-md);
+  top: calc(-1 * var(--lk-space-3xl));
+  z-index: 500;
+  padding: var(--lk-space-xs) var(--lk-space-md);
+  background: var(--lk-chalk);
+  color: var(--lk-ink);
+  font-weight: 700;
+}
+.skip:focus-visible {
+  top: var(--lk-space-md);
+}
+
+/* ---------- The menus ---------- */
+.topbar {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  min-height: 80px;
+  padding: var(--lk-space-sm) var(--lk-space-xl);
+  display: flex;
+  align-items: center;
+  gap: var(--lk-space-xl);
+}
+.wordmark {
+  font-size: 40px;
+  line-height: 1;
+  color: var(--lk-chalk);
+  text-decoration: none;
+  white-space: nowrap;
+  padding: var(--lk-space-xs) 0;
+  transition: opacity var(--lk-dur-short) var(--lk-ease-out);
+}
+.wordmark:hover {
+  opacity: 0.85;
+}
+.wordmark:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+.nav-list {
+  display: flex;
+  align-items: center;
+  gap: var(--lk-space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* A menu word; the current page is ringed with a chalk oval */
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 var(--lk-space-md);
+  border: 1.5px solid transparent;
+  border-radius: 50%;
+  color: var(--lk-chalk);
+  font-size: var(--lk-text-label);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    border-color var(--lk-dur-short) var(--lk-ease-out),
+    transform var(--lk-dur-micro) var(--lk-ease-out);
+}
+.nav-link:hover {
+  border-color: color-mix(in srgb, var(--lk-chalk) 35%, transparent);
+}
+.nav-link:active {
+  transform: scale(0.96);
+}
+.nav-link[aria-current="page"] {
+  border-color: var(--lk-chalk-2);
+  font-weight: 700;
+}
+.nav-link:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.signout {
+  margin-left: auto;
+  min-height: 44px;
+  padding: 0 var(--lk-space-xs);
+  border: 0;
+  background: transparent;
+  color: var(--lk-chalk);
+  font-size: var(--lk-text-label);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--lk-brass);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: text-decoration-color var(--lk-dur-short) var(--lk-ease-out);
+}
+.signout:hover {
+  text-decoration-color: var(--lk-chalk);
+}
+.signout:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+.signout:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.nav-out {
+  border-color: var(--lk-chalk);
+  border-radius: 6px;
+}
+.nav-out:hover {
+  border-color: var(--lk-chalk);
+  background: color-mix(in srgb, var(--lk-chalk) 12%, transparent);
+}
+
+/* The bottom bar: phones and narrow tablets */
+.tabbar {
+  display: none;
+}
+@media (max-width: 59.99rem) {
+  .topbar {
+    min-height: 64px;
+    padding: var(--lk-space-xs) var(--lk-space-md);
+    gap: var(--lk-space-md);
+  }
+  .topbar .nav-coach {
+    display: none;
+  }
+  .tabbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: var(--lk-z-sticky-nav);
+    display: block;
+    padding: var(--lk-space-2xs) var(--lk-space-2xs) calc(var(--lk-space-2xs) + env(safe-area-inset-bottom));
+    background: var(--lk-walnut-2);
+    border-top: 1px solid var(--lk-brass);
+    box-shadow: 0 -8px 16px -10px color-mix(in srgb, var(--lk-scrim) 90%, transparent);
+  }
+  .tabbar .nav-list {
+    justify-content: space-around;
+    gap: 0;
+  }
+  .tabbar .nav-list li {
+    flex: 1 1 auto;
+    display: flex;
+    justify-content: center;
+  }
+  .tabbar .nav-link {
+    min-height: 52px;
+    padding: 0 var(--lk-space-sm);
+  }
+  body:has(.tabbar) {
+    padding-bottom: calc(var(--lk-tabbar) + env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 23.99rem) {
+  .tabbar .nav-link {
+    font-size: var(--lk-text-small);
+    padding: 0 var(--lk-space-xs);
+  }
+}
+/* Five links (News and Drills live, plus Admin): tighter, so they still fit
+   on one line on a 320 px phone. */
+@media (max-width: 29.99rem) {
+  .tabbar .nav-list:has(> li:nth-child(5)) .nav-link {
+    font-size: var(--lk-text-small);
+    padding: 0 var(--lk-space-2xs);
+  }
+}
+
+/* The public menu on phones: "Menu" opens a dark panel. A <details>, so it
+   works before scripts load. */
+.pubnav {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--lk-space-xs);
+}
+.pubmenu {
+  display: none;
+  position: relative;
+}
+.pubmenu summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--lk-space-md);
+  border: 1.5px solid var(--lk-chalk);
+  border-radius: 6px;
+  color: var(--lk-chalk);
+  font-size: var(--lk-text-label);
+  font-weight: 700;
+  list-style: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform var(--lk-dur-micro) var(--lk-ease-out);
+}
+.pubmenu summary::-webkit-details-marker {
+  display: none;
+}
+.pubmenu summary:active {
+  transform: scale(0.96);
+}
+.pubmenu summary:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+.pubmenu-list {
+  position: absolute;
+  top: calc(100% + var(--lk-space-xs));
+  right: 0;
+  z-index: var(--lk-z-sticky-nav);
+  min-width: 14rem;
+  margin: 0;
+  padding: var(--lk-space-xs) 0;
+  list-style: none;
+  background: var(--lk-btn-dark);
+  border: 1px solid color-mix(in srgb, var(--lk-white) 55%, transparent);
+  border-radius: 10px;
+  box-shadow: 0 12px 24px -8px color-mix(in srgb, var(--lk-scrim) 80%, transparent);
+  transform-origin: top right;
+  transition:
+    opacity var(--lk-dur-short) var(--lk-ease-out),
+    transform var(--lk-dur-short) var(--lk-ease-out);
+}
+@starting-style {
+  .pubmenu[open] .pubmenu-list {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+}
+.pubmenu-list li + li {
+  border-top: 1px solid color-mix(in srgb, var(--lk-white) 14%, transparent);
+}
+.pubmenu-list a {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 var(--lk-space-lg);
+  color: var(--lk-chalk);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.pubmenu-list a:hover,
+.pubmenu-list a[aria-current="page"] {
+  text-decoration: underline;
+  text-decoration-color: var(--lk-brass);
+  text-underline-offset: 6px;
+}
+.pubmenu-list a:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -4px;
+}
+@media (max-width: 47.99rem) {
+  .pubnav .nav-list {
+    display: none;
+  }
+  .pubmenu {
+    display: block;
+  }
+}
+
+/* ---------- The footer ---------- */
+.site-foot {
+  margin-top: auto;
+  border-top: 1px solid color-mix(in srgb, var(--lk-brass) 60%, transparent);
+  background: var(--lk-walnut);
+}
+.site-foot nav {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: var(--lk-space-md) var(--lk-space-xl);
+  display: flex;
+  gap: var(--lk-space-lg);
+  font-size: var(--lk-text-label);
+}
+.site-foot a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+@media (max-width: 63.99rem) {
+  .site-foot nav {
+    padding: var(--lk-space-sm) var(--lk-space-md);
+  }
+}
+
+/* ---------- Shared pieces (components/ui) ---------- */
+
+/* SpeechTag: "3 · P2 · Ayesha" on a white index card, a team-colour top edge */
+.tag {
+  position: relative;
+  display: inline-block;
+  padding: var(--lk-space-sm) var(--lk-space-sm) var(--lk-space-xs);
+  background: var(--lk-paper);
+  border-top: 4px solid var(--tag-side);
+  color: var(--tag-side);
+  font-size: var(--lk-text-label);
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+  box-shadow: 0 3px 5px -1px color-mix(in srgb, var(--lk-scrim) 45%, transparent);
+}
+.tag.side-prop {
+  --tag-side: var(--lk-prop);
+}
+.tag.side-opp {
+  --tag-side: var(--lk-opp);
+}
+.tag-pin::before {
+  content: "";
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: var(--lk-brass);
+  border: 1px solid var(--lk-walnut-3);
+}
+.tag-tilt-l {
+  transform: rotate(-0.8deg);
+}
+.tag-tilt-r {
+  transform: rotate(0.6deg);
+}
+/* Inline, in a line of text or on paper: no pin, a hairline instead of a shadow */
+.tag-inline {
+  padding: var(--lk-space-3xs) var(--lk-space-xs);
+  border-top-width: 3px;
+  outline: 1px solid var(--lk-paper-rule);
+  box-shadow: none;
+  vertical-align: baseline;
+}
+
+/* A tag that is a link (the test-debate downloads): lifts a little under a finger */
+.dl-link {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  text-decoration: none;
+  white-space: normal;
+  transition: transform var(--lk-dur-short) var(--lk-ease-out);
+}
+.dl-link:hover {
+  transform: translateY(-2px);
+}
+.dl-link:active {
+  transform: translateY(0) scale(0.98);
+  transition-duration: var(--lk-dur-micro);
+}
+.dl-link:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+/* TeamName: the side's short label, then the team's name, in its colour */
+.team {
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 var(--lk-space-xs);
+  font-weight: 700;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.team-side {
+  align-self: center;
+  padding: 0 var(--lk-space-xs);
+  border-radius: 2px;
+  background: var(--side);
+  color: var(--chip-ink);
+  font-size: 0.8em;
+  line-height: 1.45;
+  white-space: nowrap;
+}
+.cork .team-side {
+  background: transparent;
+  color: var(--lk-ink);
+  padding: 0;
+  border-bottom: 3px solid var(--side);
+  border-radius: 0;
+}
+
+/* Confidence: High, Medium, Low; the right one ringed in chalk */
+.conf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--lk-space-2xs) var(--lk-space-sm);
+}
+.conf-label {
+  font-weight: 700;
+}
+.conf-opts {
+  display: flex;
+  gap: var(--lk-space-2xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--fg-2);
+}
+.conf-opts li {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 var(--lk-space-sm);
+  border: 1.5px solid transparent;
+  border-radius: 50%;
+}
+.conf-opts li.is-on {
+  border-color: var(--fg-2);
+  color: var(--fg);
+  font-weight: 700;
+}
+
+/* Stage: Prop's side on the left facing Opp's side on the right */
+.stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: var(--lk-space-lg);
+  align-items: stretch;
+}
+.stage-v {
+  align-self: center;
+  margin: 0;
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--fg-2);
+}
+.stage-side {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--lk-space-sm);
+}
+.stage-tight {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--lk-space-sm);
+}
+@media (max-width: 47.99rem) {
+  .stage-stack {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--lk-space-md);
+  }
+  .stage-stack .stage-v {
+    justify-self: center;
+  }
+}
+
+/* EmptyState: a chalk note in a chalk frame, and one main button */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--lk-space-lg);
+  padding: var(--lk-space-xl) var(--lk-space-lg);
+  border: 1.5px dashed color-mix(in srgb, var(--lk-chalk) 45%, transparent);
+  border-radius: 6px;
+}
+.empty p {
+  max-width: 52ch;
+  font-size: var(--lk-text-lead);
+  line-height: 1.45;
+}
+
+/* Loading: faint chalk lines in the shape of what is coming; the word shows
+   after 2 seconds */
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lk-space-sm);
+}
+.skeleton-line {
+  height: 14px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--lk-chalk) 14%, transparent);
+}
+.skeleton-block {
+  height: 120px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--lk-chalk) 10%, transparent);
+}
+.skeleton-word {
+  color: var(--fg-2);
+  animation: lk-late 1ms linear 2s both;
+}
+@keyframes lk-late {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton-line,
+  .skeleton-block {
+    animation: lk-breathe 1.6s var(--lk-ease-in-out) infinite alternate;
+  }
+}
+@keyframes lk-breathe {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---------- Reduced motion: everything still. Tag tilts are not motion. ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .link,
+  .field,
+  .file::file-selector-button,
+  .choice,
+  .wordmark,
+  .nav-link,
+  .signout,
+  .pubmenu summary,
+  .pubmenu-list,
+  .dl-link {
+    transition: none;
+  }
+  .dl-link:hover,
+  .dl-link:active,
+  .btn:active,
+  .choice:active,
+  .nav-link:active,
+  .pubmenu summary:active {
+    transform: none;
+  }
+  .skeleton-line,
+  .skeleton-block {
+    animation: none;
   }
 }

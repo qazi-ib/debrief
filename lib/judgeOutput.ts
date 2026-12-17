@@ -145,5 +145,5 @@ export function flagText(entry: unknown, nameFor: (position: number) => string):
     if (typeof value === "string" && value.trim()) parts.push(value);
     else if (typeof value === "number") parts.push(String(value));
   }
-  return parts.join(" — ");
+  return parts.join(": ");
 }

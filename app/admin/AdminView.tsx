@@ -5,10 +5,12 @@
 // admin_failures. If one view can't be read, its table says so and the
 // others still show.
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { supabase } from "@/lib/supabase";
+import Menu from "@/components/Menu";
+import Board from "@/components/ui/Board";
+import EmptyState from "@/components/ui/EmptyState";
+import Loading from "@/components/ui/Loading";
+import Warning, { WarnIcon } from "@/components/ui/Warning";
 import { karachiDate, karachiDateTime } from "@/lib/time";
 import {
   costByCoach,
@@ -52,7 +54,6 @@ const PLAN_WORDS: Record<string, string> = { free: "Free", coach: "Coach", owner
 type State<T> = { ok: "loading" } | Loaded<T>;
 
 export default function AdminView() {
-  const router = useRouter();
   const [coaches, setCoaches] = useState<State<CoachRow>>({ ok: "loading" });
   const [runs, setRuns] = useState<State<RunRow>>({ ok: "loading" });
   const [failures, setFailures] = useState<State<FailureRow>>({ ok: "loading" });
@@ -92,54 +93,41 @@ export default function AdminView() {
     [failures, month],
   );
 
-  async function signOut() {
-    await supabase.auth.signOut();
-    router.replace("/signin");
-  }
-
   return (
     <>
-      <header className="border-b border-neutral-200 bg-white">
-        <nav className="mx-auto flex w-full max-w-5xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 text-sm">
-          <span className="text-base font-bold tracking-tight">Debrief</span>
-          <Link href="/rounds" className="link">
-            Your rounds
-          </Link>
-          <button type="button" onClick={signOut} className="link ml-auto text-neutral-700">
-            Sign out
-          </button>
-        </nav>
-      </header>
-      <main className="mx-auto w-full min-w-0 max-w-5xl space-y-8 px-4 pt-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-2xl font-bold tracking-tight">{TITLE}</h1>
-          <label className="flex items-center gap-2">
-            <span>{MONTH}</span>
-            <select
-              value={month}
-              onChange={(e) => setMonth(e.target.value)}
-              className="field w-auto"
-            >
-              {months.map((k) => (
-                <option key={k} value={k}>
-                  {monthLabel(k)}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
+      <Menu />
+      <Board>
+        <div className="flex flex-col gap-14">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <h1 className="page-title">{TITLE}</h1>
+            <label className="flex flex-col gap-2">
+              <span className="label">{MONTH}</span>
+              <select
+                value={month}
+                onChange={(e) => setMonth(e.target.value)}
+                className="field w-auto min-w-48"
+              >
+                {months.map((k) => (
+                  <option key={k} value={k}>
+                    {monthLabel(k)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
 
-        <CoachesTable
-          state={coaches}
-          month={month}
-          runs={runs.ok === true ? monthRuns : null}
-          failures={failures.ok === true ? monthFailures : null}
-          runsLoading={runs.ok === "loading"}
-          failuresLoading={failures.ok === "loading"}
-        />
-        <CostTable state={runs} rows={monthRuns} month={month} />
-        <FailuresTable state={failures} rows={monthFailures} month={month} />
-      </main>
+          <CoachesTable
+            state={coaches}
+            month={month}
+            runs={runs.ok === true ? monthRuns : null}
+            failures={failures.ok === true ? monthFailures : null}
+            runsLoading={runs.ok === "loading"}
+            failuresLoading={failures.ok === "loading"}
+          />
+          <CostTable state={runs} rows={monthRuns} month={month} />
+          <FailuresTable state={failures} rows={monthFailures} month={month} />
+        </div>
+      </Board>
     </>
   );
 }
@@ -148,25 +136,28 @@ export default function AdminView() {
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="space-y-2">
-      <h2 className="text-lg font-semibold">{title}</h2>
+    <section className="flex flex-col gap-5">
+      <h2 className="section-title">{title}</h2>
       {children}
     </section>
   );
 }
 
 // A table that scrolls sideways inside its own box, never the whole page.
-function Table({ head, children }: { head: { label: string; right?: boolean }[]; children: React.ReactNode }) {
+function Table({
+  head,
+  children,
+}: {
+  head: { label: string; right?: boolean }[];
+  children: React.ReactNode;
+}) {
   return (
-    <div className="max-w-full overflow-x-auto rounded-xl border border-neutral-200 bg-white">
-      <table className="w-full border-collapse text-sm">
+    <div className="card card-flat max-w-full overflow-x-auto p-2 sm:p-4">
+      <table className="table">
         <thead>
-          <tr className="border-b bg-neutral-50 text-left">
+          <tr>
             {head.map((h) => (
-              <th
-                key={h.label}
-                className={`whitespace-nowrap px-2 py-2 font-semibold ${h.right ? "text-right" : ""}`}
-              >
+              <th key={h.label} className={h.right ? "num" : undefined}>
                 {h.label}
               </th>
             ))}
@@ -178,20 +169,34 @@ function Table({ head, children }: { head: { label: string; right?: boolean }[];
   );
 }
 
-const cell = "whitespace-nowrap px-2 py-2 align-top";
-const numCell = `${cell} text-right tabular-nums`;
-const wrapCell = "min-w-[14rem] max-w-[24rem] px-2 py-2 align-top break-words";
+const cell = "whitespace-nowrap";
+const numCell = `${cell} num`;
+const wrapCell = "min-w-[14rem] max-w-[24rem] break-words";
 
 function Status<T>({ state, view }: { state: State<T>; view: string }) {
-  if (state.ok === "loading") return <p className="text-neutral-600">{LOADING}</p>;
+  if (state.ok === "loading") return <Loading label={LOADING} />;
   if (state.ok === false) {
-    return <p className="break-words rounded-lg bg-red-50 p-3 text-red-800">{cantRead(view, state.message)}</p>;
+    return (
+      <Warning>
+        <p>{cantRead(view, state.message)}</p>
+      </Warning>
+    );
   }
   return null;
 }
 
+// "Rates missing", in amber with the warning triangle.
+function RatesMissing() {
+  return (
+    <span className="warn inline-flex items-center gap-1 whitespace-nowrap">
+      <WarnIcon className="h-4 w-4 shrink-0" />
+      {RATES_MISSING}
+    </span>
+  );
+}
+
 function Empty({ text }: { text: string }) {
-  return <p className="card text-neutral-600">{text}</p>;
+  return <EmptyState>{text}</EmptyState>;
 }
 
 // ---------- 1. Coaches ----------
@@ -216,9 +221,7 @@ function CoachesTable({
 }) {
   const rows =
     state.ok === true
-      ? [...state.rows].sort((a, b) =>
-          (text(a.email) ?? "").localeCompare(text(b.email) ?? ""),
-        )
+      ? [...state.rows].sort((a, b) => (text(a.email) ?? "").localeCompare(text(b.email) ?? ""))
       : [];
   const costs = new Map(
     runs ? costByCoach(runs).lines.map((l) => [idKey(l.coachId), l] as const) : [],
@@ -250,7 +253,7 @@ function CoachesTable({
               const line = id ? costs.get(id) : undefined;
               const plan = text(c.plan);
               return (
-                <tr key={`${id}-${i}`} className="border-b last:border-b-0">
+                <tr key={`${id}-${i}`}>
                   <td className={cell}>{text(c.email) ?? ""}</td>
                   <td className={cell}>{text(c.name) ?? ""}</td>
                   <td className={cell}>{plan ? (PLAN_WORDS[plan.toLowerCase()] ?? plan) : ""}</td>
@@ -259,13 +262,15 @@ function CoachesTable({
                   <td className={numCell}>{num(c.rounds_all_time) ?? 0}</td>
                   <td className={numCell}>
                     {runs === null ? (
-                      runsLoading ? LOADING : NOT_KNOWN
+                      runsLoading ? (
+                        LOADING
+                      ) : (
+                        NOT_KNOWN
+                      )
                     ) : (
                       <>
                         {rs(line?.total ?? 0)}
-                        {line?.ratesMissing && (
-                          <span className="block text-xs text-amber-800">{RATES_MISSING}</span>
-                        )}
+                        {line?.ratesMissing && <RatesMissing />}
                       </>
                     )}
                   </td>
@@ -289,7 +294,15 @@ function CoachesTable({
 
 // ---------- 2. Cost ----------
 
-function CostTable({ state, rows, month }: { state: State<RunRow>; rows: RunRow[]; month: string }) {
+function CostTable({
+  state,
+  rows,
+  month,
+}: {
+  state: State<RunRow>;
+  rows: RunRow[];
+  month: string;
+}) {
   const { lines, sum } = costByCoach(rows);
   const who = (l: { coachId: string | null; coachEmail: string | null }) =>
     l.coachEmail ?? l.coachId ?? NO_COACH;
@@ -312,24 +325,20 @@ function CostTable({ state, rows, month }: { state: State<RunRow>; rows: RunRow[
             ]}
           >
             {lines.map((l) => (
-              <tr key={l.coachId ?? ""} className="border-b">
+              <tr key={l.coachId ?? ""}>
                 <td className={cell}>{who(l)}</td>
                 <td className={numCell}>{rs(l.transcription)}</td>
                 <td className={numCell}>{rs(l.model)}</td>
                 <td className={numCell}>{rs(l.total)}</td>
-                <td className={`${cell} text-amber-800`}>
-                  {l.ratesMissing ? RATES_MISSING : ""}
-                </td>
+                <td className={cell}>{l.ratesMissing ? <RatesMissing /> : ""}</td>
               </tr>
             ))}
-            <tr className="font-semibold">
+            <tr className="font-bold">
               <td className={cell}>{ALL_COACHES}</td>
               <td className={numCell}>{rs(sum.transcription)}</td>
               <td className={numCell}>{rs(sum.model)}</td>
               <td className={numCell}>{rs(sum.total)}</td>
-              <td className={`${cell} text-amber-800`}>
-                {sum.ratesMissing ? RATES_MISSING : ""}
-              </td>
+              <td className={cell}>{sum.ratesMissing ? <RatesMissing /> : ""}</td>
             </tr>
           </Table>
         ))}
@@ -369,7 +378,7 @@ function FailuresTable({
             {sorted.map((f, i) => {
               const round = text(f.round_id);
               return (
-                <tr key={`${idKey(f.id)}-${i}`} className="border-b last:border-b-0">
+                <tr key={`${idKey(f.id)}-${i}`}>
                   <td className={cell}>{karachiDateTime(text(f.created_at))}</td>
                   <td className={cell}>{text(f.coach_email) ?? NO_COACH}</td>
                   <td className={`${cell} font-mono`}>{round ? round.slice(0, 8) : NO_ROUND}</td>

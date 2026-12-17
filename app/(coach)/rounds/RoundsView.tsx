@@ -14,6 +14,9 @@ import { supabase } from "@/lib/supabase";
 import { karachiDate, karachiDayMonth } from "@/lib/time";
 import { sendDecision, type DecisionResult } from "@/lib/decision";
 import DownloadPdfButton from "@/components/DownloadPdfButton";
+import EmptyState from "@/components/ui/EmptyState";
+import Loading from "@/components/ui/Loading";
+import Warning from "@/components/ui/Warning";
 
 // Umair's wording from WORDING.md ("Your rounds", "Delete confirm", "Empty
 // pages") where it has a line. Strings marked TODO: wording are not in
@@ -23,6 +26,7 @@ import DownloadPdfButton from "@/components/DownloadPdfButton";
 const STATUS_WORDS: Record<string, string> = {
   draft: "Draft",
   transcribing: "Writing out the speeches",
+  cuts_ready: "Check the cuts",
   judging: "Judging",
   ready: "Ready to review",
   needs_review: "Needs full review",
@@ -37,6 +41,9 @@ const STATUS_WORDS: Record<string, string> = {
 const DELETABLE = ["ready", "needs_review", "approved", "rejected", "failed", "cancelled"];
 // Still on their way: the round page shows progress (and the 10-minute rule).
 const IN_PROGRESS = ["draft", "transcribing", "judging"];
+// One-recording rounds wait here for the coach to check where each speech
+// starts and ends.
+const CHECK_CUTS = "Check the cuts";
 
 const UPGRADE = "Upgrade to Coach";
 // The browser's own confirm boxes show their own OK and Cancel buttons.
@@ -228,67 +235,70 @@ export default function RoundsView() {
 
   return (
     <>
-      <h1 className="mb-4 text-2xl font-bold tracking-tight">Your rounds</h1>
+      <h1 className="page-title">Your rounds</h1>
 
       {/* Plan meter */}
-      <section className="card mb-6">
-        {meter.state === "loading" && <p className="text-neutral-600">Loading your plan…</p>}
-        {meter.state === "ok" && <p className="text-lg font-semibold">{meterText(meter)}</p>}
-        {planError && <p role="alert">{PLAN_ERROR}</p>}
+      <section className="mt-6 mb-10 flex flex-col items-start gap-3" aria-label="Your plan">
+        {meter.state === "loading" && (
+          <Loading label="Loading your plan…" count={1} className="w-64" />
+        )}
+        {meter.state === "ok" && <p className="item-title">{meterText(meter)}</p>}
+        {planError && (
+          <Warning role="alert" boxed={false}>
+            <p>{PLAN_ERROR}</p>
+          </Warning>
+        )}
 
         {plan.state === "ok" && plan.plan === "free" && (
-          <div className="mt-3 flex flex-col items-start gap-1">
-            <button
-              type="button"
-              onClick={() => {
-                if (window.confirm(UPGRADE_CONFIRM)) onUpgrade();
-              }}
-              disabled={upgrading}
-              className="btn btn-primary"
-            >
-              {upgrading ? UPGRADING : UPGRADE}
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => {
+              if (window.confirm(UPGRADE_CONFIRM)) onUpgrade();
+            }}
+            disabled={upgrading}
+            className="btn btn-secondary"
+          >
+            {upgrading ? UPGRADING : UPGRADE}
+          </button>
         )}
-        {plan.state === "ok" && plan.plan === "coach" && <p className="mt-2">{COACH_PLAN}</p>}
+        {plan.state === "ok" && plan.plan === "coach" && <p className="text-fg-2">{COACH_PLAN}</p>}
         {upgradeError && (
-          <p role="alert" className="mt-2 text-sm text-red-700">
-            {UPGRADE_FAILED}
-          </p>
+          <Warning role="alert" boxed={false}>
+            <p>{UPGRADE_FAILED}</p>
+          </Warning>
         )}
       </section>
 
       {/* Rounds */}
-      {rounds.state === "loading" && <p className="text-neutral-600">Loading your rounds…</p>}
+      {rounds.state === "loading" && (
+        <Loading label="Loading your rounds…" shape="blocks" count={3} className="rounds-grid" />
+      )}
 
       {rounds.state === "error" && (
-        <div role="alert" className="flex flex-col items-start gap-2">
-          <p>{ROUNDS_ERROR}</p>
-          <button type="button" onClick={reloadRounds} className="btn btn-secondary">
-            Try again
-          </button>
-        </div>
+        <Warning role="alert">
+          <div className="flex flex-col items-start gap-3">
+            <p>{ROUNDS_ERROR}</p>
+            <button type="button" onClick={reloadRounds} className="btn btn-secondary">
+              Try again
+            </button>
+          </div>
+        </Warning>
       )}
 
       {rounds.state === "ok" && rounds.rows.length === 0 && (
-        <div className="card flex flex-col items-start gap-4">
-          <p>{EMPTY}</p>
-          <Link href="/new" className="btn btn-primary">
-            {EMPTY_LINK}
-          </Link>
-        </div>
+        <EmptyState action={{ href: "/new", label: EMPTY_LINK }}>{EMPTY}</EmptyState>
       )}
 
       {rounds.state === "ok" && rounds.rows.length > 0 && (
-        <ul className="flex flex-col gap-3">
+        <ul className="rounds-grid">
           {rounds.rows.map((row) => {
             const date = karachiDate(row.created_at);
 
             if (row.status === "deleted") {
               return (
-                <li key={row.id} className="card text-neutral-500">
-                  <p>{DELETED_ROUND}</p>
-                  {date && <p className="text-sm">{date}</p>}
+                <li key={row.id} className="round-gone">
+                  <p className="font-bold">{DELETED_ROUND}</p>
+                  {date && <p className="hint">{date}</p>}
                 </li>
               );
             }
@@ -298,20 +308,22 @@ export default function RoundsView() {
             const words = STATUS_WORDS[row.status] ?? row.status;
 
             return (
-              <li key={row.id} className="card">
-                <p className="font-semibold break-words">{row.motion?.trim() || NO_MOTION}</p>
-                <p className="mt-1 text-sm text-neutral-600">
-                  {date ? `${date} · ` : ""}
-                  {words}
+              <li key={row.id} className="card round-card">
+                <p className="round-status">
+                  <span className="round-state">{words}</span>
+                  {date && <span className="hint">{date}</span>}
                 </p>
+                <p className="round-motion">{row.motion?.trim() || NO_MOTION}</p>
 
-                <div className="mt-3 flex flex-wrap items-start gap-3">
+                <div className="mt-auto flex flex-wrap items-start gap-3 pt-2">
                   {(row.status === "ready" || row.status === "needs_review") && (
-                    <Link
-                      href={`/rounds/${row.id}/review`}
-                      className="btn btn-primary"
-                    >
+                    <Link href={`/rounds/${row.id}/review`} className="btn btn-primary">
                       Review
+                    </Link>
+                  )}
+                  {row.status === "cuts_ready" && (
+                    <Link href={`/rounds/${row.id}/cuts`} className="btn btn-primary">
+                      {CHECK_CUTS}
                     </Link>
                   )}
                   {row.status === "failed" && (
@@ -320,7 +332,10 @@ export default function RoundsView() {
                     </Link>
                   )}
                   {IN_PROGRESS.includes(row.status) && (
-                    <Link href={`/rounds/${row.id}`} className="link px-1 py-3">
+                    <Link
+                      href={`/rounds/${row.id}`}
+                      className="link inline-flex min-h-12 items-center px-1"
+                    >
                       See progress
                     </Link>
                   )}
@@ -338,24 +353,26 @@ export default function RoundsView() {
                 </div>
 
                 {failure && (
-                  <div role="alert" className="mt-3 rounded-lg bg-red-50 p-3 text-red-800">
-                    <p>{failure.message}</p>
-                    {failure.kind === "signin" && (
-                      <Link href="/signin" className="link mt-2 inline-block">
-                        Sign in
-                      </Link>
-                    )}
-                    {failure.kind === "retry" && (
-                      <button
-                        type="button"
-                        disabled={busy}
-                        onClick={() => doDelete(row.id)}
-                        className="btn btn-secondary mt-2"
-                      >
-                        Try again
-                      </button>
-                    )}
-                  </div>
+                  <Warning role="alert">
+                    <div className="flex flex-col items-start gap-2">
+                      <p>{failure.message}</p>
+                      {failure.kind === "signin" && (
+                        <Link href="/signin" className="link">
+                          Sign in
+                        </Link>
+                      )}
+                      {failure.kind === "retry" && (
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => doDelete(row.id)}
+                          className="btn btn-secondary"
+                        >
+                          Try again
+                        </button>
+                      )}
+                    </div>
+                  </Warning>
                 )}
               </li>
             );

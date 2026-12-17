@@ -10,6 +10,8 @@
 import { notFound } from "next/navigation";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import Board from "@/components/ui/Board";
+import Loading from "@/components/ui/Loading";
 import AdminView from "./AdminView";
 
 type Gate = "checking" | "owner" | "no";
@@ -42,6 +44,12 @@ export default function AdminPage() {
   }, []);
 
   if (gate === "no") notFound();
-  if (gate === "checking") return <p className="p-4">Loading…</p>;
+  if (gate === "checking") {
+    return (
+      <Board>
+        <Loading />
+      </Board>
+    );
+  }
   return <AdminView />;
 }

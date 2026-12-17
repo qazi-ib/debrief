@@ -8,6 +8,7 @@
 import { useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { limitMessage } from "@/lib/start";
+import Warning from "@/components/ui/Warning";
 
 // Umair's wording (WORDING.md, "Over the plan limit" and "Your rounds").
 const UPGRADE = "Upgrade to Coach";
@@ -59,25 +60,27 @@ export default function PlanLimitBox({
   }
 
   return (
-    <div role="alert" className="flex flex-col items-start gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4">
-      <p>{limitMessage({ used, limit, resetsOn })}</p>
-      {upgraded ? (
-        <p className="font-semibold">{UPGRADED}</p>
-      ) : (
-        <>
-          <button
-            type="button"
-            onClick={() => {
-              if (window.confirm(UPGRADE_CONFIRM)) upgrade();
-            }}
-            disabled={busy}
-            className="btn btn-primary"
-          >
-            {busy ? UPGRADING : UPGRADE}
-          </button>
-          {failed && <p className="text-sm text-red-700">{UPGRADE_FAILED}</p>}
-        </>
-      )}
-    </div>
+    <Warning role="alert">
+      <div className="flex flex-col items-start gap-3">
+        <p>{limitMessage({ used, limit, resetsOn })}</p>
+        {upgraded ? (
+          <p className="font-bold text-fg">{UPGRADED}</p>
+        ) : (
+          <>
+            <button
+              type="button"
+              onClick={() => {
+                if (window.confirm(UPGRADE_CONFIRM)) upgrade();
+              }}
+              disabled={busy}
+              className="btn btn-primary"
+            >
+              {busy ? UPGRADING : UPGRADE}
+            </button>
+            {failed && <p className="text-fg">{UPGRADE_FAILED}</p>}
+          </>
+        )}
+      </div>
+    </Warning>
   );
 }
