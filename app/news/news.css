@@ -1,0 +1,222 @@
+/* The news tab (app/news). Built from the site's tokens and classes in
+   globals.css. BBC and Al Jazeera use chalk and brass: never blue or red,
+   which belong to Prop and Opp. */
+
+.news {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lk-space-lg);
+  min-width: 0;
+}
+.news-menu-gap {
+  min-height: 64px;
+}
+.news-num {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.news-source {
+  color: var(--fg-2);
+  font-size: var(--lk-text-body);
+  line-height: 1.5;
+  max-width: 60ch;
+}
+.news-error,
+.news-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--lk-space-lg);
+}
+.news-loading > * {
+  width: 100%;
+}
+
+/* ----- The list ----- */
+.news-topics {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.news-topics > li + li .disclose {
+  border-top: 0;
+}
+.news-topics > li:last-child .news-topic {
+  border-bottom: 1px solid color-mix(in srgb, var(--lk-chalk) 28%, transparent);
+}
+.news-topic summary {
+  align-items: flex-start;
+  padding-block: var(--lk-space-md);
+  font-size: var(--lk-text-body);
+  font-weight: 600;
+}
+.news-topic summary .disclose__mark {
+  margin-top: var(--lk-space-sm);
+}
+.news-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--lk-space-xs);
+  flex: 1;
+  min-width: 0;
+}
+
+/* The count is the hero */
+.news-count {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--lk-space-sm);
+  line-height: 1;
+}
+.news-big {
+  font-size: clamp(48px, 13vw, 64px);
+  font-weight: 700;
+  line-height: 0.9;
+  color: var(--lk-chalk);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.news-count-word {
+  color: var(--fg-2);
+  font-size: var(--lk-text-small);
+  line-height: 1.15;
+  padding-bottom: 2px;
+}
+.news-name {
+  font-size: var(--lk-text-title);
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+/* The bar: as long as its share of the top topic */
+.news-bar {
+  display: block;
+  height: 14px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--lk-chalk) 10%, transparent);
+  overflow: hidden;
+}
+.news-bar-fill {
+  display: flex;
+  height: 100%;
+  transform-origin: left center;
+}
+.news-bar-bbc {
+  flex-basis: 0;
+  background: var(--lk-chalk);
+}
+.news-bar-aj {
+  flex-basis: 0;
+  background: var(--lk-brass);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .news-bar-fill {
+    animation: news-grow 620ms var(--lk-ease-out) both;
+  }
+}
+@keyframes news-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* What the bar's two colours mean, in words */
+.news-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lk-space-2xs) var(--lk-space-md);
+  color: var(--fg-2);
+  font-size: var(--lk-text-small);
+  font-weight: 600;
+}
+.news-key-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.news-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+}
+.news-swatch-bbc {
+  background: var(--lk-chalk);
+}
+.news-swatch-aj {
+  background: var(--lk-brass);
+}
+.news-today {
+  color: var(--fg);
+}
+
+/* ----- An opened topic: straight paper ----- */
+.news-open {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lk-space-lg);
+  margin: 0 0 var(--lk-space-lg);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.news-open::before {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .news-topic[open] .news-open {
+    animation: lk-disclose 220ms var(--lk-ease-out);
+  }
+}
+.news-h {
+  margin: 0 0 var(--lk-space-xs);
+  font-size: var(--lk-text-title);
+  line-height: 1.2;
+}
+.news-motions,
+.news-heads {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--lk-space-md);
+}
+.news-motions li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--lk-space-2xs);
+}
+/* "AI suggestion": an ink outline tag, not the mustard "Sample" tag */
+.ai-tag {
+  display: inline-block;
+  padding: 0 var(--lk-space-xs);
+  border: 1.5px solid var(--fg-2);
+  border-radius: 2px;
+  color: var(--fg-2);
+  font-size: var(--lk-text-small);
+  font-weight: 700;
+  line-height: 1.5;
+}
+.news-from {
+  color: var(--fg-2);
+  font-size: var(--lk-text-small);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.news-foot {
+  color: var(--fg-2);
+  font-size: var(--lk-text-body);
+  max-width: 60ch;
+}
+
+@media (min-width: 48rem) {
+  .news-row {
+    grid-template-columns: auto 1fr;
+    column-gap: var(--lk-space-lg);
+    align-items: center;
+  }
+  .news-count {
+    grid-row: span 3;
+    min-width: 7.5rem;
+  }
+}
