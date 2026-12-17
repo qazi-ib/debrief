@@ -42,3 +42,8 @@ next-env.d.ts
 
 # keep the empty settings list in git
 !.env.example
+# Playwright CLI output (may contain credentials)
+.playwright-cli/
+
+# Hallmark working files
+.hallmark/

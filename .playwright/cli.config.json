@@ -1,0 +1,1 @@
+{"browser":{"browserName":"chromium","launchOptions":{"executablePath":"/usr/bin/google-chrome","chromiumSandbox":false,"args":["--no-sandbox"]}}}

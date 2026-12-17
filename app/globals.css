@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@source not "../.claude";
+@source not "../.hallmark";
 
 /* One light look for every page. System fonts only (see CLAUDE.md). */
 
