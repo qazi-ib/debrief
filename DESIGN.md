@@ -54,7 +54,7 @@ Amber, never mustard, and always with a triangle icon and words. On slate: text 
 - **The board:** `public/room/slate.webp` (the real blackboard from the photo, enlarged) over blackboard colour. A 14 px walnut frame (8 px on phones) with a brass hairline inside it, and a walnut chalk ledge under it.
 - **Chalk on slate:** headings, short notes, the verdict, forms.
 - **Pinned paper:** anything over two sentences. White paper, a brass pin at the top, a shadow with offset. Cases get a 6 px team-colour top edge.
-- **Straight or tilted:** long reading (the decision, the feedback, the dissent, the two cases) is always on straight paper. Only small tags and short notes may tilt, by 1.5° or less: the speech tags and the "Sample" tag. On the homepage only, the eight small sheets fan out by up to 24° (they hold just a speech tag), and the two plan cards rest on the desk at 0.6° and 0.5° and tilt up to 6° under a mouse.
+- **Straight or tilted:** long reading (the decision, the feedback, the dissent, the two cases) is always on straight paper. Only small tags and short notes may tilt, by 1.5° or less: the speech tags and the "Sample" tag. On the homepage only, the eight small sheets fan out by up to 24° (they hold just a speech tag), and the two plan cards rest at 0.6° and 0.5° and tilt up to 6° under a mouse (homepage and /pricing).
 - **Cork board** (mustard, 6 px walnut border): lists of short items, such as the speakers.
 - **Felt board** (teal, 6 px walnut border): holds a long-reading paper, such as feedback.
 - Never tilt a field, a button or anything you type into.
@@ -123,7 +123,7 @@ The homepage is more scrolling and much less text: each stop is one full-screen 
 3. The blackboard fills the screen. "Get the decision." "Proposition wins" is chalked on and underlined, tagged "Sample".
 4. `reasoning.png`. "The reasoning." Two white sheets slide in, Prop from the left and Opp from the right (team colour on top, label in words), one line each from the Sample debate. A chalk ring closes round the stronger one.
 5. `desk.png`. "Feedback for every speaker." Eight small sheets fan out, each with its speech tag (on phones, two rows of 4: Prop in front, Opp behind). Speech 4 · O2 lifts towards you with one line of feedback, tagged "Sample".
-6. The same desk. The Free and Coach cards drop onto it, each with a button to /signup, and under them "Test mode for now. No payment is taken."
+6. The same desk. The Free and Coach cards drop onto it, one after the other (see Plan cards), and under them "Test mode for now. No payment is taken."
 7. `evening.png`. "You make the final call." One button, "Sign up free", then the footer.
 
 **One continuous shot.** The first screen and the walk are one picture that never leaves the screen; there is no repeat of the room and no strip between them. The first bit of scrolling clears the first screen, all at once:
@@ -140,7 +140,18 @@ When it is sharp, the same scroll carries straight on into the walk. On wide scr
 
 **The walk** is 96 still frames of `walk.mp4` (webp, 1280 × 720, 3.3 MB) drawn on a canvas by scroll position, never the video itself. Phones get 64 frames cropped to the middle (540 × 720, 0.9 MB). They load after the text and the first photo, last frame and every 8th first. The originals live in `media/originals`, outside `public/`, so they are never served.
 
-**Photos:** each comes as avif and webp at two widths (768 and 1280 or 1344), cropped from the middle on phones.
+**Photos:** each comes as avif and webp at two widths (768 and 1280 or 1344), cropped from the middle on phones. The desk is different: it is shot from straight above, so phones and upright tablets get it turned on its side (`desk-tall`, 756 and 1134 wide) instead of a few hundred pixels of the wide picture blown up, and laptops get 1344 and 2016 wide, saved at high quality.
+
+## Plan cards
+
+The same two cards on the homepage desk and on /pricing (`components/plans`). The words, prices and buttons are the ones in WORDING.md.
+
+- **Free** is an old paper debate ticket: white paper, a thin ink border inside, the right edge torn along its perforation (a row of half holes). Its button is the ink one.
+- **Coach** is a private club membership card: deep school green (`--lk-green-deep`, `#193D2C`), a fine brass border inside a darker brass edge, 8 px corners, chalk-white words. It is a little bigger, lies on top and casts a longer shadow, so it is clearly the special one. Its button is solid brass with dark words.
+- The right half of each holds its number of rounds, huge, in Bungee Hairline (2 and 12), and under it that many tally marks, in fours with a stroke through them. The number is hidden from screen readers: the words already say it.
+- **Landing:** they drop one after the other with a little weight (a fall, a 3 px settle), a tiny turn as they come down, and the shadow tightening from big and faint to close and dark. Once a card has landed its marks are drawn one by one. On the homepage this follows the scroll; on /pricing it plays once when the cards come into view. With reduced motion or no scripting the cards lie in place, marks drawn.
+- Shadows are real ones lying on the desk (they stay put while a card tilts): no glow, no shine, no gradients on the cards. The hover tilt stays (up to 6°, mouse only).
+- Side by side from 64rem; below that one above the other, Free first, both fully on screen on a 375 × 667 phone.
 
 **Without motion.** With reduced motion, a short screen, or scripting off: no opening, nothing sticks, and each stop is one still photo with its line and its pieces already in place. Everything is real text in reading order, so screen readers read the page top to bottom, and anything you can tab to brings its stop into view.
 

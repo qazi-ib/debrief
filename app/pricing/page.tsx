@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import PublicMenu from "@/components/PublicMenu";
 import Board from "@/components/ui/Board";
+import PlanCards from "@/components/plans/PlanCards";
 
 export const metadata: Metadata = {
   title: "Pricing · Debrief",
@@ -18,35 +18,13 @@ export default function PricingPage() {
           Schools round. You check it, approve it and download the PDF.
         </p>
 
-        <div className="cork mt-10">
-          <div className="grid gap-6 md:grid-cols-2">
-            <section className="card flex flex-col items-start gap-4 pt-10">
-              <h2 className="item-title">
-                Free: <span className="whitespace-nowrap">Rs 0</span>
-              </h2>
-              <ul className="list-disc space-y-1 pl-5">
-                <li>2 rounds a month</li>
-                <li>No card needed</li>
-              </ul>
-              <Link href="/signup" className="btn btn-primary mt-auto">
-                Sign up free
-              </Link>
-            </section>
-
-            <section className="card flex flex-col items-start gap-4 pt-10">
-              <h2 className="item-title">
-                Coach: <span className="whitespace-nowrap">Rs 3,500 a month</span>
-              </h2>
-              <ul className="list-disc space-y-1 pl-5">
-                <li>12 rounds a month</li>
-                <li>
-                  Upgrade any time from Your rounds. Upgrade is in test mode for now,
-                  so no payment is taken.
-                </li>
-              </ul>
-            </section>
-          </div>
+        <div className="mt-12">
+          <PlanCards heading="h2" selfLand />
         </div>
+        <ul className="mx-auto mt-8 max-w-[58rem] space-y-1 text-fg-2">
+          <li>No card needed for Free.</li>
+          <li>Upgrade to Coach any time from Your rounds.</li>
+        </ul>
 
         <div className="mt-16 grid gap-12 lg:grid-cols-2">
           <section>

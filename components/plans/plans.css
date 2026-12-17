@@ -1,0 +1,285 @@
+/* The two plan cards (PlanCards.tsx), on the homepage desk and on /pricing.
+   Free is an old paper debate ticket; Coach is a club membership card, a
+   little bigger and in front. Real shadows only: no glow, no shine. */
+
+.plans {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+  align-items: center;
+  gap: var(--lk-space-xl) clamp(16px, 2.4vw, 32px);
+  width: min(100%, 62rem);
+  margin: 0 auto;
+}
+
+.plan {
+  position: relative;
+}
+/* At rest each lies a fraction of a degree off straight, as if put down by
+   hand (REST in PlanCards.tsx). Coach lies on top. */
+.plan--free {
+  z-index: 1;
+  rotate: -0.6deg;
+}
+.plan--coach {
+  z-index: 2;
+  rotate: 0.5deg;
+}
+
+/* The shadow lies on the desk, so it stays put while the card tilts. Close
+   to the card it is dark and sharp; further out, soft and faint. */
+.plan__shade {
+  position: absolute;
+  inset: 0;
+  border-radius: 2px;
+  pointer-events: none;
+  box-shadow:
+    0 1px 1.5px color-mix(in srgb, var(--lk-scrim) 50%, transparent),
+    0 5px 9px -2px color-mix(in srgb, var(--lk-scrim) 38%, transparent),
+    0 16px 26px -12px color-mix(in srgb, var(--lk-scrim) 60%, transparent);
+}
+/* The torn edge has no straight side to cast */
+.plan--free .plan__shade {
+  right: 5px;
+}
+/* Coach sits higher, so its shadow reaches further */
+.plan--coach .plan__shade {
+  border-radius: 8px;
+  box-shadow:
+    0 2px 2px color-mix(in srgb, var(--lk-scrim) 55%, transparent),
+    0 10px 16px -4px color-mix(in srgb, var(--lk-scrim) 42%, transparent),
+    0 28px 44px -16px color-mix(in srgb, var(--lk-scrim) 70%, transparent);
+}
+
+.plan__tilt {
+  position: relative;
+}
+
+.plan__card {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "text count"
+    "rounds count"
+    "btn count";
+  grid-template-rows: auto auto 1fr;
+  column-gap: var(--lk-space-lg);
+  padding: 30px 30px 28px;
+}
+.plan__card::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+
+.plan__text {
+  grid-area: text;
+  min-width: 0;
+}
+.plan__name {
+  margin: 0;
+  font-family: var(--lk-font-serif);
+  font-size: var(--lk-text-label);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  line-height: 1.2;
+}
+.plan__price {
+  margin: var(--lk-space-sm) 0 0;
+  font-size: var(--lk-text-page);
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.plan__per {
+  display: block;
+  margin-top: 6px;
+  font-size: var(--lk-text-body);
+  font-weight: 600;
+  line-height: 1.2;
+}
+.plan__rounds {
+  grid-area: rounds;
+  margin: var(--lk-space-xs) 0 0;
+  font-size: var(--lk-text-body);
+}
+.plan__btn {
+  grid-area: btn;
+  justify-self: start;
+  align-self: end;
+  margin-top: var(--lk-space-lg);
+  padding-inline: 20px;
+  white-space: nowrap;
+}
+
+/* The right half: the number of rounds, huge, and its tally marks */
+.plan__count {
+  grid-area: count;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 7.5rem;
+  padding-left: var(--lk-space-lg);
+  border-left: 1px solid var(--plan-rule);
+}
+.plan__num {
+  font-family: var(--lk-font-display);
+  font-weight: 400;
+  font-size: clamp(96px, 10vw, 136px);
+  line-height: 0.82;
+  letter-spacing: 0.02em;
+  -webkit-text-stroke: 0.018em currentColor;
+  font-variant-numeric: tabular-nums;
+}
+.plan__tally {
+  display: block;
+  margin-top: var(--lk-space-sm);
+  overflow: visible;
+}
+.plan__mark {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+/* ----- Free: an old paper debate ticket ----- */
+.plan--free .plan__card {
+  --fg: var(--lk-ink);
+  --fg-2: var(--lk-ink-2);
+  --btn-ink: var(--lk-paper);
+  --focus: var(--lk-focus-paper);
+  --plan-rule: color-mix(in srgb, var(--lk-ink) 30%, transparent);
+  padding-right: 40px;
+  background: var(--lk-paper);
+  color: var(--lk-ink);
+  border-radius: 2px 0 0 2px;
+  /* The right edge, torn along its perforation: a row of half holes */
+  -webkit-mask:
+    linear-gradient(#000 0 0) left / calc(100% - 6px) 100% no-repeat,
+    radial-gradient(circle at 100% 50%, #0000 2.6px, #000 3.1px) right / 6px 10px repeat-y;
+  mask:
+    linear-gradient(#000 0 0) left / calc(100% - 6px) 100% no-repeat,
+    radial-gradient(circle at 100% 50%, #0000 2.6px, #000 3.1px) right / 6px 10px repeat-y;
+}
+/* The thin ink border inside */
+.plan--free .plan__card::before {
+  inset: 9px 16px 9px 9px;
+  border: 1px solid color-mix(in srgb, var(--lk-ink) 85%, transparent);
+}
+
+/* ----- Coach: a private club membership card ----- */
+.plan--coach .plan__card {
+  --fg: var(--lk-chalk);
+  --fg-2: var(--lk-chalk);
+  --focus: var(--lk-focus-dark);
+  --plan-rule: color-mix(in srgb, var(--lk-brass) 70%, transparent);
+  padding: 36px 32px 34px;
+  /* Deep school green: richer than the room's wall green (--lk-green), so
+     the card reads as green, not grey, on the desk and on the slate */
+  background: var(--lk-green-deep);
+  color: var(--lk-chalk);
+  border: 1px solid color-mix(in srgb, var(--lk-brass) 45%, var(--lk-scrim));
+  border-radius: 8px;
+}
+/* The fine brass border */
+.plan--coach .plan__card::before {
+  inset: 8px;
+  border: 1px solid var(--lk-brass);
+  border-radius: 4px;
+}
+.plan--coach .plan__num {
+  font-size: clamp(104px, 9.5vw, 140px);
+}
+
+/* Coach's button: solid brass, dark words */
+.plan__btn--brass {
+  border-color: var(--lk-brass);
+  background: var(--lk-brass);
+  color: var(--lk-ink);
+  font-weight: 600;
+}
+.plan__btn--brass:hover {
+  border-color: var(--lk-brass-light);
+  background: var(--lk-brass-light);
+}
+
+.plans__note {
+  position: relative;
+  grid-column: 1 / -1;
+  justify-self: center;
+  margin: 0;
+  font-size: var(--lk-text-label);
+  text-align: center;
+}
+
+/* Middle-sized screens: the button runs under both halves */
+@media (max-width: 71.99rem) {
+  .plan__card {
+    grid-template-areas:
+      "text count"
+      "rounds count"
+      "btn btn";
+    grid-template-rows: auto 1fr auto;
+  }
+}
+
+/* ----- Phones and upright tablets: one above the other, Free first ----- */
+@media (max-width: 63.99rem) {
+  .plans {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    width: min(100%, 26rem);
+  }
+  .plan__card {
+    grid-template-areas:
+      "text count"
+      "rounds rounds"
+      "btn btn";
+    grid-template-rows: auto;
+    column-gap: var(--lk-space-md);
+    padding: 20px 22px 20px;
+  }
+  .plan--free .plan__card {
+    padding-right: 28px;
+  }
+  .plan--coach .plan__card {
+    padding: 24px 24px 22px;
+  }
+  .plan__count {
+    min-width: 0;
+    padding-left: var(--lk-space-md);
+  }
+  .plan__num,
+  .plan--coach .plan__num {
+    font-size: 72px;
+  }
+  .plan__tally {
+    margin-top: var(--lk-space-xs);
+  }
+  .plan__price {
+    font-size: 34px;
+  }
+  .plan__btn {
+    margin-top: var(--lk-space-md);
+  }
+}
+
+/* On /pricing the cards land when they come into view; until the script has
+   set them up they wait unseen. If it never runs, they show after 3 s. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .plans[data-land="wait"] .plan,
+  .plans[data-land="wait"] .plans__note {
+    opacity: 0;
+    animation: plans-show 0.3s 3s forwards;
+  }
+}
+@keyframes plans-show {
+  to {
+    opacity: 1;
+  }
+}

@@ -6,13 +6,13 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import HomeBar from "./HomeBar";
 import TextEmerge, { emerge } from "@/components/fx/TextEmerge";
-import TiltCard from "@/components/fx/TiltCard";
+import PlanCards, { land, tally } from "@/components/plans/PlanCards";
 import SpeechTag from "@/components/ui/SpeechTag";
 import { codeFor, sideOf } from "@/lib/positions";
 import { Painter, TALL_SET, WIDE_SET, loadFrames, loadOrder } from "./frames";
 import { MOTION_QUERY, TALL_QUERY } from "./media";
 import Wave from "./Wave";
-import { LINES, PLANS, PLANS_NOTE, SAMPLE, SIGN_UP } from "./words";
+import { LINES, SAMPLE, SIGN_UP } from "./words";
 
 // The homepage below the first screen: one full-screen picture and one short
 // line per stop, as you scroll.
@@ -46,17 +46,30 @@ const ROW_STEP = 6;
 function Pic({
   name,
   widths,
+  tall,
   className = "",
 }: {
   name: string;
   widths: [number, number];
+  /** A portrait copy for tall screens, so a phone isn't shown a few
+   *  hundred pixels of a wide picture blown up. */
+  tall?: [number, number];
   className?: string;
 }) {
-  const src = (ext: string) => widths.map((w) => `/room/${name}-${w}.${ext} ${w}w`).join(", ");
+  const src = (ext: string, file = name, ws: number[] = widths) => ws.map((w) => `/room/${file}-${w}.${ext} ${w}w`).join(", ");
+  // The picture covers the screen, so on a screen narrower than the picture
+  // it is shown wider than the screen; ask for a copy that wide.
+  const wideSizes = tall ? "(max-aspect-ratio: 16/9) 178vh, 100vw" : "100vw";
   return (
     <picture className={`stop__pic ${className}`}>
-      <source type="image/avif" srcSet={src("avif")} sizes="100vw" />
-      <source type="image/webp" srcSet={src("webp")} sizes="100vw" />
+      {tall ? (
+        <>
+          <source media={TALL_QUERY} type="image/avif" srcSet={src("avif", `${name}-tall`, tall)} sizes="(min-aspect-ratio: 9/16) 100vw, 57vh" />
+          <source media={TALL_QUERY} type="image/webp" srcSet={src("webp", `${name}-tall`, tall)} sizes="(min-aspect-ratio: 9/16) 100vw, 57vh" />
+        </>
+      ) : null}
+      <source type="image/avif" srcSet={src("avif")} sizes={wideSizes} />
+      <source type="image/webp" srcSet={src("webp")} sizes={wideSizes} />
       <img src={`/room/${name}-${widths[0]}.webp`} alt="" width={widths[1]} height={Math.round((widths[1] * 9) / 16)} loading="lazy" decoding="async" />
     </picture>
   );
@@ -174,7 +187,7 @@ export default function Story({ room }: { room: ReactNode }) {
       <div className="scene scene--desk" style={{ "--d": 360 } as CSSProperties}>
         <div className="scene__stage">
           <section className="stop stop--feedback" aria-labelledby="home-feedback">
-            <Pic name="desk" widths={[768, 1344]} />
+            <Pic name="desk" widths={[1344, 2016]} tall={[756, 1134]} />
             <div className="stop__inner">
               <TextEmerge id="home-feedback" className="home-line" text={LINES.feedback} />
               <div className="moment">
@@ -211,31 +224,12 @@ export default function Story({ room }: { room: ReactNode }) {
           </section>
 
           <section className="stop stop--plans" aria-labelledby="home-plans">
-            <Pic name="desk" widths={[768, 1344]} className="stop__pic--still" />
+            <Pic name="desk" widths={[1344, 2016]} tall={[756, 1134]} className="stop__pic--still" />
             <div className="stop__inner">
               <h2 id="home-plans" className="sr-only">
                 {LINES.plans}
               </h2>
-              <div className="plans">
-                {PLANS.map((p) => (
-                  <div key={p.name} className="plan">
-                    <TiltCard>
-                      <div className="plan__card card card-flat">
-                        <h3 className="plan__name">{p.name}</h3>
-                        <p className="plan__price">
-                          {p.price}
-                          {p.per ? <span className="plan__per"> {p.per}</span> : null}
-                        </p>
-                        <p className="plan__rounds">{p.rounds}</p>
-                        <Link href="/signup" className={`btn ${p.main ? "btn-primary" : "btn-secondary"} plan__btn`}>
-                          {p.button}
-                        </Link>
-                      </div>
-                    </TiltCard>
-                  </div>
-                ))}
-                <p className="plans__note">{PLANS_NOTE}</p>
-              </div>
+              <PlanCards />
             </div>
           </section>
         </div>
@@ -521,15 +515,19 @@ function play(root: HTMLElement, tall: boolean): () => void {
       .to(pick, { opacity: 0, duration: 0.03 }, 0.3)
       .fromTo($(".stop--feedback .stop__inner", desk), { opacity: 1, y: 0 }, { opacity: 0, y: -40, duration: 0.07 }, 0.57);
 
-    // The plans drop onto the desk and come to rest at a slight angle
+    // The plans drop onto the desk one after the other, with a little weight
+    // and a tiny turn, their shadows tightening (land() in PlanCards). Each
+    // card's tally marks are drawn once it has landed.
     $$(".plan", desk).forEach((plan, i) => {
-      const rest = i ? 0.5 : -0.6;
-      dTl.fromTo(
-        plan,
-        { y: () => -window.innerHeight * 1.05, rotation: i ? 5 : -4 },
-        { y: 0, rotation: rest, duration: 0.14, ease: "power2.in" },
-        0.64 + i * 0.05,
-      );
+      const t = 0.64 + i * 0.06;
+      const fall = land(plan, i, () => -window.innerHeight * 1.05);
+      dTl.add(fall.timeScale(fall.duration() / 0.17), t);
+      ScrollTrigger.create({
+        trigger: desk,
+        start: at(desk, t + 0.11),
+        animation: tally(plan).delay(0.3),
+        toggleActions: "play none none reverse",
+      });
     });
     dTl
       .fromTo($(".plans__note", desk), { opacity: 0 }, { opacity: 1, duration: 0.05 }, 0.84)
