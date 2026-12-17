@@ -1,0 +1,185 @@
+/* Hallmark · review page extras: quote times and the player, how clearly each speech was heard, shaky spots, Urdu, the dissent · tokens: app/globals.css · look: DESIGN.md */
+
+/* The judge's confidence, with the shaky-spots line beside it */
+.conf-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--lk-space-xs) var(--lk-space-lg);
+}
+.conf-shaky {
+  margin: 0;
+  max-width: 40ch;
+}
+
+/* A time in the recording. The play button is a small quiet button. */
+.qplay.btn {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0 var(--lk-space-md);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.qplay-icon {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+.qat {
+  align-self: flex-start;
+  font-size: var(--lk-text-small);
+  color: var(--fg-2);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.qmiss p {
+  margin: 0;
+  font-size: var(--lk-text-small);
+}
+
+/* How much of a speech was heard clearly: words, then a thin chalk line */
+.heard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lk-space-xs);
+  max-width: 20rem;
+  font-size: var(--lk-text-label);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.heard-bar {
+  display: block;
+  height: 3px;
+  background: color-mix(in srgb, var(--lk-chalk) 18%, transparent);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.heard-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--lk-brass-light);
+}
+
+/* Shaky spots and Urdu, each a short list with its time */
+.spots {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lk-space-xs);
+  padding: var(--lk-space-md) 0 0;
+  border-top: 1px dashed var(--rule);
+}
+.spot-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lk-space-sm);
+  margin: var(--lk-space-xs) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.spot-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--lk-space-xs) var(--lk-space-md);
+}
+.spot-list li > p {
+  flex: 1 1 16rem;
+  min-width: 0;
+  max-width: 65ch;
+}
+.not-credited {
+  padding: 0 var(--lk-space-xs);
+  border: 1.5px solid var(--fg-2);
+  border-radius: 2px;
+  font-size: var(--lk-text-small);
+  font-weight: 700;
+  color: var(--fg-2);
+}
+
+/* Urdu: Noto Nastaliq Urdu, right to left, with room for its tall letters */
+.urdu {
+  margin: 0;
+  font-family: "Noto Nastaliq Urdu", var(--lk-font-serif);
+  font-weight: 400;
+  font-size: 21px;
+  line-height: 2.4;
+  text-align: right;
+  direction: rtl;
+  unicode-bidi: isolate;
+}
+
+/* The dissent: set apart from the decision by a brass rule */
+.dissent {
+  padding-top: var(--lk-space-lg);
+  border-top: 1px solid var(--lk-brass);
+  max-width: calc(65ch + 2 * var(--lk-space-xl));
+}
+
+/* The player: a walnut strip with a brass rule, fixed to the bottom. Above
+   the phone's bottom menu when there is one. */
+.player {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: calc(var(--lk-z-sticky-nav) - 1);
+  display: flex;
+  flex-direction: column;
+  gap: var(--lk-space-xs);
+  padding: var(--lk-space-sm) var(--lk-space-md) calc(var(--lk-space-sm) + env(safe-area-inset-bottom));
+  background: var(--lk-walnut-2);
+  border-top: 1px solid var(--lk-brass);
+  box-shadow: 0 -8px 16px -10px color-mix(in srgb, var(--lk-scrim) 90%, transparent);
+  transform: translateY(calc(100% + var(--lk-tabbar) + 24px));
+  visibility: hidden;
+  transition:
+    transform var(--lk-dur-long) var(--lk-ease-out),
+    visibility 0s linear var(--lk-dur-long);
+}
+.player.is-open {
+  transform: none;
+  visibility: visible;
+  transition: transform var(--lk-dur-long) var(--lk-ease-out);
+}
+@media (max-width: 59.99rem) {
+  body:has(.tabbar) .player {
+    bottom: calc(var(--lk-tabbar) + env(safe-area-inset-bottom));
+    padding-bottom: var(--lk-space-sm);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .player,
+  .player.is-open {
+    transition: none;
+  }
+}
+.player-say {
+  margin: 0;
+  font-size: var(--lk-text-small);
+  font-weight: 700;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.player-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--lk-space-xs) var(--lk-space-sm);
+}
+.player-audio {
+  flex: 1 1 14rem;
+  min-width: 0;
+  height: 44px;
+}
+.review-playing {
+  padding-bottom: 9rem;
+}
+
+/* A speech's feedback on one paper, where it can't be changed */
+.speech-paper h4 {
+  margin: var(--lk-space-md) 0 var(--lk-space-2xs);
+  font-size: var(--lk-text-label);
+}
+.speech-paper > :first-child,
+.speech-paper > div:first-child h4 {
+  margin-top: 0;
+}
+.speech-paper p {
+  margin: 0;
+}
