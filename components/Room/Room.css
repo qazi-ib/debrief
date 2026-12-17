@@ -335,15 +335,7 @@
   line-height: 1.45;
   color: var(--lk-white);
 }
-.room__line strong {
-  font-weight: 700;
-  color: var(--lk-brass-light);
-  white-space: nowrap;
-}
-.room__line-short {
-  display: none;
-}
-/* Phones: the short line from the phone comp */
+/* Phones: left-aligned, as in the phone comp */
 @media (max-width: 47.99rem) {
   .room__line {
     font-size: var(--lk-text-body);
@@ -352,11 +344,73 @@
     text-wrap: pretty;
     padding: 17px 20px var(--lk-space-xl);
   }
-  .room__line-long {
-    display: none;
+}
+
+/* ---------- The opening (components/home/Opening.tsx) ----------
+   The word sits in its own box so the opening can chalk it on and scale it
+   without touching the heading's place. */
+.room__ink {
+  display: inline-block;
+}
+
+/* Over the photo, under the title and the menu. Shown only while the room is
+   marked data-open, which the page's first script sets before any paint. */
+.room__open {
+  display: none;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--lk-board);
+  pointer-events: none;
+}
+.room[data-open] .room__open {
+  display: block;
+}
+.room__open-canvas,
+.room__open-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+/* The tall photo, framed exactly like the first screen's (2% larger) */
+.room__open-photo {
+  overflow: hidden;
+  transform: scale(1.02);
+}
+.room__open-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 50%;
+  display: block;
+}
+
+/* Waiting for the page's script: a dark screen. A safety net: if the script
+   never comes, this lets go after 4.5 s and the first screen shows as usual. */
+.room[data-open="wait"] :is(.room__top, .room__shade, .room__title, .room__cta, .room__nav, .room__line) {
+  animation: lk-open-hold 4.5s linear;
+}
+.room[data-open="wait"] .room__open {
+  animation: lk-open-gone 4.5s linear forwards;
+}
+@keyframes lk-open-hold {
+  from,
+  to {
+    opacity: 0;
   }
-  .room__line-short {
-    display: inline;
+}
+@keyframes lk-open-gone {
+  0%,
+  99% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    visibility: hidden;
   }
 }
 

@@ -1,4 +1,7 @@
 import Link from "next/link";
+import InlineScript from "@/components/home/InlineScript";
+import Opening from "@/components/home/Opening";
+import { OPENED_KEY } from "@/components/home/media";
 import "./Room.css";
 import RoomMenu from "./RoomMenu";
 
@@ -12,6 +15,11 @@ import RoomMenu from "./RoomMenu";
 // screen (90% of the height) is narrower than it is tall. DEBRIEF, its
 // shadow and the button are placed in the photo's own pixels (Room.css).
 // Its tokens and fonts come from app/globals.css and app/layout.tsx.
+//
+// The opening (components/home/Opening.tsx) plays over this screen once per
+// visit. The small script under it decides, before the first paint, whether
+// it plays, and fetches the pictures it needs. With scripting off, reduced
+// motion or a signed-in coach, nothing happens and the screen is as approved.
 
 const LINKS = [
   { href: "/pricing", label: "Pricing" },
@@ -21,9 +29,24 @@ const LINKS = [
 
 const TALL = "(max-aspect-ratio: 9/10)";
 
+// Runs while the page is read. Marks the room data-open="wait" (Room.css then
+// holds the screen dark for at most 4.5 s, in case the page's script never
+// arrives) and starts fetching the opening's pictures.
+const OPENING_SCRIPT = `(function(){try{
+var r=document.getElementById("room");if(!r||location.hash||window.scrollY>0)return;
+if(!matchMedia("(prefers-reduced-motion: no-preference) and (min-height: 30rem)").matches)return;
+if(sessionStorage.getItem("${OPENED_KEY}"))return;
+for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i)||"";if(k.indexOf("sb-")===0&&k.slice(-11)==="-auth-token")return;}
+r.setAttribute("data-open","wait");
+var keep=[];function get(u){var m=new Image();m.decoding="async";try{m.fetchPriority="high"}catch(e){}m.src=u;keep.push(m)}
+if(matchMedia("${"(max-aspect-ratio: 9/10)"}").matches){get(devicePixelRatio>1.4?"/room/sharp-tall-756.webp":"/room/sharp-tall-480.webp")}
+else{get("/room/walk/d/95.webp");for(var j=0;j<95;j+=4)get("/room/walk/d/"+(j<10?"0":"")+j+".webp")}
+window.__lkOpen=keep;
+}catch(e){}})();`;
+
 export default function Room() {
   return (
-    <div className="room">
+    <div className="room" id="room">
       <section className="room__scene" aria-labelledby="room-title">
         <picture>
           <source media={TALL} type="image/avif" srcSet="/room/tall-480.avif 480w, /room/tall-756.avif 756w, /room/tall-1134.avif 1134w, /room/tall-1512.avif 1512w" sizes="110vw" />
@@ -42,11 +65,13 @@ export default function Room() {
           />
         </picture>
 
+        <Opening />
+
         <div className="room__top" aria-hidden="true" />
         <div className="room__shade" aria-hidden="true" />
 
         <h1 id="room-title" className="room__title hairline">
-          Debrief
+          <span className="room__ink">Debrief</span>
         </h1>
 
         <Link href="/signup" className="room__cta">
@@ -69,12 +94,9 @@ export default function Room() {
         </nav>
       </section>
 
-      <p className="room__line">
-        <span className="room__line-long">
-          For World Schools debate coaches: upload a round, check Debrief&rsquo;s draft decision and feedback for every speaker, then download the PDF. <strong>Free for 2 rounds a month.</strong>
-        </span>
-        <span className="room__line-short">For World Schools debate coaches. Free for 2 rounds a month.</span>
-      </p>
+      <p className="room__line">For World Schools debate coaches.</p>
+
+      <InlineScript html={OPENING_SCRIPT} />
     </div>
   );
 }
