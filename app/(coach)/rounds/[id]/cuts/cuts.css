@@ -1,0 +1,420 @@
+/* Hallmark · the cuts page (/rounds/[id]/cuts) · shape: app screen · the timeline is chalk on the slate: the recording's shape along a middle line, Prop's speeches above it, Opp's below; one index card per speech under it · tokens: app/globals.css · look: DESIGN.md */
+
+.cuts-page {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* ---------- The head ---------- */
+.cuts-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lk-space-sm);
+  max-width: 48rem;
+}
+.cuts-motion {
+  margin: 0;
+  font-size: var(--lk-text-lead);
+  color: var(--fg-2);
+  overflow-wrap: break-word;
+}
+.cuts-teams {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--lk-space-2xs) var(--lk-space-sm);
+  margin: 0;
+}
+.cuts-v {
+  color: var(--fg-2);
+}
+.cuts-note {
+  margin-top: var(--lk-space-lg);
+  max-width: 48rem;
+}
+.cuts-note p {
+  margin: 0;
+}
+.cuts-intro {
+  margin: var(--lk-space-lg) 0 0;
+  max-width: 60ch;
+}
+.cuts-quiet {
+  margin: var(--lk-space-xs) 0 0;
+  color: var(--fg-2);
+  font-size: var(--lk-text-small);
+}
+
+/* ---------- The timeline ---------- */
+.cuts-timeline {
+  margin-top: var(--lk-space-xl);
+  min-width: 0;
+}
+.cuts-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--lk-space-sm) var(--lk-space-lg);
+}
+.cuts-legend {
+  margin: 0;
+  font-size: var(--lk-text-small);
+  color: var(--fg-2);
+}
+.cuts-legend .side-prop,
+.cuts-legend .side-opp {
+  font-weight: 700;
+}
+.cuts-zoom {
+  display: flex;
+  gap: var(--lk-space-xs);
+}
+.btn.cut-small {
+  min-height: 44px;
+  padding: 0 var(--lk-space-md);
+  font-size: var(--lk-text-small);
+}
+
+/* What is at the edge being moved: its time and the words either side */
+.cuts-readout {
+  min-height: 84px;
+  margin-top: var(--lk-space-md);
+  padding: var(--lk-space-sm) var(--lk-space-md);
+  border: 1.5px solid color-mix(in srgb, var(--fg-2) 60%, transparent);
+  border-radius: var(--lk-radius);
+}
+.cuts-readout p {
+  margin: 0;
+}
+.cuts-readout-head {
+  font-weight: 700;
+}
+.cuts-readout-idle {
+  color: var(--fg-2);
+  font-size: var(--lk-text-small);
+}
+.cuts-readout-words {
+  display: flex;
+  align-items: center;
+  gap: var(--lk-space-xs);
+  margin-top: var(--lk-space-2xs) !important;
+  font-size: var(--lk-text-small);
+  min-width: 0;
+}
+.cuts-before,
+.cuts-after {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.cuts-before {
+  /* Keep the words nearest the mark in view */
+  direction: rtl;
+  text-align: right;
+  color: var(--fg-2);
+}
+.cuts-before > span {
+  unicode-bidi: isolate;
+}
+.cuts-mark {
+  flex: none;
+  width: 2px;
+  height: 1.4em;
+  background: var(--fg);
+}
+
+.cuts-scroll {
+  position: relative;
+  margin-top: var(--lk-space-sm);
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-color: var(--lk-brass) transparent;
+}
+.cuts-track {
+  position: relative;
+  min-width: 100%;
+  /* Room either side so the first and last grips can be reached */
+  padding: 0 14px;
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.cuts-lane {
+  position: relative;
+}
+.cuts-track.is-dragging {
+  cursor: ew-resize;
+}
+
+/* The two bands: Prop above the line, Opp below it */
+.cut-band {
+  position: relative;
+  height: 52px;
+}
+.cut-block {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2px;
+  border: 2px solid var(--side);
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--side) 26%, transparent);
+  overflow: visible;
+}
+.cut-band-prop .cut-block {
+  border-bottom-width: 4px;
+}
+.cut-band-opp .cut-block {
+  border-top-width: 4px;
+}
+.cut-block.is-short {
+  outline: 2px dashed var(--lk-warn-light);
+  outline-offset: 2px;
+}
+.cut-block-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--lk-chalk);
+  font-size: var(--lk-text-small);
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px var(--lk-scrim);
+  pointer-events: none;
+}
+.cut-block-warn {
+  width: 14px;
+  height: 14px;
+  color: var(--lk-warn-light);
+}
+
+/* An edge you can grab: a wide invisible target with a thin chalk grip */
+.cut-handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 28px;
+  margin-left: -14px;
+  z-index: var(--lk-z-raised);
+  cursor: ew-resize;
+  touch-action: none;
+  outline: none;
+}
+.cut-handle::after {
+  content: "";
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  left: 50%;
+  width: 6px;
+  transform: translateX(-50%);
+  border-radius: 3px;
+  background: var(--lk-chalk);
+  border: 1px solid var(--lk-board);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--lk-scrim) 70%, transparent);
+}
+.cut-handle:hover::after,
+.cut-handle.is-active::after {
+  width: 8px;
+  background: var(--lk-brass-light);
+}
+.cut-handle:focus-visible::after {
+  outline: 2px solid var(--lk-focus-dark);
+  outline-offset: 3px;
+}
+
+/* The shape of the recording, mirrored round the middle line */
+.cut-wave {
+  position: relative;
+  height: 72px;
+}
+.cut-tint {
+  position: absolute;
+  height: 50%;
+}
+.cut-tint-prop {
+  top: 0;
+  background: color-mix(in srgb, var(--prop) 14%, transparent);
+}
+.cut-tint-opp {
+  bottom: 0;
+  background: color-mix(in srgb, var(--opp) 14%, transparent);
+}
+.cut-shape {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.cut-shape path {
+  fill: color-mix(in srgb, var(--lk-chalk) 72%, transparent);
+}
+.cut-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1.5px;
+  background: var(--lk-chalk);
+}
+
+/* Time marks under it */
+.cut-axis {
+  position: relative;
+  height: 28px;
+  border-top: 1px solid color-mix(in srgb, var(--lk-chalk) 30%, transparent);
+}
+.cut-tick {
+  position: absolute;
+  top: 4px;
+  transform: translateX(-50%);
+  font-size: var(--lk-text-small);
+  color: var(--fg-2);
+  font-variant-numeric: lining-nums tabular-nums;
+  white-space: nowrap;
+}
+.cut-tick:first-child {
+  transform: none;
+}
+
+/* The edge being moved, across the whole timeline */
+.cut-cursor {
+  position: absolute;
+  top: 0;
+  bottom: 28px;
+  width: 0;
+  border-left: 1.5px dashed var(--lk-brass-light);
+  pointer-events: none;
+}
+
+/* ---------- One card per speech ---------- */
+.cuts-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lk-space-lg);
+  margin: var(--lk-space-xl) 0 0;
+  padding: 0;
+  list-style: none;
+  max-width: 52rem;
+}
+.cut-row {
+  border-top: 6px solid var(--side-edge);
+}
+.cut-row-prop {
+  --side-edge: var(--lk-prop);
+}
+.cut-row-opp {
+  --side-edge: var(--lk-opp);
+}
+.cut-row.is-warn {
+  box-shadow:
+    inset 0 0 0 2px var(--lk-warn-edge),
+    0 10px 20px -10px color-mix(in srgb, var(--lk-scrim) 90%, transparent);
+}
+.cut-row-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--lk-space-xs) var(--lk-space-md);
+}
+.cut-length {
+  margin: 0;
+  font-weight: 700;
+}
+.cut-words {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lk-space-xs);
+  margin: var(--lk-space-md) 0 0;
+}
+.cut-words > div {
+  display: flex;
+  flex-direction: column;
+}
+.cut-words dt {
+  font-size: var(--lk-text-small);
+  font-weight: 700;
+  color: var(--fg-2);
+}
+.cut-words dd {
+  margin: 0;
+  max-width: 65ch;
+  line-height: 1.5;
+  overflow-wrap: break-word;
+}
+.cut-play {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--lk-space-xs) var(--lk-space-md);
+  margin-top: var(--lk-space-md);
+}
+.cut-play p {
+  margin: 0;
+}
+.cut-play-icon {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+.cut-edges {
+  display: grid;
+  gap: var(--lk-space-md);
+  margin-top: var(--lk-space-md);
+  padding-top: var(--lk-space-md);
+  border-top: 1px solid var(--lk-paper-rule);
+}
+.cut-edge {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--lk-space-xs) var(--lk-space-md);
+}
+.cut-edge-at {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.cut-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(56px, 1fr));
+  gap: var(--lk-space-xs);
+}
+.btn.cut-step {
+  min-height: 44px;
+  padding: 0 var(--lk-space-xs);
+  font-size: var(--lk-text-small);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+@media (min-width: 48rem) {
+  .cut-edges {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* ---------- Sending ---------- */
+.cuts-send {
+  margin-top: var(--lk-space-xl);
+  max-width: 48rem;
+}
+.cuts-back {
+  align-self: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cut-handle::after {
+    transition: none;
+  }
+}
