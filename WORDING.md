@@ -35,34 +35,43 @@ round.
 
 ## Landing page (/)
 
-**The one line**
+The homepage is a scroll: one short line on each full-screen photo.
 
-"For World Schools debate coaches: upload a round, check Debrief's draft
-decision and feedback for every speaker, then download the PDF. Free for
-2 rounds a month."
+**Under the first screen**
 
-**The three short lines**
+"For World Schools debate coaches."
 
-1.  "Upload one recording for each of the 8 speeches."
+**The lines, one per stop**
 
-2.  "Debrief drafts the call, the clashes, content and strategy scores,
-    and feedback for each speaker."
+1.  "Upload a debate."
+2.  "Get the decision." Then, chalked on the board: "Proposition wins",
+    tagged "Sample".
+3.  "The reasoning."
+4.  "Feedback for every speaker."
+5.  "You make the final call."
 
-3.  "Nothing is final until you approve it. Then download the PDF for
-    your speakers."
+For screen readers, under "Upload a debate.": "One recording splits into
+the 8 speeches: 1, 3, 5 and 8 to Prop on the left, 2, 4, 6 and 7 to Opp
+on the right."
+
+**The Sample lines** (made up, always tagged "Sample")
+
+- Prop's sheet: "Prop showed the harm is happening now, and that their
+  plan reaches it first."
+- Opp's sheet: "Opp's best answer came in the reply, too late to weigh
+  against it."
+- Read out with the ring: "The stronger case."
+- 4 · O2's feedback: "Answer Prop's main example first, then build your
+  own."
 
 **The two plans**
 
-| Plan  | Wording                                |
-|-------|----------------------------------------|
-| Free  | "2 rounds a month. No card needed."    |
-| Coach | "12 rounds a month. Rs 3,500 a month." |
+| Plan  | Wording                                  | Button                  |
+|-------|------------------------------------------|-------------------------|
+| Free  | "Rs 0" · "2 rounds a month"              | "Sign up free"          |
+| Coach | "Rs 3,500 a month" · "12 rounds a month" | "Sign up, then upgrade" |
 
-Under the plans: "Rounds come back on the 1st of each month. Upgrade is
-in test mode for now, so no payment is taken."
-
-Under that, small: "Debrief scores content and strategy only. You add
-style on your own ballot."
+Under the plans, small: "Test mode for now. No payment is taken."
 
 **Labels and links**
 

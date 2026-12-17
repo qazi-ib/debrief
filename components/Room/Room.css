@@ -22,7 +22,7 @@
 
 .room__scene {
   position: relative;
-  height: 90svh;
+  height: 100svh;
   min-height: 420px;
   overflow: hidden;
   container-type: size;
@@ -34,8 +34,7 @@
   --lk-cta-y: 540;
   --lk-s: max(100cqw / var(--lk-pw), 100cqh / var(--lk-ph));
 }
-/* Phones and any tall, narrow screen: the tall photo. This is where the two
-   photos would crop the same amount (the scene is 90% of the height). */
+/* Phones and any tall, narrow screen: the tall photo. */
 @media (max-aspect-ratio: 9/10) {
   .room__scene {
     --lk-pw: 756;
@@ -63,6 +62,19 @@
   .room__photo {
     transform: scale(1.02);
   }
+}
+
+/* The darkening behind the menu and behind DEBRIEF, and the button and menu,
+   each sit in a layer the size of the photo so the homepage can fade them as
+   one (components/home/Story.tsx). Clicks go through the layers themselves. */
+.room__dim,
+.room__chrome {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.room__chrome > * {
+  pointer-events: auto;
 }
 
 /* Soft dark shadow behind the title: an ellipse 400 x 120 photo px each way,
@@ -324,39 +336,111 @@
   }
 }
 
-/* ---------- The line that peeks out under the photo ---------- */
+/* ---------- The line at the foot of the photo ----------
+   Small, on a soft shade that fades up from the bottom edge, so it reads on
+   the light floor. No band: the photo runs to the bottom of the screen. */
+.room__foot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 72px var(--lk-space-lg) var(--lk-space-lg);
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--lk-scrim) 62%, transparent) 0%,
+    color-mix(in srgb, var(--lk-scrim) 40%, transparent) 40%,
+    color-mix(in srgb, var(--lk-scrim) 14%, transparent) 75%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
 .room__line {
   margin: 0 auto;
   max-width: 1360px;
-  padding: var(--lk-space-lg) var(--lk-space-lg) var(--lk-space-xl);
   text-wrap: balance;
   text-align: center;
-  font-size: 22px;
-  line-height: 1.45;
+  font-size: 20px;
+  line-height: 1.35;
   color: var(--lk-white);
 }
-.room__line strong {
-  font-weight: 700;
-  color: var(--lk-brass-light);
-  white-space: nowrap;
-}
-.room__line-short {
-  display: none;
-}
-/* Phones: the short line from the phone comp */
+/* Phones: left-aligned, as in the phone comp */
 @media (max-width: 47.99rem) {
+  .room__foot {
+    padding: 64px 20px 20px;
+  }
   .room__line {
     font-size: var(--lk-text-body);
     line-height: 1.3;
     text-align: left;
     text-wrap: pretty;
-    padding: 17px 20px var(--lk-space-xl);
   }
-  .room__line-long {
-    display: none;
+}
+
+/* ---------- The opening (components/home/Opening.tsx) ----------
+   The word sits in its own box so the opening can chalk it on and scale it
+   without touching the heading's place. */
+.room__ink {
+  display: inline-block;
+}
+
+/* Over the photo, under the title and the menu. Shown only while the room is
+   marked data-open, which the page's first script sets before any paint. */
+.room__open {
+  display: none;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--lk-board);
+  pointer-events: none;
+}
+.room[data-open] .room__open {
+  display: block;
+}
+.room__open-canvas,
+.room__open-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+/* The tall photo, framed exactly like the first screen's (2% larger) */
+.room__open-photo {
+  overflow: hidden;
+  transform: scale(1.02);
+}
+.room__open-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 50%;
+  display: block;
+}
+
+/* Waiting for the page's script: a dark screen. A safety net: if the script
+   never comes, this lets go after 4.5 s and the first screen shows as usual. */
+.room[data-open="wait"] :is(.room__top, .room__shade, .room__title, .room__cta, .room__nav, .room__line) {
+  animation: lk-open-hold 4.5s linear;
+}
+.room[data-open="wait"] .room__open {
+  animation: lk-open-gone 4.5s linear forwards;
+}
+@keyframes lk-open-hold {
+  from,
+  to {
+    opacity: 0;
   }
-  .room__line-short {
-    display: inline;
+}
+@keyframes lk-open-gone {
+  0%,
+  99% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    visibility: hidden;
   }
 }
 

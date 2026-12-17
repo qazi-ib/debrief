@@ -1,94 +1,614 @@
-/* Hallmark · home below the room · shape: the owner's first screen (components/Room), then one blackboard: the three lines chalked large with Bungee numerals, the two plans pinned to cork · tokens: app/globals.css · copy: verbatim (WORDING.md) */
+/* Hallmark · homepage story · shape: the owner's first screen (components/Room), then one full-screen picture and one short line per stop, edge to edge; no board frame on this page · tokens: app/globals.css · copy: verbatim (WORDING.md, "Landing page") · motion: gsap ScrollTrigger over CSS sticky (components/home/Story.tsx), a still picture per stop without it */
+/* Hallmark · waive 24b · the big lines are sized off the screen (clamp of vw and svh), not the type scale: each is the only words on a full-screen picture · the fan, the wave and the sheets are placed in shares of the screen so they keep their place on the photo */
 
-.home-board {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: var(--lk-space-2xl) var(--lk-space-xl);
-  align-items: start;
+/* ======================================================================
+   The page as it reads with scripting off or with reduced motion:
+   every stop is one full-screen still picture with its line, in order.
+   ====================================================================== */
+
+.home {
+  background: var(--lk-board);
+  color: var(--lk-chalk);
 }
-.home-steps {
-  grid-column: 1 / span 7;
+
+.scene {
+  position: relative;
+}
+.scene__stage {
+  position: relative;
+}
+.scene__media {
+  display: none;
+}
+
+.stop {
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
-  gap: var(--lk-space-xl);
+  min-height: 100svh;
+  overflow: hidden;
+  background: var(--lk-board);
+}
+.stop__pic,
+.stop__pic img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.stop__pic {
+  z-index: -1;
+  overflow: hidden;
+}
+.stop__pic img {
+  object-fit: cover;
+  object-position: 50% 50%;
+}
+.stop__inner {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: clamp(56px, 10svh, 112px) clamp(20px, 5vw, 80px) clamp(32px, 7svh, 72px);
+}
+
+/* ----- The small top links after the first screen (HomeBar.tsx): DEBRIEF
+   and "Sign up free" on the photo, no bar behind them, only a soft shadow
+   on the letters so they read on a light photo. They slide up out of view
+   while you scroll down and come back when you scroll up. ----- */
+.homebar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px clamp(18px, 3vw, 34px) 0;
+  pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-120%);
+  transition:
+    transform var(--lk-dur-long) var(--lk-ease-out),
+    opacity var(--lk-dur-short) var(--lk-ease-out),
+    visibility 0s linear var(--lk-dur-long);
+}
+.homebar[data-shown="true"] {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition:
+    transform var(--lk-dur-long) var(--lk-ease-out),
+    opacity var(--lk-dur-short) var(--lk-ease-out),
+    visibility 0s;
+}
+.homebar a {
+  pointer-events: auto;
+  color: var(--lk-white);
+  text-decoration: none;
+  white-space: nowrap;
+  text-shadow: 0 1px 10px color-mix(in srgb, var(--lk-scrim) 80%, transparent);
+}
+.homebar a:focus-visible {
+  outline: 2px solid var(--lk-focus-dark);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+.homebar__mark {
+  font-size: 34px;
+  padding: 6px 0;
+}
+.homebar__out {
+  padding: 9px 16px;
+  border: 1px solid var(--lk-white);
+  border-radius: 6px;
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1;
+  box-shadow: 0 2px 14px -4px color-mix(in srgb, var(--lk-scrim) 70%, transparent);
+  transition: background-color var(--lk-dur-short) var(--lk-ease-out);
+}
+.homebar__out:hover {
+  background: color-mix(in srgb, var(--lk-white) 12%, transparent);
+}
+@media (max-width: 47.99rem) {
+  .homebar__mark {
+    font-size: 26px;
+  }
+  .homebar__out {
+    padding: 11px 14px;
+    font-size: 19px;
+  }
+}
+/* With reduced motion they simply fade, without sliding */
+@media (prefers-reduced-motion: reduce) {
+  .homebar {
+    transform: none;
+  }
+}
+
+/* ----- The big line on each stop. Cormorant 700, chalk white. A soft dark
+   shade sits behind it, so it reads where the picture is light. ----- */
+.home-line {
+  position: relative;
+  align-self: flex-start;
+  max-width: 13ch;
+  margin: 0;
+  font-family: var(--lk-font-serif);
+  font-weight: 700;
+  font-size: clamp(40px, 3.6vw + 22px, 88px);
+  line-height: 1.04;
+  letter-spacing: -0.01em;
+  color: var(--lk-chalk);
+  text-wrap: balance;
+}
+.home-line .emerge__shade {
+  position: absolute;
+  inset: -55% -30% -55% -22%;
+  z-index: -1;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--lk-scrim) 62%, transparent) 0%,
+    color-mix(in srgb, var(--lk-scrim) 52%, transparent) 40%,
+    color-mix(in srgb, var(--lk-scrim) 24%, transparent) 72%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+.emerge__word {
+  display: inline-block;
+}
+
+/* ----- 2. Upload a debate: the wave ----- */
+.stop--upload .home-line {
+  align-self: center;
+  text-align: center;
+}
+.wave {
+  position: relative;
+  flex: 1;
+  min-height: 300px;
+  margin-top: clamp(24px, 5svh, 56px);
+  --seg: clamp(68px, 7vw, 116px);
+}
+.wave__shade {
+  position: absolute;
+  inset: -8% -2%;
+  z-index: -1;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--lk-scrim) 68%, transparent) 0%,
+    color-mix(in srgb, var(--lk-scrim) 52%, transparent) 55%,
+    color-mix(in srgb, var(--lk-scrim) 20%, transparent) 82%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+.wave__field {
+  position: absolute;
+  inset: 0;
+}
+/* Prop's four on the left, Opp's four on the right, in speaking order */
+.wave__seg {
+  position: absolute;
+  top: calc(var(--row) * 25%);
+  left: calc(24% - var(--seg) / 2);
+  width: var(--seg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.wave__seg--opp {
+  left: calc(76% - var(--seg) / 2);
+}
+.wave__barbox {
+  display: block;
+  width: 100%;
+  aspect-ratio: 110 / 40;
+}
+.wave__bars {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: var(--lk-chalk);
+}
+.wave__label {
+  font-size: var(--lk-text-label);
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+/* ----- 3. Get the decision ----- */
+.stop--decision .home-line {
+  align-self: center;
+  text-align: center;
+}
+.verdict {
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--lk-space-sm);
+  text-align: center;
+}
+.verdict__words {
+  margin: 0;
+  font-size: clamp(40px, 6.4vw, 88px);
+  line-height: 1.1;
+  color: var(--lk-prop-light);
+  text-wrap: balance;
+}
+.verdict__word {
+  display: inline-block;
+}
+.verdict__line {
+  display: block;
+  width: min(100%, 11em);
+  height: 18px;
+  overflow: visible;
+  font-size: clamp(40px, 6.4vw, 88px);
+}
+.verdict__line path {
+  fill: none;
+  stroke: var(--lk-chalk);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+@media (max-width: 47.99rem) {
+  .verdict__words {
+    -webkit-text-stroke-width: 0.045em;
+  }
+}
+
+/* ----- 4. The reasoning: two sheets, a chalk ring ----- */
+.sheets {
+  position: relative;
+  margin-top: auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(40px, 7vw, 140px);
+  align-items: start;
+  padding-top: var(--lk-space-xl);
+}
+/* One tag for both sheets: centred between them, level with their tops */
+.sheets__tag {
+  position: absolute;
+  top: var(--lk-space-xl);
+  left: 50%;
+  translate: -50% 0;
+}
+.sheet {
+  position: relative;
+  max-width: 28rem;
+  padding: var(--lk-space-md) var(--lk-space-lg) var(--lk-space-lg);
+  background: var(--lk-paper);
+  color: var(--lk-ink);
+  border-radius: 2px;
+  box-shadow: 0 14px 28px -12px color-mix(in srgb, var(--lk-scrim) 90%, transparent);
+  --prop: var(--lk-prop);
+  --opp: var(--lk-opp);
+}
+.sheet--prop {
+  justify-self: start;
+  border-top: 6px solid var(--lk-prop);
+}
+.sheet--opp {
+  justify-self: end;
+  border-top: 6px solid var(--lk-opp);
+}
+.sheet__side {
+  margin: 0;
+  font-size: var(--lk-text-label);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.sheet__text {
+  margin: var(--lk-space-2xs) 0 0;
+  font-size: var(--lk-text-body);
+  line-height: 1.45;
+}
+.sheet__ring {
+  position: absolute;
+  left: -26px;
+  top: -32px;
+  width: calc(100% + 52px);
+  height: calc(100% + 58px);
+  overflow: visible;
+  pointer-events: none;
+}
+.sheet__ring path {
+  fill: none;
+  stroke: var(--lk-chalk);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+/* ----- 5. Feedback: eight sheets fan out, one lifts ----- */
+.moment {
+  position: relative;
+  flex: 1;
+  min-height: 380px;
+  margin-top: var(--lk-space-lg);
+  --card-w: clamp(84px, 8.4vw, 132px);
+  --card-h: calc(var(--card-w) * 0.7);
+  --fan-k: 1;
+  --fan-rows: 1;
+}
+/* Raised by most of a sheet's height: the outer sheets dip as they turn */
+.fan {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--card-h) * 0.85);
+  width: 0;
+  height: var(--card-h);
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.home-step {
-  display: grid;
-  grid-template-columns: 3.5rem minmax(0, 1fr);
-  gap: var(--lk-space-lg);
-  align-items: baseline;
+.fan__card {
+  position: absolute;
+  bottom: 0;
+  left: calc(var(--card-w) / -2);
+  width: var(--card-w);
+  height: var(--card-h);
+  padding: 8px 8px 0;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0 13px,
+      var(--lk-paper-rule) 13px 14px
+    )
+    0 34px / 100% calc(100% - 42px) no-repeat,
+    var(--lk-paper);
+  border-top: 4px solid var(--fan-side);
+  border-radius: 1px;
+  box-shadow: 0 8px 14px -8px color-mix(in srgb, var(--lk-scrim) 85%, transparent);
+  /* The fan turns about a point 9 sheet heights below each sheet. --fan-k
+     narrows it on phones; Story.tsx reads the same numbers. */
+  transform-origin: 50% 900%;
+  rotate: calc(var(--a) * var(--fan-k));
+  --prop: var(--lk-prop);
+  --opp: var(--lk-opp);
 }
-.home-num {
-  font-size: 64px;
-  line-height: 0.9;
-  color: var(--lk-brass-light);
+.fan__card--prop {
+  --fan-side: var(--lk-prop);
 }
-.home-step p {
-  margin: 0;
-  max-width: 34ch;
-  font-size: clamp(24px, 3vw, 32px);
-  line-height: 1.3;
+.fan__card--opp {
+  --fan-side: var(--lk-opp);
+}
+/* Each sheet's tag sits at its left edge: the part the next sheet leaves
+   uncovered */
+.fan__tag {
+  display: block;
+  font-size: var(--lk-text-label);
   font-weight: 700;
-  color: var(--fg);
-}
-.home-plans {
-  grid-column: 8 / span 5;
-  display: flex;
-  flex-direction: column;
-  gap: var(--lk-space-lg);
-}
-.home-cards {
-  display: grid;
-  gap: var(--lk-space-lg);
-}
-.home-cards .card {
-  padding-top: var(--lk-space-xl);
-}
-.home-cards .card:nth-child(odd) {
-  transform: rotate(-0.6deg);
-}
-.home-cards .card:nth-child(even) {
-  transform: rotate(0.5deg);
-}
-.home-cards .card p {
-  margin: var(--lk-space-xs) 0 0;
-}
-.home-plan {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--lk-space-2xs) var(--lk-space-md);
-  margin: 0;
-  font-size: var(--lk-text-title);
-}
-.home-price {
-  font-size: var(--lk-text-body);
+  line-height: 1.2;
   white-space: nowrap;
 }
-.home-note {
-  margin: 0;
-  max-width: 48ch;
+/* The lifted sheet hangs just above the fan it came out of */
+.lift {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--card-h) * 2.2 + var(--lk-space-xl));
+  width: min(100%, 26rem);
+  translate: -50% 0;
+  padding: var(--lk-space-md) var(--lk-space-lg) var(--lk-space-lg);
+}
+.lift__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--lk-space-sm);
+}
+.lift__text {
+  margin: var(--lk-space-sm) 0 0;
+  font-size: var(--lk-text-body);
+  line-height: 1.45;
 }
 
-@media (max-width: 63.99rem) {
-  .home-board {
-    grid-template-columns: minmax(0, 1fr);
+/* ----- 6. The plans, on the desk ----- */
+.stop--plans .stop__inner {
+  justify-content: center;
+}
+/* The cards themselves are components/plans (plans.css). Here only the
+   soft shade that keeps the small note readable on the desk. */
+.stop--plans .plans__note::before {
+  content: "";
+  position: absolute;
+  inset: -80% -18%;
+  z-index: -1;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--lk-scrim) 60%, transparent) 0%,
+    color-mix(in srgb, var(--lk-scrim) 36%, transparent) 60%,
+    transparent 100%
+  );
+}
+
+/* ----- 7. You make the final call ----- */
+.stop--final .stop__inner {
+  align-items: center;
+  text-align: center;
+  padding-top: clamp(96px, 20svh, 220px);
+}
+.stop--final .home-line {
+  align-self: center;
+  max-width: 14ch;
+}
+.final__btn {
+  margin-top: auto;
+  margin-bottom: clamp(48px, 16svh, 160px);
+}
+
+/* ----- Phones ----- */
+@media (max-width: 47.99rem) {
+  /* Two rows of 4 (Story.tsx reads --fan-rows): Prop in front, Opp just
+     behind and higher, so every tag stays in view at 16 px */
+  .moment {
+    --card-w: 84px;
+    --fan-rows: 2;
   }
-  .home-steps,
-  .home-plans {
-    grid-column: 1 / -1;
+  .fan__card {
+    rotate: var(--a2);
+  }
+  .fan__card--prop {
+    z-index: 1;
+  }
+  .fan__card--opp {
+    bottom: calc(var(--card-h) * 0.62);
+  }
+  .fan {
+    bottom: calc(var(--card-h) * 0.15);
+  }
+  .fan__tag {
+    font-size: var(--lk-text-small);
+  }
+  .wave {
+    --seg: 72px;
+  }
+  .wave__seg {
+    left: calc(26% - var(--seg) / 2);
+  }
+  .wave__seg--opp {
+    left: calc(74% - var(--seg) / 2);
+  }
+  .sheets {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--lk-space-lg);
+    padding-top: var(--lk-space-2xl);
+  }
+  .sheets__tag {
+    top: 0;
+    left: 0;
+    translate: none;
+  }
+  .sheet--opp {
+    justify-self: stretch;
+  }
+  .sheet__ring {
+    left: -12px;
+    width: calc(100% + 24px);
   }
 }
-@media (max-width: 47.99rem) {
-  .home-step {
-    grid-template-columns: 2.5rem minmax(0, 1fr);
-    gap: var(--lk-space-md);
+
+/* ======================================================================
+   The moving page: each scene is taller than the screen and its picture
+   holds still (sticky) while its moment plays from the scroll position.
+   The same switch as MOTION_QUERY in components/home/media.ts.
+   ====================================================================== */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 30rem) {
+  .scene {
+    height: calc((var(--d) + 100) * 1svh);
   }
-  .home-num {
-    font-size: 48px;
+  .scene__stage {
+    position: sticky;
+    top: 0;
+    height: 100lvh;
+    overflow: hidden;
+    background: var(--lk-board);
+  }
+  .stop {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 100svh;
+    min-height: 0;
+    overflow: visible;
+    background: none;
+  }
+  .stop__pic {
+    height: 100lvh;
+  }
+  .stop__pic--still {
+    display: none;
+  }
+
+  /* The first scene is one shot on one still stage. The first screen lies
+     on top; under it the same view, sharp (.walk__start), then the walk's
+     canvas. Story.tsx clears the first screen and fades its blurred photo
+     away, then the frames take over. */
+  .scene__room {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+  .scene__room > .room,
+  .scene__room .room__scene {
+    height: 100%;
+    min-height: 0;
+    background: transparent;
+  }
+  /* The line keeps clear of a phone's toolbar */
+  .scene__room .room__foot {
+    bottom: calc(100lvh - 100svh);
+  }
+  /* DEBRIEF is wiped off left to right: Story.tsx moves --wipe. Not while
+     the opening plays, when the word is far larger than its box. The extra
+     padding keeps the letters' edges inside the mask. */
+  .scene__room .room:not([data-open]) .room__title {
+    padding: 0.25em 0.25em 0.25em calc(0.25em + var(--lk-track));
+    mask-image: linear-gradient(90deg, transparent var(--wipe, -30%), #000 calc(var(--wipe, -30%) + 30%));
+  }
+  .scene--walk .stop {
+    z-index: 2;
+    pointer-events: none;
+  }
+  .scene__media {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+  .walk__canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  /* Blank until its first frame is drawn */
+  .walk__canvas:not([data-drawn]) {
+    visibility: hidden;
+  }
+  /* Framed exactly like the first screen's photo and the canvas */
+  .walk__start {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+  .walk__start img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    transform: scale(1.0125);
+  }
+
+  /* Phones: the reasoning picture is wider than the screen and pans from
+     Prop's chair to Opp's (Story.tsx) */
+  .stop__pic--pan img {
+    will-change: transform;
+  }
+}
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 30rem) and (max-aspect-ratio: 9/10) {
+  .walk__start img {
+    transform: scale(1.02);
+  }
+  .stop__pic--pan img {
+    right: auto;
+    width: auto;
+    max-width: none;
+    aspect-ratio: 16 / 9;
   }
 }

@@ -2,7 +2,7 @@
 
 Qazi approved this look on 17 Dec 2026. It decides how every page looks. CLAUDE.md still wins on what a page does and says. Change this file only on purpose, after Qazi agrees.
 
-Every page on the site now uses this look. The homepage shows the first screen; every other page shows the board. The classes and pieces to build with are listed under Code.
+Every page on the site now uses this look. The homepage is the room itself: the first screen, then full-screen photos as you scroll, with no board frame. Every other page shows the board. The classes and pieces to build with are listed under Code.
 
 ## The idea
 
@@ -54,7 +54,7 @@ Amber, never mustard, and always with a triangle icon and words. On slate: text 
 - **The board:** `public/room/slate.webp` (the real blackboard from the photo, enlarged) over blackboard colour. A 14 px walnut frame (8 px on phones) with a brass hairline inside it, and a walnut chalk ledge under it.
 - **Chalk on slate:** headings, short notes, the verdict, forms.
 - **Pinned paper:** anything over two sentences. White paper, a brass pin at the top, a shadow with offset. Cases get a 6 px team-colour top edge.
-- **Straight or tilted:** long reading (the decision, the feedback, the dissent, the two cases) is always on straight paper. Only small tags and short notes may tilt, by 1.5° or less: the speech tags and the "Sample" tag.
+- **Straight or tilted:** long reading (the decision, the feedback, the dissent, the two cases) is always on straight paper. Only small tags and short notes may tilt, by 1.5° or less: the speech tags and the "Sample" tag. On the homepage only, the eight small sheets fan out by up to 24° (they hold just a speech tag), and the two plan cards rest at 0.6° and 0.5° and tilt up to 6° under a mouse (homepage and /pricing).
 - **Cork board** (mustard, 6 px walnut border): lists of short items, such as the speakers.
 - **Felt board** (teal, 6 px walnut border): holds a long-reading paper, such as feedback.
 - Never tilt a field, a button or anything you type into.
@@ -82,9 +82,9 @@ Amber, never mustard, and always with a triangle icon and words. On slate: text 
 
 ## Homepage first screen
 
-Built exactly from Qazi's two approved pictures: laptop (1344 × 756) and phone (375 × 812). It lives in `components/Room` (`Room.tsx`, `RoomMenu.tsx`, `Room.css`), and the homepage (`app/page.tsx`) shows it at the top, with the board below.
+Built exactly from Qazi's two approved pictures: laptop (1344 × 756) and phone (375 × 812). It lives in `components/Room` (`Room.tsx`, `RoomMenu.tsx`, `Room.css`), and the homepage (`app/page.tsx`) shows it at the top, with the scroll story below it (see Homepage scroll).
 
-The photo fills the width and 90% of the screen height, centred, with the sides or top cropped. The site serves small versions with the blur already in them (no live blur): 3 px at the photo's own width, scaled with it, so about 1.6 px on a 375 px phone. No pale edges.
+The photo fills the whole screen, edge to edge and top to bottom, on every size (laptops, phones, wide screens), centred, with the sides or top cropped. There is no dark strip under it. The site serves small versions with the blur already in them (no live blur): 3 px at the photo's own width, scaled with it, so about 1.6 px on a 375 px phone. No pale edges.
 
 Everything on the photo is placed in the photo's own pixels, so it stays on the blackboard at every size.
 
@@ -96,7 +96,7 @@ Everything on the photo is placed in the photo's own pixels, so it stays on the 
 - A soft darkening across the top 300 px, stronger behind the menu.
 - The button "Click to upload your debate": `#14181A` at 88%, a thin white border, 10 px corners, its middle at y 540.
 - **Menu:** top right. Pricing, Sample debate, Sign in, and "Sign up free" in a thin white outline.
-- **Under the photo:** on the blackboard colour, centred: the WORDING.md line for coaches, ending "Free for 2 rounds a month."
+- **At the bottom of the photo:** small (20 px), centred, white on a soft dark shade that fades upward: "For World Schools debate coaches." Nothing else.
 
 ### Phones and any tall, narrow screen (narrower than 9:10)
 
@@ -106,9 +106,54 @@ Everything on the photo is placed in the photo's own pixels, so it stays on the 
 - The top darkening reaches 440 px down and is a little stronger.
 - The button is centred at y 880 in the photo, about 275 × 60 px on a 375 phone.
 - **Menu:** top right, only "Menu" and "Sign up free". Menu opens a dark panel (`#14181A`, thin white border, 10 px corners) under it, lined up with Sign up free, holding Pricing, Sample debate and Sign in, each 48 px tall. It works before the page's script loads, and closes with Escape, a tap outside or a link.
-- **Under the photo:** on the blackboard colour, left-aligned: "For World Schools debate coaches. Free for 2 rounds a month."
+- **At the bottom of the photo:** small (16 px), left-aligned, white on the same soft shade: "For World Schools debate coaches." Nothing else.
 
 Nothing else on this screen.
+
+## Homepage scroll
+
+The homepage is more scrolling and much less text: each stop is one full-screen photo and one short line. Classy, calm, real. No glow, sunbeams, particles, glass or gradient text. **The homepage never uses the board frame or the walnut box: photos go edge to edge.** It lives in `components/home` (`Story.tsx`, `Opening.tsx`, `frames.ts`, `words.ts`, `Wave.tsx`) and `app/home.css`, with two pieces in `components/fx`: `TextEmerge.tsx` (from Originkit) and `TiltCard.tsx` (from 21st.dev).
+
+**The opening** (under 3 s, once per visit, tap, key or scroll skips it). A dark screen close on the blackboard; DEBRIEF is chalked on letter by letter; the camera pulls back down the aisle (the walk frames played backwards) while DEBRIEF shrinks with the board into its place on the first screen; then the photo softens and the button and menu fade in. It lands exactly on the first screen. On phones it zooms out of `tall.png`'s blackboard instead. If the frames aren't ready 1.5 s after the page starts, it is skipped. It never runs for a signed-in coach (they go to Your rounds), with reduced motion, or when the page opens scrolled.
+
+**The stops**, in order:
+
+1. The first screen, with "For World Schools debate coaches." at the bottom of the photo.
+2. The walk: the camera glides down the aisle as you scroll. "Upload a debate." appears only once the walk has begun. One chalk-white sound wave splits into 8: 1, 3, 5 and 8 go to the Prop side on the left, 2, 4, 6 and 7 to the Opp side on the right, each with its label.
+3. The blackboard fills the screen. "Get the decision." "Proposition wins" is chalked on and underlined, tagged "Sample".
+4. `reasoning.png`. "The reasoning." Two white sheets slide in, Prop from the left and Opp from the right (team colour on top, label in words), one line each from the Sample debate. A chalk ring closes round the stronger one.
+5. `desk.png`. "Feedback for every speaker." Eight small sheets fan out, each with its speech tag (on phones, two rows of 4: Prop in front, Opp behind). Speech 4 · O2 lifts towards you with one line of feedback, tagged "Sample".
+6. The same desk. The Free and Coach cards drop onto it, one after the other (see Plan cards), and under them "Test mode for now. No payment is taken."
+7. `evening.png`. "You make the final call." One button, "Sign up free", then the footer.
+
+**One continuous shot.** The first screen and the walk are one picture that never leaves the screen; there is no repeat of the room and no strip between them. The first bit of scrolling clears the first screen, all at once:
+
+- DEBRIEF's letters drift slightly apart and fade like chalk wiped off, left to right.
+- The button, the menu and the bottom line fade and sink a little (about 18 px). Once faded they can't be clicked or tabbed to.
+- The photo comes into focus. This is a cross-fade from the blurred photo to a sharp one underneath, never a live blur.
+
+When it is sharp, the same scroll carries straight on into the walk. On wide screens the sharp picture is the walk's first frame, shown at the same 1.25% enlargement as the canvas, so the hand-off has no jump, flash, size or colour change. On phones the sharp picture is `tall.png` without the blur, and it fades softly into the walk frames as the walk starts. Scrolling back up plays it all in reverse and ends on the first screen. Without motion (reduced motion, a short screen or scripting off) the first screen is the still version: blurred photo, everything in place.
+
+**The top links.** After the first screen there is no full menu: only DEBRIEF on the left (home) and "Sign up free" in a thin white outline on the right, sitting on the photo with no bar behind them (a soft shadow on the letters keeps them readable). They slide away while you scroll down and come back when you scroll up; with reduced motion they fade instead. They appear only after the room's menu has faded away, and hide at once if you scroll back to where it returns. Without scripting the top links never show.
+
+**How it moves.** gsap with ScrollTrigger, nothing else. Each scene is tall, and its photo stays put with `position: sticky` while its moment plays from the scroll position (scrubbed), then the next scene takes over. Nothing pins, traps or changes the speed of the scroll. The big lines appear with Text Emerge when their stop arrives: word by word from the middle, from 92% size, a slow fade, no blur, and a soft dark shade behind them that comes with them. They go back if you scroll back above them.
+
+**The walk** is 96 still frames of `walk.mp4` (webp, 1280 × 720, 3.3 MB) drawn on a canvas by scroll position, never the video itself. Phones get 64 frames cropped to the middle (540 × 720, 0.9 MB). They load after the text and the first photo, last frame and every 8th first. The originals live in `media/originals`, outside `public/`, so they are never served.
+
+**Photos:** each comes as avif and webp at two widths (768 and 1280 or 1344), cropped from the middle on phones. The desk is different: it is shot from straight above, so phones and upright tablets get it turned on its side (`desk-tall`, 756 and 1134 wide) instead of a few hundred pixels of the wide picture blown up, and laptops get 1344 and 2016 wide, saved at high quality.
+
+## Plan cards
+
+The same two cards on the homepage desk and on /pricing (`components/plans`). The words, prices and buttons are the ones in WORDING.md.
+
+- **Free** is an old paper debate ticket: white paper, a thin ink border inside, the right edge torn along its perforation (a row of half holes). Its button is the ink one.
+- **Coach** is a private club membership card: deep school green (`--lk-green-deep`, `#193D2C`), a fine brass border inside a darker brass edge, 8 px corners, chalk-white words. It is a little bigger, lies on top and casts a longer shadow, so it is clearly the special one. Its button is solid brass with dark words.
+- The right half of each holds its number of rounds, huge, in Bungee Hairline (2 and 12), and under it that many tally marks, in fours with a stroke through them. The number is hidden from screen readers: the words already say it.
+- **Landing:** they drop one after the other with a little weight (a fall, a 3 px settle), a tiny turn as they come down, and the shadow tightening from big and faint to close and dark. Once a card has landed its marks are drawn one by one. On the homepage this follows the scroll; on /pricing it plays once when the cards come into view. With reduced motion or no scripting the cards lie in place, marks drawn.
+- Shadows are real ones lying on the desk (they stay put while a card tilts): no glow, no shine, no gradients on the cards. The hover tilt stays (up to 6°, mouse only).
+- Side by side from 64rem; below that one above the other, Free first, both fully on screen on a 375 × 667 phone.
+
+**Without motion.** With reduced motion, a short screen, or scripting off: no opening, nothing sticks, and each stop is one still photo with its line and its pieces already in place. Everything is real text in reading order, so screen readers read the page top to bottom, and anything you can tab to brings its stop into view.
 
 ## Motion
 
@@ -116,7 +161,7 @@ Nothing else on this screen.
 
 **Big moments** are allowed and wanted. They may loop, follow the mouse or the scroll, and move more than transform and opacity:
 
-- **The homepage room:** faint tree shadows moving on the wall; slight depth with the mouse or phone tilt; an opening that starts close up on the blackboard while DEBRIEF is chalked on and pulls back to the judge's seat; and a story below that moves as you scroll.
+- **The homepage room:** the opening and the scroll story (see Homepage scroll).
 - **The waiting screen:** a slowly turning globe of debate words while a round is judged.
 - **The verdict reveal**, and **the clash board** coming alive as you scroll.
 - **The drills motion wheel.**
