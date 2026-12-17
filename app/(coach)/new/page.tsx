@@ -74,9 +74,9 @@ const EIGHT_HOW = "Choose each speech's file next to the speaker's name below.";
 const SHORT_TITLE = "No recording? Use our sample debate.";
 const SHORT_HOW =
   "It goes in the box above, with its motion, teams and names filled in. Nothing to download. It counts as one of your rounds.";
-const SHORT_BUTTON = "Use our short debate";
-const SHORT_FETCHING = "Getting the short debate…";
-const SHORT_FAILED = "We couldn't get the short debate. Check your internet and try again.";
+const SHORT_BUTTON = "Use our sample debate";
+const SHORT_FETCHING = "Getting the sample debate…";
+const SHORT_FAILED = "We couldn't get the sample debate. Check your internet and try again.";
 const SHRINKING = "Shrinking it on your device. Nothing has been uploaded yet.";
 const SHRINK_FAILED =
   "This device couldn't shrink the file. Try on a laptop, or save it as a small MP3 first.";
