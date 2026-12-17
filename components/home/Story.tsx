@@ -35,6 +35,10 @@ import { LINES, PLANS, PLANS_NOTE, SAMPLE, SIGN_UP } from "./words";
 
 const FAN = [1, 3, 5, 8, 2, 4, 6, 7];
 const FAN_SPREAD = 24;
+// The first scene's scroll length, in screen heights x 100, and the first
+// part of it, which clears the first screen and brings the photo into focus
+const WALK_D = 510;
+const CLEAR = 70 / WALK_D;
 // On phones the fan is too narrow for 8 tags in one row, so each team gets a
 // row of 4: Prop in front, Opp just behind it, with this much turn between sheets
 const ROW_STEP = 6;
@@ -85,19 +89,22 @@ export default function Story({ room }: { room: ReactNode }) {
     <main ref={ref} className="home">
       <HomeBar />
       {/* ----- 1 to 3: the first screen, then the walk to the blackboard ----- */}
-      <div className="scene scene--walk" style={{ "--d": 440 } as CSSProperties}>
-        <div className="scene__room">{room}</div>
-
+      {/* One shot: the first screen stays still while it clears and comes
+          into focus, then the same scroll walks down the aisle. */}
+      <div className="scene scene--walk" style={{ "--d": WALK_D } as CSSProperties}>
         <div className="scene__stage">
+          <div className="scene__room">{room}</div>
+
+          {/* Under the first screen's blurred photo: the same view, sharp.
+              Wide screens: the walk's own first frame, framed like the canvas,
+              so focus and walk meet without a jump. Phones: tall.png, sharp. */}
           <div className="scene__media" aria-hidden="true">
             <canvas className="walk__canvas" />
             <div className="walk__start">
               <picture>
                 <source media={TALL_QUERY} type="image/avif" srcSet="/room/sharp-tall-480.avif 480w, /room/sharp-tall-756.avif 756w" sizes="100vw" />
                 <source media={TALL_QUERY} type="image/webp" srcSet="/room/sharp-tall-480.webp 480w, /room/sharp-tall-756.webp 756w" sizes="100vw" />
-                <source type="image/avif" srcSet="/room/sharp-wide-768.avif 768w, /room/sharp-wide-1344.avif 1344w" sizes="100vw" />
-                <source type="image/webp" srcSet="/room/sharp-wide-768.webp 768w, /room/sharp-wide-1344.webp 1344w" sizes="100vw" />
-                <img src="/room/sharp-wide-1344.webp" alt="" width={1344} height={756} decoding="async" fetchPriority="low" />
+                <img src="/room/walk/d/00.webp" alt="" width={1280} height={720} decoding="async" />
               </picture>
             </div>
           </div>
@@ -131,8 +138,6 @@ export default function Story({ room }: { room: ReactNode }) {
             </div>
           </section>
         </div>
-
-        <div className="walk__track" aria-hidden="true" />
       </div>
 
       {/* ----- 4: the reasoning ----- */}
@@ -320,11 +325,12 @@ function play(root: HTMLElement, tall: boolean): () => void {
 
     // ----- The walk -----
     const walk = $(".scene--walk");
-    const track = $(".walk__track", walk);
     const canvas = $<HTMLCanvasElement>(".walk__canvas", walk);
     const start = $(".walk__start", walk);
     const set = tall ? TALL_SET : WIDE_SET;
-    const painter = new Painter(canvas, set);
+    // Wide screens: framed like the first screen's photo (1.25% larger), so
+    // the photo, the sharp first frame and the walk all line up
+    const painter = new Painter(canvas, set, tall ? 1 : 1.0125);
     const cam = { f: 0 };
 
     // The frames load after the first screen's photo
@@ -375,8 +381,26 @@ function play(root: HTMLElement, tall: boolean): () => void {
       };
     };
 
-    const walkTl = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: scrub(track) });
+    // First the first screen clears, on the same still photo: DEBRIEF drifts
+    // apart and is wiped off left to right, the button, menu and line fade and
+    // sink, and the blurred photo fades away over the sharp one under it.
+    // (No fromTo here touches what the opening animates.)
+    const title = $(".room__title", walk);
+    const A = CLEAR;
+    const walkTl = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: scrub(walk) });
     walkTl
+      .fromTo(title, { "--wipe": "-30%" }, { "--wipe": "100%", duration: A * 0.6 }, 0)
+      .fromTo(title, { "--lk-track": "0.007em" }, { "--lk-track": "0.12em", duration: A * 0.6, ease: "power1.out" }, 0)
+      .fromTo($(".room__dim", walk), { opacity: 1 }, { opacity: 0, duration: A * 0.6 }, A * 0.05)
+      // autoAlpha: once faded, the button and menu can't be clicked or tabbed to
+      .fromTo($(".room__chrome", walk), { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: 18, duration: A * 0.45, ease: "power1.in" }, 0)
+      .fromTo($(".room__foot", walk), { opacity: 1, y: 0 }, { opacity: 0, y: 14, duration: A * 0.45, ease: "power1.in" }, 0)
+      .fromTo(roomPhoto, { opacity: 1 }, { opacity: 0, duration: A * 0.9, ease: "power1.inOut" }, A * 0.1);
+
+    // Then the same scroll walks down the aisle. This part is laid out on its
+    // own 0 to 1 and fitted into the rest of the scene.
+    const w = gsap.timeline({ defaults: { ease: "none" } });
+    w
       .to(cam, { f: set.count - 1, duration: 0.6, onUpdate: () => painter.draw(cam.f) }, 0)
       .fromTo(start, { opacity: 1 }, { opacity: 0, duration: 0.07 }, 0)
       .fromTo(canvas, { opacity: 0 }, { opacity: 1, duration: 0.07 }, 0);
@@ -384,7 +408,7 @@ function play(root: HTMLElement, tall: boolean): () => void {
     segs.forEach((seg) => {
       const order = Number(seg.dataset.order);
       const bars = seg.querySelector(".wave__barbox");
-      walkTl
+      w
         .fromTo(
           seg,
           {
@@ -400,24 +424,27 @@ function play(root: HTMLElement, tall: boolean): () => void {
         .fromTo(bars, { scaleY: 0.12 }, { scaleY: 1, duration: 0.05, ease: "power2.out" }, 0.04 + order * 0.008)
         .to(seg, { x: 0, y: 0, scale: 1, duration: 0.13, ease: "power2.inOut" }, 0.19 + order * 0.012);
     });
-    walkTl.fromTo($(".wave__shade", walk), { opacity: 0 }, { opacity: 1, duration: 0.05 }, 0.02);
-    each(walkTl, labels, { opacity: 0 }, { opacity: 1, duration: 0.06 }, 0.35, 0.006);
-    walkTl.fromTo(upInner, { opacity: 1, y: 0 }, { opacity: 0, y: -24, duration: 0.07 }, 0.5);
+    w.fromTo($(".wave__shade", walk), { opacity: 0 }, { opacity: 1, duration: 0.05 }, 0.02);
+    each(w, labels, { opacity: 0 }, { opacity: 1, duration: 0.06 }, 0.35, 0.006);
+    w.fromTo(upInner, { opacity: 1, y: 0 }, { opacity: 0, y: -24, duration: 0.07 }, 0.5);
     each(
-      walkTl,
+      w,
       words,
       { clipPath: "inset(-30% 100% -30% -6%)" },
       { clipPath: "inset(-30% -6% -30% -6%)", duration: 0.07 },
       0.67,
       0.075,
     );
-    walkTl
+    w
       .fromTo(underline, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.06, ease: "power1.inOut" }, 0.82)
       .fromTo(verdictTag, { opacity: 0 }, { opacity: 1, duration: 0.04 }, 0.86)
       .set({}, {}, 1);
 
-    lineAt($(".stop--upload .home-line", walk), track, "top 60%");
-    lineAt($(".stop--decision .home-line", walk), track, at(track, 0.6));
+    walkTl.add(w.timeScale(1 / (1 - A)), A).set({}, {}, 1);
+
+    // "Upload a debate." only once the walk has begun
+    lineAt($(".stop--upload .home-line", walk), walk, at(walk, A + 0.02 * (1 - A)));
+    lineAt($(".stop--decision .home-line", walk), walk, at(walk, A + 0.6 * (1 - A)));
 
     // ----- The reasoning -----
     const reasoning = $(".scene--reasoning");

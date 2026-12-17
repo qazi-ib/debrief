@@ -11,8 +11,8 @@ import RoomMenu from "./RoomMenu";
 // Two photos, both pre-blurred in every small version (no live filter):
 // - wide (1344 x 756) on wide screens,
 // - tall (756 x 1344) on phones and any tall, narrow screen.
-// The switch happens where the two crop the same amount: when the first
-// screen (90% of the height) is narrower than it is tall. DEBRIEF, its
+// The photo fills the whole screen. The switch to the tall photo happens on
+// screens narrower than 9:10. DEBRIEF, its
 // shadow and the button are placed in the photo's own pixels (Room.css).
 // Its tokens and fonts come from app/globals.css and app/layout.tsx.
 //
@@ -67,34 +67,45 @@ export default function Room() {
 
         <Opening />
 
-        <div className="room__top" aria-hidden="true" />
-        <div className="room__shade" aria-hidden="true" />
+        {/* The darkening behind the menu and behind DEBRIEF */}
+        <div className="room__dim" aria-hidden="true">
+          <div className="room__top" />
+          <div className="room__shade" />
+        </div>
 
         <h1 id="room-title" className="room__title hairline">
           <span className="room__ink">Debrief</span>
         </h1>
 
-        <Link href="/signup" className="room__cta">
-          Click to upload your debate
-        </Link>
+        {/* Small, at the foot of the photo, on a soft shade */}
+        <div className="room__foot">
+          <p className="room__line">For World Schools debate coaches.</p>
+        </div>
 
-        {/* Wide screens: all four links. Phones: Menu and Sign up free. */}
-        <nav className="room__nav" aria-label="Main">
-          <div className="room__links">
-            {LINKS.map((l) => (
-              <Link key={l.href} href={l.href}>
-                {l.label}
-              </Link>
-            ))}
-          </div>
-          <RoomMenu links={LINKS} />
-          <Link href="/signup" className="room__out">
-            Sign up free
+        {/* The button and the menu. On the homepage they fade and sink as the
+            scroll starts (components/home/Story.tsx), and can't be used while
+            faded. */}
+        <div className="room__chrome">
+          <Link href="/signup" className="room__cta">
+            Click to upload your debate
           </Link>
-        </nav>
-      </section>
 
-      <p className="room__line">For World Schools debate coaches.</p>
+          {/* Wide screens: all four links. Phones: Menu and Sign up free. */}
+          <nav className="room__nav" aria-label="Main">
+            <div className="room__links">
+              {LINKS.map((l) => (
+                <Link key={l.href} href={l.href}>
+                  {l.label}
+                </Link>
+              ))}
+            </div>
+            <RoomMenu links={LINKS} />
+            <Link href="/signup" className="room__out">
+              Sign up free
+            </Link>
+          </nav>
+        </div>
+      </section>
 
       <InlineScript html={OPENING_SCRIPT} />
     </div>

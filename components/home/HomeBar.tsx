@@ -3,8 +3,10 @@
 // The homepage's small top links, once the first screen has scrolled away:
 // DEBRIEF on the left, "Sign up free" on the right, on the photo itself with
 // no bar behind them. They hide while you scroll down and come back when you
-// scroll up. On the first screen the room's own menu does this job, so they
-// stay hidden there. Without scripting they never show.
+// scroll up. While the room's own menu is there they stay hidden: on the
+// homepage that menu fades as the scroll starts, and these appear only after
+// it has gone (or, with no motion, once the first screen has scrolled away).
+// Without scripting they never show.
 
 import Link from "next/link";
 import { useEffect, useRef } from "react";
@@ -19,7 +21,11 @@ export default function HomeBar() {
   useEffect(() => {
     const bar = ref.current;
     const room = document.getElementById("room");
-    if (!bar || !room) return;
+    const menu = room?.querySelector<HTMLElement>(".room__chrome");
+    if (!bar || !room || !menu) return;
+    // The room's menu has gone: faded out (hidden) or scrolled off the top
+    const menuGone = () =>
+      getComputedStyle(menu).visibility === "hidden" || room.getBoundingClientRect().bottom <= 0;
 
     let lastY = window.scrollY;
     let shown = false;
@@ -34,7 +40,7 @@ export default function HomeBar() {
     const check = () => {
       frame = 0;
       const y = window.scrollY;
-      if (room.getBoundingClientRect().bottom > 0) {
+      if (!menuGone()) {
         show(false);
         lastY = y;
         return;
@@ -49,7 +55,14 @@ export default function HomeBar() {
       if (!frame) frame = requestAnimationFrame(check);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
+    // The menu fades a moment after the scroll (the page eases it), so when
+    // it comes back, put these away at once
+    const watch = new MutationObserver(() => {
+      if (!menuGone()) show(false);
+    });
+    watch.observe(menu, { attributes: true, attributeFilter: ["style"] });
     return () => {
+      watch.disconnect();
       window.removeEventListener("scroll", onScroll);
       cancelAnimationFrame(frame);
     };

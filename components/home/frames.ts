@@ -166,6 +166,9 @@ export class Painter {
 
     ctx.globalAlpha = 1;
     ctx.drawImage(a, dx, dy, dw, dh);
+    // Until a frame is on it, the canvas is blank: the page keeps it hidden
+    // (data-drawn) so nothing dark shows through
+    if (!("drawn" in this.canvas.dataset)) this.canvas.dataset.drawn = "";
     const b = t > 0.04 && hi !== lo ? getFrame(this.set, hi) : undefined;
     if (b && exact) {
       ctx.globalAlpha = t;

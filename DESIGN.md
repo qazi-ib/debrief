@@ -84,7 +84,7 @@ Amber, never mustard, and always with a triangle icon and words. On slate: text 
 
 Built exactly from Qazi's two approved pictures: laptop (1344 × 756) and phone (375 × 812). It lives in `components/Room` (`Room.tsx`, `RoomMenu.tsx`, `Room.css`), and the homepage (`app/page.tsx`) shows it at the top, with the scroll story below it (see Homepage scroll).
 
-The photo fills the width and 90% of the screen height, centred, with the sides or top cropped. The site serves small versions with the blur already in them (no live blur): 3 px at the photo's own width, scaled with it, so about 1.6 px on a 375 px phone. No pale edges.
+The photo fills the whole screen, edge to edge and top to bottom, on every size (laptops, phones, wide screens), centred, with the sides or top cropped. There is no dark strip under it. The site serves small versions with the blur already in them (no live blur): 3 px at the photo's own width, scaled with it, so about 1.6 px on a 375 px phone. No pale edges.
 
 Everything on the photo is placed in the photo's own pixels, so it stays on the blackboard at every size.
 
@@ -96,7 +96,7 @@ Everything on the photo is placed in the photo's own pixels, so it stays on the 
 - A soft darkening across the top 300 px, stronger behind the menu.
 - The button "Click to upload your debate": `#14181A` at 88%, a thin white border, 10 px corners, its middle at y 540.
 - **Menu:** top right. Pricing, Sample debate, Sign in, and "Sign up free" in a thin white outline.
-- **Under the photo:** on the blackboard colour, centred, 22 px: "For World Schools debate coaches." Nothing else.
+- **At the bottom of the photo:** small (20 px), centred, white on a soft dark shade that fades upward: "For World Schools debate coaches." Nothing else.
 
 ### Phones and any tall, narrow screen (narrower than 9:10)
 
@@ -106,7 +106,7 @@ Everything on the photo is placed in the photo's own pixels, so it stays on the 
 - The top darkening reaches 440 px down and is a little stronger.
 - The button is centred at y 880 in the photo, about 275 × 60 px on a 375 phone.
 - **Menu:** top right, only "Menu" and "Sign up free". Menu opens a dark panel (`#14181A`, thin white border, 10 px corners) under it, lined up with Sign up free, holding Pricing, Sample debate and Sign in, each 48 px tall. It works before the page's script loads, and closes with Escape, a tap outside or a link.
-- **Under the photo:** on the blackboard colour, left-aligned, 20 px: "For World Schools debate coaches." Nothing else.
+- **At the bottom of the photo:** small (16 px), left-aligned, white on the same soft shade: "For World Schools debate coaches." Nothing else.
 
 Nothing else on this screen.
 
@@ -118,15 +118,23 @@ The homepage is more scrolling and much less text: each stop is one full-screen 
 
 **The stops**, in order:
 
-1. The first screen, and under it "For World Schools debate coaches."
-2. The walk: the camera glides down the aisle as you scroll. "Upload a debate." One chalk-white sound wave splits into 8: 1, 3, 5 and 8 go to the Prop side on the left, 2, 4, 6 and 7 to the Opp side on the right, each with its label.
+1. The first screen, with "For World Schools debate coaches." at the bottom of the photo.
+2. The walk: the camera glides down the aisle as you scroll. "Upload a debate." appears only once the walk has begun. One chalk-white sound wave splits into 8: 1, 3, 5 and 8 go to the Prop side on the left, 2, 4, 6 and 7 to the Opp side on the right, each with its label.
 3. The blackboard fills the screen. "Get the decision." "Proposition wins" is chalked on and underlined, tagged "Sample".
 4. `reasoning.png`. "The reasoning." Two white sheets slide in, Prop from the left and Opp from the right (team colour on top, label in words), one line each from the Sample debate. A chalk ring closes round the stronger one.
 5. `desk.png`. "Feedback for every speaker." Eight small sheets fan out, each with its speech tag (on phones, two rows of 4: Prop in front, Opp behind). Speech 4 · O2 lifts towards you with one line of feedback, tagged "Sample".
 6. The same desk. The Free and Coach cards drop onto it, each with a button to /signup, and under them "Test mode for now. No payment is taken."
 7. `evening.png`. "You make the final call." One button, "Sign up free", then the footer.
 
-**The top links.** After the first screen there is no full menu: only DEBRIEF on the left (home) and "Sign up free" in a thin white outline on the right, sitting on the photo with no bar behind them (a soft shadow on the letters keeps them readable). They slide away while you scroll down and come back when you scroll up; with reduced motion they fade instead. On the first screen the room's own menu is used, and without scripting the top links never show.
+**One continuous shot.** The first screen and the walk are one picture that never leaves the screen; there is no repeat of the room and no strip between them. The first bit of scrolling clears the first screen, all at once:
+
+- DEBRIEF's letters drift slightly apart and fade like chalk wiped off, left to right.
+- The button, the menu and the bottom line fade and sink a little (about 18 px). Once faded they can't be clicked or tabbed to.
+- The photo comes into focus. This is a cross-fade from the blurred photo to a sharp one underneath, never a live blur.
+
+When it is sharp, the same scroll carries straight on into the walk. On wide screens the sharp picture is the walk's first frame, shown at the same 1.25% enlargement as the canvas, so the hand-off has no jump, flash, size or colour change. On phones the sharp picture is `tall.png` without the blur, and it fades softly into the walk frames as the walk starts. Scrolling back up plays it all in reverse and ends on the first screen. Without motion (reduced motion, a short screen or scripting off) the first screen is the still version: blurred photo, everything in place.
+
+**The top links.** After the first screen there is no full menu: only DEBRIEF on the left (home) and "Sign up free" in a thin white outline on the right, sitting on the photo with no bar behind them (a soft shadow on the letters keeps them readable). They slide away while you scroll down and come back when you scroll up; with reduced motion they fade instead. They appear only after the room's menu has faded away, and hide at once if you scroll back to where it returns. Without scripting the top links never show.
 
 **How it moves.** gsap with ScrollTrigger, nothing else. Each scene is tall, and its photo stays put with `position: sticky` while its moment plays from the scroll position (scrubbed), then the next scene takes over. Nothing pins, traps or changes the speed of the scroll. The big lines appear with Text Emerge when their stop arrives: word by word from the middle, from 92% size, a slow fade, no blur, and a soft dark shade behind them that comes with them. They go back if you scroll back above them.
 
