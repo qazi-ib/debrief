@@ -29,7 +29,7 @@ import SampleReview from "@/app/(coach)/rounds/[id]/review/SampleReview";
 import type { SampleInput } from "@/app/(coach)/rounds/[id]/review/ReviewScreen";
 
 // TODO: wording. Not in WORDING.md yet; written in its voice.
-const TOP_LINE = "Sample: a short debate our own team recorded. Nothing here is saved.";
+const TOP_LINE = "Sample: a World Schools debate, judged by Debrief. Nothing here is saved.";
 const LOAD_FAILED = "We couldn't load the sample debate.";
 const LOAD_FAILED_NEXT = "Check your internet, then refresh the page to try again.";
 

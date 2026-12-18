@@ -61,6 +61,27 @@ function position(x: unknown): number | null {
   return n !== null && Number.isInteger(n) && n >= 1 && n <= 8 ? n : null;
 }
 
+// The judge sometimes writes its own field into the sentence, e.g.
+// "… (could_change_winner: true)". Take that out so a coach never sees it,
+// and report whether it said true so the tag can still show.
+const RAW_FLAG =
+  /[\s,;:\-–—]*[(\[]?\s*["'`]?could[_ ]change[_ ](?:the[_ ])?winner["'`]?\s*[:=]\s*["'`]?(true|false)["'`]?\s*[)\]]?/gi;
+
+function cleanWhy(text: string): { text: string; saysTrue: boolean } {
+  let saysTrue = false;
+  const cleaned = text
+    .replace(RAW_FLAG, (_m, v: string) => {
+      if (v.toLowerCase() === "true") saysTrue = true;
+      return "";
+    })
+    .replace(/\s+([.,;:!?])/g, "$1")
+    .replace(/\s{2,}/g, " ")
+    .replace(/^[\s,;:.\-–—]+/, "")
+    .replace(/[\s,;:\-–—]+$/, "")
+    .trim();
+  return { text: cleaned, saysTrue };
+}
+
 // True when there is nothing to review: null, not an object, or {}.
 export function isEmptyOutput(raw: unknown): boolean {
   const o = obj(raw);
@@ -97,13 +118,20 @@ export function readJudgeOutput(raw: unknown): JudgeOutput {
   const check_me: CheckMe[] = arr(o.check_me)
     .map(obj)
     .filter((c): c is Record<string, unknown> => c !== null)
-    .map((c) => ({
-      rank: num(c.rank) ?? Number.MAX_SAFE_INTEGER,
-      position: position(c.position),
-      quote: str(c.quote),
-      why: str(c.why),
-      could_change_winner: c.could_change_winner === true,
-    }))
+    .map((c) => {
+      const why = cleanWhy(str(c.why));
+      return {
+        rank: num(c.rank) ?? Number.MAX_SAFE_INTEGER,
+        position: position(c.position),
+        quote: str(c.quote),
+        why: why.text,
+        could_change_winner:
+          c.could_change_winner === true ||
+          (typeof c.could_change_winner === "string" &&
+            c.could_change_winner.trim().toLowerCase() === "true") ||
+          why.saysTrue,
+      };
+    })
     .filter((c) => c.quote.trim() !== "" || c.why.trim() !== "")
     .sort((a, b) => a.rank - b.rank);
 
