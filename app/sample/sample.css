@@ -1,0 +1,13 @@
+/* /sample: the line above the sample debate and the one button under it. */
+.sample-top {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lk-space-sm);
+  margin-bottom: var(--lk-space-xl);
+}
+.sample-end {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--lk-space-2xl);
+  padding-bottom: var(--lk-space-xl);
+}

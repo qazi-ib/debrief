@@ -7,7 +7,8 @@
 // - Sample mode (SampleReview.tsx, for Qazi's /sample page): the data and an
 //   audio address come in from outside. Nothing is saved, and there is no
 //   Approve, Reject or Delete. Scores can still be changed, and the style-gap
-//   check still reacts. Speakers show as roles, never names.
+//   check still reacts. Speakers show as initials (or their role when there is
+//   no name), never full names.
 //
 // A coach may write only content, strategy and final_feedback on speeches,
 // and only final_decision, final_team_feedback and final_dissent on rounds,
@@ -145,7 +146,19 @@ const MARGINS = ["close", "clear", "dominant"];
 const SAMPLE_NOTE =
   "This is a sample, so nothing here is saved. Change a score and watch the style-gap check react, as it would in your own round.";
 
-// Sample mode shows each speaker as a role, never a name.
+// Sample mode shows each speaker's initials, never a full name: "Ayesha
+// Khan" becomes "AK". With no name, the speaker's role below.
+function initials(name: string | null | undefined): string {
+  if (typeof name !== "string") return "";
+  return name
+    .split(/[\s.\-_]+/)
+    .map((part) => Array.from(part).find((ch) => /\p{L}/u.test(ch)) ?? "")
+    .filter(Boolean)
+    .slice(0, 3)
+    .join("")
+    .toLocaleUpperCase();
+}
+
 const ROLE: Record<number, string> = {
   1: "Prop first speaker",
   2: "Opp first speaker",
@@ -611,9 +624,11 @@ export default function ReviewScreen(
   const teamName = (s: Side) => (s === "prop" ? round.prop_team : round.opp_team) ?? "";
   const other = (s: Side): Side => (s === "prop" ? "opp" : "prop");
 
-  // A speaker's name, or in sample mode their role.
-  const speakerOf = (position: number) =>
-    isSample ? ROLE[position] : speeches.find((x) => x.position === position)?.speaker_name;
+  // A speaker's name, or in sample mode their initials (or role).
+  const speakerOf = (position: number) => {
+    const name = speeches.find((x) => x.position === position)?.speaker_name;
+    return isSample ? initials(name) || ROLE[position] : name;
+  };
   const nameFor = (position: number) => {
     const name = speakerOf(position);
     return name ? speechName(position, name) : `${position} · ${codeFor(position)}`;
