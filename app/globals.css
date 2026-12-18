@@ -1,9 +1,8 @@
-/* Hallmark · v2.0.0 · theme: locked (DESIGN.md, the room) · redesign: full · shape: app screen (every page but the homepage); the owner's comp (homepage first screen) · idea: "you work at the blackboard: chalk on slate, long reading on white paper pinned up, lists on cork" · paper: clean white #F4F5F2 on walnut and slate · accent: brass and mustard (posture: full palette, the room's colours are surfaces) · faces: Bungee Hairline (wordmark and verdict, 40px and up), Cormorant Garamond 600/700 · nav: chalk on the walnut frame, the current page ringed in chalk; a bottom bar on phones · footer: a walnut strip, two links · copy: verbatim (WORDING.md) */
-/* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V4 · weakest: P on the app screens, which lean on the owner's metaphor rather than argue one; kept the board for work, paper only for reading, so the metaphor earns its place by sorting what you write from what you read */
-/* Hallmark · dropped onAnimationEnd, onClick={skip}, onKeyDown={skip}, decision, {p.href}, bd- · the owner asked to delete /look; its verdict reveal comes back with the verdict work */
-/* Hallmark · dropped /new, /rounds, setTeamFb((prev) · still wired: the menu and EmptyState take these links as props, and team feedback has one handler per side */
-/* Hallmark · reworded "For World Schools debate coaches" to the same words under the first screen · it is a line of text in components/Room now, not a heading */
+/* Hallmark · v2.0.0 · theme: locked (DESIGN.md, the room) · redesign: frameless (every page but the homepage, brought up to it) · shape: app screen on a still room photo · idea: "every page is a quiet photo of the room; you work on dark panels and read on white paper" · paper: clean white #F4F5F2 · surfaces: the room's photos, baked blur (components/Backdrop), dark panels #14181A · faces: Bungee Hairline (wordmark and verdict), Cormorant Garamond 600/700 · nav: floating over the photo like the homepage, the current page ringed in chalk, "Menu" on phones · footer: two small links on the photo · copy: verbatim (WORDING.md) */
+/* Hallmark · pre-emit critique: P4 H5 E4 S4 R4 V5 · weakest: S, the app pages share one quiet composition; kept on purpose, the homepage carries the show and the working pages stay calm under it */
+/* Hallmark · dropped .frame, .board, .ledge, .topbar, .tabbar, .pubnav, .pubmenu, .signout, .wordmark · the board frame, the walnut bar, the bottom bar and the walnut footer are gone for good (DESIGN.md) */
 /* Hallmark · kept 63 · CLAUDE.md fixes the speech tag as "3 · P2 · Ayesha"; the project file beats the tool, so the dots stay in speech tags only */
+/* Hallmark · waive 24b · the menu's gaps and paddings (30px rhythm, 9px 16px, 10px 14px) are the homepage's own, measured off the owner's comps, so the menu matches it */
 
 @import "tailwindcss";
 @source not "../.claude";
@@ -33,6 +32,12 @@
   --lk-chalk-2: #c3c9c4;
   --lk-scrim: #090c0a;
   --lk-btn-dark: #14181a;
+  /* The dark panel forms and states sit on, and the page ground under the
+     photos: the homepage's menu panel */
+  --lk-panel: #14181a;
+  --lk-panel-line: color-mix(in srgb, #f4f5f2 18%, transparent);
+  --lk-ground: #111412;
+  --lk-field: #0d100e;
 
   /* Teams: blue is Prop's alone, red is Opp's alone */
   --lk-prop: #1f3f7a;
@@ -58,6 +63,7 @@
   --lk-text-title: 26px;
   --lk-text-section: 36px;
   --lk-text-page: 44px;
+  --lk-text-page-big: 64px;
 
   --lk-space-3xs: 2px;
   --lk-space-2xs: 4px;
@@ -70,6 +76,8 @@
   --lk-space-3xl: 96px;
 
   --lk-radius: 4px;
+  /* Kept for the review page's player, which still reads it (no bottom bar
+     any more) */
   --lk-tabbar: 64px;
 
   --lk-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -92,8 +100,11 @@
   --prop: var(--lk-prop-light);
   --opp: var(--lk-opp-light);
   --chip-ink: var(--lk-ink);
-  --field-bg: color-mix(in srgb, var(--lk-board) 72%, transparent);
-  --field-line: var(--lk-chalk-2);
+  --field-bg: var(--lk-field);
+  /* The soft dark shade under words that sit straight on the photo */
+  --shade: 0 1px 2px color-mix(in srgb, var(--lk-scrim) 70%, transparent),
+    0 0 14px color-mix(in srgb, var(--lk-scrim) 50%, transparent);
+  --field-line: color-mix(in srgb, var(--lk-chalk) 50%, transparent);
   --caret: var(--lk-mustard);
 
   color-scheme: dark;
@@ -116,6 +127,7 @@
   --field-bg: var(--lk-paper);
   --field-line: var(--lk-ink-2);
   --caret: var(--lk-teal);
+  --shade: none;
 }
 /* On cork, team colours are too weak for text: ink words, a team-colour rule */
 .cork {
@@ -158,12 +170,14 @@
     overflow-x: clip;
   }
 
+  /* The page ground, under the photos (components/Backdrop). The body stays
+     clear so the photo layer behind it shows. */
   html {
-    background: var(--lk-walnut);
+    background: var(--lk-ground);
   }
 
   body {
-    background: var(--lk-walnut);
+    background: transparent;
     color: var(--fg);
     font-family: var(--lk-font-serif);
     font-weight: 600;
@@ -293,9 +307,17 @@
     background: var(--fg-2);
     border-color: var(--fg-2);
   }
+  /* Not ready yet: an outline in second chalk, not a muddy grey block */
+  .btn-primary:disabled,
+  .btn-primary[aria-disabled="true"] {
+    background: transparent;
+    color: var(--fg-2);
+    border-color: var(--fg-2);
+    opacity: 1;
+  }
   .btn-primary:disabled:hover {
-    background: var(--fg);
-    border-color: var(--fg);
+    background: transparent;
+    border-color: var(--fg-2);
   }
 
   /* The quiet button */
@@ -368,6 +390,11 @@
   textarea.field {
     resize: vertical;
     line-height: 1.6;
+    /* Grows with what's typed, so a page of them isn't a wall of empty
+       boxes; and never wider than about 65 characters a line */
+    field-sizing: content;
+    min-height: calc(3lh + 2 * var(--lk-space-sm));
+    max-width: calc(65ch + 2 * var(--lk-space-md));
   }
   select.field {
     padding-right: var(--lk-space-xl);
@@ -503,31 +530,16 @@
 
   /* ----- Surfaces ----- */
 
-  /* An index card pinned to the board: white paper, ink, a brass pin */
+  /* An index card: white paper, ink, a soft shadow on the photo */
   .card {
     position: relative;
     padding: var(--lk-space-lg) var(--lk-space-lg) var(--lk-space-lg);
     background: var(--lk-paper);
     color: var(--fg);
     border-radius: 2px;
-    box-shadow: 0 10px 20px -10px color-mix(in srgb, var(--lk-scrim) 90%, transparent);
+    box-shadow: 0 18px 36px -18px color-mix(in srgb, var(--lk-scrim) 95%, transparent);
   }
-  .card::before,
-  .paper::before {
-    content: "";
-    position: absolute;
-    top: 10px;
-    left: 50%;
-    width: 12px;
-    height: 12px;
-    transform: translateX(-50%);
-    border-radius: 50%;
-    background: var(--lk-brass);
-    border: 1px solid var(--lk-walnut-3);
-  }
-  .card-flat::before {
-    display: none;
-  }
+  /* The pins went with the board frame; card-flat stays as a name pages use */
 
   /* Long reading (the decision, the feedback, the dissent): straight paper,
      about 65 characters a line */
@@ -539,7 +551,7 @@
     color: var(--fg);
     font-size: var(--lk-text-body);
     line-height: 1.65;
-    box-shadow: 0 10px 20px -10px color-mix(in srgb, var(--lk-scrim) 90%, transparent);
+    box-shadow: 0 24px 48px -24px color-mix(in srgb, var(--lk-scrim) 95%, transparent);
   }
   .paper p,
   .paper li {
@@ -550,23 +562,33 @@
     line-height: 1.2;
   }
 
-  /* Cork: lists of short things */
+  /* Cork: lists of short things. A flat mustard sheet, no wooden sides. */
   .cork {
     padding: var(--lk-space-lg);
     background: var(--lk-mustard);
     color: var(--fg);
-    border: 6px solid var(--lk-walnut-2);
-    border-radius: 3px;
-    box-shadow: 0 8px 18px -8px color-mix(in srgb, var(--lk-scrim) 80%, transparent);
+    border-radius: 6px;
+    box-shadow: 0 18px 36px -18px color-mix(in srgb, var(--lk-scrim) 90%, transparent);
   }
 
-  /* Felt: holds a long-reading paper */
+  /* Felt: holds a long-reading paper. Flat teal, no wooden sides. */
   .felt {
     padding: var(--lk-space-xl) var(--lk-space-lg);
     background: var(--lk-teal);
-    border: 6px solid var(--lk-walnut-2);
-    border-radius: 3px;
-    box-shadow: 0 8px 18px -8px color-mix(in srgb, var(--lk-scrim) 80%, transparent);
+    border-radius: 6px;
+    box-shadow: 0 18px 36px -18px color-mix(in srgb, var(--lk-scrim) 90%, transparent);
+  }
+
+  /* The dark panel: forms, states and anything you work in that isn't long
+     reading. Solid, never glass. Every form on the photo sits on one, even
+     when the page doesn't ask for it (see "The page", below). */
+  .panel {
+    --shade: none;
+    padding: clamp(var(--lk-space-lg), 4vw, var(--lk-space-xl));
+    background: var(--lk-panel);
+    border: 1px solid var(--lk-panel-line);
+    border-radius: 10px;
+    box-shadow: 0 24px 48px -24px color-mix(in srgb, var(--lk-scrim) 95%, transparent);
   }
 
   /* ----- Prop and Opp. The colour changes by itself on slate, paper and cork;
@@ -593,7 +615,7 @@
     padding: var(--lk-space-md) var(--lk-space-lg);
     border: 1.5px solid var(--warn-line);
     border-radius: var(--lk-radius);
-    background: color-mix(in srgb, var(--lk-scrim) 35%, transparent);
+    background: var(--lk-panel);
   }
   :is(.card, .paper, .cork) .warn-box,
   .warn-box:is(.card, .paper) {
@@ -611,6 +633,10 @@
     padding: var(--lk-space-md) var(--lk-space-lg);
     border: 1.5px solid var(--fg-2);
     border-radius: var(--lk-radius);
+    background: var(--lk-panel);
+  }
+  :is(.card, .paper, .cork) .note-box {
+    background: transparent;
   }
 
   /* The "Sample" tag on any made-up debate */
@@ -634,25 +660,31 @@
   }
 
   /* Headings in chalk */
+  /* The page's heading: big and calm, like the homepage's lines */
   .page-title {
     margin: 0;
-    font-size: clamp(34px, 6vw, var(--lk-text-page));
-    line-height: 1.08;
+    font-size: clamp(40px, 2.6vw + 28px, var(--lk-text-page-big));
+    line-height: 1.04;
+    letter-spacing: -0.01em;
+    text-shadow: var(--shade);
   }
   .section-title {
     margin: 0;
     font-size: clamp(28px, 4.4vw, var(--lk-text-section));
     line-height: 1.15;
+    text-shadow: var(--shade);
   }
   .item-title {
     margin: 0;
     font-size: var(--lk-text-title);
     line-height: 1.2;
+    text-shadow: var(--shade);
   }
   .lead {
     font-size: var(--lk-text-lead);
     color: var(--fg-2);
     max-width: 60ch;
+    text-shadow: var(--shade);
   }
 
   /* Admin tables, on paper */
@@ -682,82 +714,176 @@
   }
 }
 
-/* ---------- The board: slate in a walnut frame, with a chalk ledge ---------- */
-.frame {
+/* ---------- The page: edge to edge over the photo (components/ui/Board.tsx)
+   No frame, no board, no ledge. The photo is a fixed layer behind it
+   (components/Backdrop), so the page scrolls over a still photo. ---------- */
+.page {
   flex: 1;
   width: 100%;
   max-width: 1440px;
   margin: 0 auto;
-  padding: 0 var(--lk-space-xl) var(--lk-space-2xl);
+  padding: clamp(24px, 6svh, 64px) clamp(20px, 5vw, 80px) clamp(64px, 12svh, 128px);
   min-width: 0;
 }
-/* The frame is a light touch: a thin walnut edge with a brass hairline, and
-   plenty of slate inside it */
-.board {
-  min-width: 0;
-  min-height: 60svh;
-  padding: var(--lk-space-3xl) clamp(var(--lk-space-xl), 7vw, var(--lk-space-3xl));
-  background: var(--lk-board) url("/room/slate.webp") center / cover;
-  border: 8px solid var(--lk-walnut-2);
-  outline: 1px solid color-mix(in srgb, var(--lk-brass) 70%, transparent);
-  outline-offset: -8px;
-  box-shadow: inset 0 1px 6px color-mix(in srgb, var(--lk-scrim) 50%, transparent);
-}
-.ledge {
-  height: 8px;
-  margin: 0 calc(-1 * var(--lk-space-xs));
-  background: var(--lk-walnut-3);
-  border-top: 1px solid var(--lk-brass);
-  border-radius: 0 0 4px 4px;
-  box-shadow: 0 6px 12px -6px color-mix(in srgb, var(--lk-scrim) 80%, transparent);
-}
-/* What sits on the board, capped so lines stay readable */
-.board-inner {
+/* What sits on the page, capped so lines stay readable */
+.page-wide {
   width: 100%;
   max-width: 72rem;
   margin: 0 auto;
 }
-.board-narrow {
+.page-narrow {
   width: 100%;
   max-width: 34rem;
   margin: 0 auto;
 }
+.page-read,
 .board-read {
   width: 100%;
   max-width: 48rem;
   margin: 0 auto;
 }
-@media (max-width: 63.99rem) {
-  .frame {
-    padding: 0 var(--lk-space-xs) var(--lk-space-xl);
+/* Every form on the photo sits on the dark panel, unless it is already on
+   paper. The coach chat's bar has its own look. */
+.page form:not(.chat-form):not(:is(.paper, .card, .cork, .felt, .panel) form) {
+  --shade: none;
+  padding: clamp(var(--lk-space-lg), 4vw, var(--lk-space-xl));
+  background: var(--lk-panel);
+  border: 1px solid var(--lk-panel-line);
+  border-radius: 10px;
+  box-shadow: 0 24px 48px -24px color-mix(in srgb, var(--lk-scrim) 95%, transparent);
+}
+/* Two working areas that aren't forms, put on the panel from here so their
+   pages don't change: the cuts page's timeline, and the news list. */
+.page .cuts-timeline,
+.page .news-topics {
+  --shade: none;
+  padding: clamp(var(--lk-space-lg), 4vw, var(--lk-space-xl));
+  background: var(--lk-panel);
+  border: 1px solid var(--lk-panel-line);
+  border-radius: 10px;
+  box-shadow: 0 24px 48px -24px color-mix(in srgb, var(--lk-scrim) 95%, transparent);
+}
+/* Short lines straight on the photo get the soft shade */
+.page :is(.news-source, .news-foot, .cuts-intro, .cuts-motion, .cuts-quiet) {
+  text-shadow: var(--shade);
+}
+/* A sheet on a dark panel lies flat on it */
+.page form :is(.cork, .felt),
+.panel :is(.cork, .felt) {
+  box-shadow: none;
+}
+
+/* ---------- The photo behind every page but the homepage
+   (components/Backdrop/Backdrop.tsx; DESIGN.md, "Backdrops"). A fixed layer
+   behind the page: the page scrolls over a photo that stays still. Kept
+   here rather than beside the component, so it always loads with the page.
+   ---------- */
+
+.bd {
+  position: fixed;
+  inset: 0;
+  /* Behind everything: the body is clear, so the photo shows through it */
+  z-index: -1;
+  overflow: hidden;
+  background: var(--lk-board);
+  pointer-events: none;
+}
+
+.bd__layer {
+  position: absolute;
+  inset: 0;
+}
+.bd__soft,
+.bd__photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 50%;
+  display: block;
+}
+
+/* The page's dark layer: plain, never a filter. Busy pages get more. */
+.bd__dim {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--lk-scrim) 45%, transparent);
+}
+.bd[data-dense] .bd__dim {
+  background: color-mix(in srgb, var(--lk-scrim) 62%, transparent);
+}
+/* The blackboard is dark already: a lighter layer, so its chalk shows */
+.bd[data-photo="board"] .bd__dim {
+  background: color-mix(in srgb, var(--lk-scrim) 15%, transparent);
+}
+.bd[data-photo="board"][data-dense] .bd__dim {
+  background: color-mix(in srgb, var(--lk-scrim) 32%, transparent);
+}
+/* A soft dark fade from the top, so the menu reads where the photo is busy.
+   Never a strip: it fades to nothing. */
+.bd__top {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 220px;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--lk-scrim) 55%, transparent) 0%,
+    color-mix(in srgb, var(--lk-scrim) 30%, transparent) 40%,
+    color-mix(in srgb, var(--lk-scrim) 10%, transparent) 72%,
+    transparent 100%
+  );
+}
+
+/* ----- Movement. Only with scripting on (so the photo is never hidden
+   without it) and with motion allowed. ----- */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  /* Until the photo has loaded and the page's script has seen it, the
+     out-of-focus copy shows */
+  .bd__photo:not([data-loaded]) {
+    opacity: 0;
   }
-  .board {
-    padding: var(--lk-space-2xl) var(--lk-space-lg) var(--lk-space-xl);
-    border-width: 5px;
-    outline-offset: -5px;
+  /* Then it comes into focus: the sharp photo fades in over the soft one
+     and settles from a touch larger. Under a second. */
+  .bd__photo[data-loaded] {
+    animation: bd-focus 900ms var(--lk-ease-out) both;
   }
-  .ledge {
-    margin: 0 calc(-1 * var(--lk-space-2xs));
-    height: 6px;
+  /* A page with another photo: the new one fades in over the old */
+  .bd__layer + .bd__layer {
+    animation: bd-in 520ms var(--lk-ease-out) both;
+  }
+}
+@keyframes bd-focus {
+  from {
+    opacity: 0;
+    transform: scale(1.035);
+  }
+}
+@keyframes bd-in {
+  from {
+    opacity: 0;
+  }
+}
+/* With reduced motion the old photo goes at once */
+@media (prefers-reduced-motion: reduce) {
+  .bd__layer[data-leaving] {
+    display: none;
   }
 }
 
 /* ---------- The sliding blackboard (components/pageSlide.ts) ----------
-   A menu tap slides the next board in from the side its link is on, and the
-   old board out the other way, side by side like a school's sliding boards.
-   Transform only, 360 ms. The menu and the bar along the bottom stay still
-   on top. Taps go straight through to the page while it moves. Browsers
-   without view transitions simply change the page. */
+   A menu tap slides the next page in from the side its link is on, and the
+   old page out the other way, side by side like a school's sliding boards.
+   Transform only, 360 ms. The menu stays still on top; the photo behind
+   cross-fades (components/Backdrop). Taps go straight through to the page
+   while it moves. Browsers without view transitions simply change the page. */
 ::view-transition {
   pointer-events: none;
 }
-html:active-view-transition-type(slide-from-right, slide-from-left) .topbar {
+html:active-view-transition-type(slide-from-right, slide-from-left) .sitenav {
   view-transition-name: menu-top;
 }
-html:active-view-transition-type(slide-from-right, slide-from-left) .tabbar {
-  view-transition-name: menu-bottom;
-}
-/* The rest of the page (the walnut ground, the footer) changes at once, and
+/* The rest of the page (the photo, the footer) changes at once, and
    any other move between pages has no fade: the page simply changes */
 ::view-transition-group(root),
 ::view-transition-old(root),
@@ -765,18 +891,14 @@ html:active-view-transition-type(slide-from-right, slide-from-left) .tabbar {
   animation: none;
 }
 html:active-view-transition-type(slide-from-right, slide-from-left)::view-transition-old(root),
-::view-transition-old(menu-top),
-::view-transition-old(menu-bottom) {
+::view-transition-old(menu-top) {
   display: none;
 }
 ::view-transition-group(menu-top),
-::view-transition-group(menu-bottom),
-::view-transition-new(menu-top),
-::view-transition-new(menu-bottom) {
+::view-transition-new(menu-top) {
   animation: none;
 }
-::view-transition-group(menu-top),
-::view-transition-group(menu-bottom) {
+::view-transition-group(menu-top) {
   z-index: 100;
 }
 ::view-transition-group(.slide-from-right),
@@ -915,6 +1037,245 @@ html:active-view-transition-type(slide-from-right, slide-from-left)::view-transi
   }
 }
 
+/* ---------- The menus (components/Menu.tsx, PublicMenu.tsx, MenuPanel.tsx)
+   Like the homepage's: no bar, no background, no border. They float over
+   the photo, with only the photo's soft top fade behind them
+   (components/Backdrop) and a soft shadow on the letters. The font, size
+   and spacing are the homepage's (components/Room/Room.css). ---------- */
+.sitenav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--lk-space-lg);
+  width: 100%;
+  padding: 18px clamp(18px, 3vw, 34px) 0;
+  color: var(--lk-white);
+  text-shadow: var(--shade);
+}
+.sitenav__mark {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 34px;
+  line-height: 1;
+  padding: 6px 0;
+  color: var(--lk-white);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: opacity var(--lk-dur-short) var(--lk-ease-out);
+}
+.sitenav__mark:hover {
+  opacity: 0.85;
+}
+.sitenav__mark:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+.nav-list {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* A menu word. The homepage's 21 px Cormorant, its 30 px rhythm (the ring's
+   14 px either side, and 2 px between). The current page is ringed with a
+   chalk oval. */
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--lk-white);
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--lk-dur-micro) var(--lk-ease-out);
+}
+.nav-word {
+  padding: 10px 14px;
+  border: 1.5px solid transparent;
+  border-radius: 50%;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+  transition: border-color var(--lk-dur-short) var(--lk-ease-out);
+}
+.nav-link:hover .nav-word {
+  text-decoration-line: underline;
+}
+.nav-link[aria-current="page"] .nav-word {
+  border-color: var(--lk-chalk-2);
+  font-weight: 700;
+  text-decoration-line: none;
+}
+.nav-link:active {
+  transform: scale(0.96);
+}
+.nav-link:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+.nav-link:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+/* "Sign up free": the homepage's thin white outline */
+.nav-out {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-left: 14px;
+  padding: 9px 16px;
+  border: 1px solid var(--lk-white);
+  border-radius: 6px;
+  color: var(--lk-white);
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: 0 2px 14px -4px color-mix(in srgb, var(--lk-scrim) 70%, transparent);
+  transition: background-color var(--lk-dur-short) var(--lk-ease-out);
+}
+.nav-out:hover,
+.nav-out[aria-current="page"] {
+  background: color-mix(in srgb, var(--lk-white) 12%, transparent);
+}
+.nav-out:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+/* Phones: "Menu" (and "Sign up free" for visitors), as on the homepage */
+.sitenav__phone {
+  position: relative;
+  display: none;
+  align-items: center;
+  gap: 19px;
+}
+.navpanel summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 2px;
+  color: var(--lk-white);
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1;
+  list-style: none;
+  cursor: pointer;
+  white-space: nowrap;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+  -webkit-tap-highlight-color: transparent;
+}
+.navpanel summary::-webkit-details-marker {
+  display: none;
+}
+.navpanel summary:hover,
+.navpanel[open] summary {
+  text-decoration-line: underline;
+}
+.navpanel summary:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+/* Hangs from the menu, its right edge lined up with the last word */
+.navpanel__list {
+  position: absolute;
+  top: calc(100% + var(--lk-space-xs));
+  right: 0;
+  z-index: var(--lk-z-sticky-nav);
+  min-width: 15rem;
+  margin: 0;
+  padding: var(--lk-space-xs) 0;
+  list-style: none;
+  background: var(--lk-panel);
+  border: 1px solid color-mix(in srgb, var(--lk-white) 55%, transparent);
+  border-radius: 10px;
+  box-shadow: 0 12px 24px -8px color-mix(in srgb, var(--lk-scrim) 80%, transparent);
+  text-shadow: none;
+  transform-origin: top right;
+  transition:
+    opacity var(--lk-dur-short) var(--lk-ease-out),
+    transform var(--lk-dur-short) var(--lk-ease-out);
+}
+@starting-style {
+  .navpanel[open] .navpanel__list {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+}
+.navpanel__list li + li {
+  border-top: 1px solid color-mix(in srgb, var(--lk-white) 14%, transparent);
+}
+.navpanel__list .nav-link {
+  display: flex;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 var(--lk-space-md);
+  font-size: var(--lk-text-body);
+  text-align: left;
+}
+.navpanel__list .nav-link:focus-visible {
+  outline-offset: -4px;
+}
+
+.sitenav--coach .sitenav__row {
+  display: block;
+}
+@media (max-width: 59.99rem) {
+  .sitenav--coach .sitenav__row {
+    display: none;
+  }
+  .sitenav--coach .sitenav__phone {
+    display: flex;
+  }
+}
+@media (max-width: 47.99rem) {
+  .sitenav--public .sitenav__row {
+    display: none;
+  }
+  .sitenav--public .sitenav__phone {
+    display: flex;
+  }
+  .sitenav__mark {
+    font-size: 26px;
+  }
+  .sitenav__phone .nav-out {
+    margin-left: 0;
+    padding: 11px 14px;
+    font-size: 19px;
+  }
+}
+/* The smallest phones: a little tighter, so nothing wraps at 320 px */
+@media (max-width: 23.99rem) {
+  .sitenav {
+    gap: var(--lk-space-sm);
+    padding-inline: 14px;
+  }
+  .sitenav__mark {
+    font-size: 22px;
+  }
+  .sitenav__phone {
+    gap: 14px;
+  }
+  .sitenav__phone .nav-out {
+    padding: 10px 10px;
+    font-size: 18px;
+  }
+}
+
 .skip {
   position: absolute;
   left: var(--lk-space-md);
@@ -929,284 +1290,25 @@ html:active-view-transition-type(slide-from-right, slide-from-left)::view-transi
   top: var(--lk-space-md);
 }
 
-/* ---------- The menus ---------- */
-.topbar {
-  width: 100%;
-  max-width: 1440px;
-  margin: 0 auto;
-  min-height: 80px;
-  padding: var(--lk-space-sm) var(--lk-space-xl);
-  display: flex;
-  align-items: center;
-  gap: var(--lk-space-xl);
-}
-.wordmark {
-  font-size: 40px;
-  line-height: 1;
-  color: var(--lk-chalk);
-  text-decoration: none;
-  white-space: nowrap;
-  padding: var(--lk-space-xs) 0;
-  transition: opacity var(--lk-dur-short) var(--lk-ease-out);
-}
-.wordmark:hover {
-  opacity: 0.85;
-}
-.wordmark:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 3px;
-}
-.nav-list {
-  display: flex;
-  align-items: center;
-  gap: var(--lk-space-xs);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-/* A menu word; the current page is ringed with a chalk oval */
-.nav-link {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 0 var(--lk-space-md);
-  border: 1.5px solid transparent;
-  border-radius: 50%;
-  color: var(--lk-chalk);
-  font-size: var(--lk-text-label);
-  font-weight: 600;
-  text-decoration: none;
-  white-space: nowrap;
-  -webkit-tap-highlight-color: transparent;
-  transition:
-    border-color var(--lk-dur-short) var(--lk-ease-out),
-    transform var(--lk-dur-micro) var(--lk-ease-out);
-}
-.nav-link:hover {
-  border-color: color-mix(in srgb, var(--lk-chalk) 35%, transparent);
-}
-.nav-link:active {
-  transform: scale(0.96);
-}
-.nav-link[aria-current="page"] {
-  border-color: var(--lk-chalk-2);
-  font-weight: 700;
-}
-.nav-link:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-}
-.signout {
-  margin-left: auto;
-  min-height: 44px;
-  padding: 0 var(--lk-space-xs);
-  border: 0;
-  background: transparent;
-  color: var(--lk-chalk);
-  font-size: var(--lk-text-label);
-  font-weight: 600;
-  text-decoration: underline;
-  text-decoration-color: var(--lk-brass);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 6px;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: text-decoration-color var(--lk-dur-short) var(--lk-ease-out);
-}
-.signout:hover {
-  text-decoration-color: var(--lk-chalk);
-}
-.signout:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 3px;
-}
-.signout:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-.nav-out {
-  border-color: var(--lk-chalk);
-  border-radius: 6px;
-}
-.nav-out:hover {
-  border-color: var(--lk-chalk);
-  background: color-mix(in srgb, var(--lk-chalk) 12%, transparent);
-}
-
-/* The bottom bar: phones and narrow tablets */
-.tabbar {
-  display: none;
-}
-@media (max-width: 59.99rem) {
-  .topbar {
-    min-height: 64px;
-    padding: var(--lk-space-xs) var(--lk-space-md);
-    gap: var(--lk-space-md);
-  }
-  .topbar .nav-coach {
-    display: none;
-  }
-  .tabbar {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: var(--lk-z-sticky-nav);
-    display: block;
-    padding: var(--lk-space-2xs) var(--lk-space-2xs) calc(var(--lk-space-2xs) + env(safe-area-inset-bottom));
-    background: var(--lk-walnut-2);
-    border-top: 1px solid var(--lk-brass);
-    box-shadow: 0 -8px 16px -10px color-mix(in srgb, var(--lk-scrim) 90%, transparent);
-  }
-  .tabbar .nav-list {
-    justify-content: space-around;
-    gap: 0;
-  }
-  .tabbar .nav-list li {
-    flex: 1 1 auto;
-    display: flex;
-    justify-content: center;
-  }
-  .tabbar .nav-link {
-    min-height: 52px;
-    padding: 0 var(--lk-space-sm);
-  }
-  body:has(.tabbar) {
-    padding-bottom: calc(var(--lk-tabbar) + env(safe-area-inset-bottom));
-  }
-}
-@media (max-width: 23.99rem) {
-  .tabbar .nav-link {
-    font-size: var(--lk-text-small);
-    padding: 0 var(--lk-space-xs);
-  }
-}
-/* Five links (News and Drills live, plus Admin): tighter, so they still fit
-   on one line on a 320 px phone. */
-@media (max-width: 29.99rem) {
-  .tabbar .nav-list:has(> li:nth-child(5)) .nav-link {
-    font-size: var(--lk-text-small);
-    padding: 0 var(--lk-space-2xs);
-  }
-}
-
-/* The public menu on phones: "Menu" opens a dark panel. A <details>, so it
-   works before scripts load. */
-.pubnav {
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  gap: var(--lk-space-xs);
-}
-.pubmenu {
-  display: none;
-  position: relative;
-}
-.pubmenu summary {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 var(--lk-space-md);
-  border: 1.5px solid var(--lk-chalk);
-  border-radius: 6px;
-  color: var(--lk-chalk);
-  font-size: var(--lk-text-label);
-  font-weight: 700;
-  list-style: none;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: transform var(--lk-dur-micro) var(--lk-ease-out);
-}
-.pubmenu summary::-webkit-details-marker {
-  display: none;
-}
-.pubmenu summary:active {
-  transform: scale(0.96);
-}
-.pubmenu summary:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 3px;
-}
-.pubmenu-list {
-  position: absolute;
-  top: calc(100% + var(--lk-space-xs));
-  right: 0;
-  z-index: var(--lk-z-sticky-nav);
-  min-width: 14rem;
-  margin: 0;
-  padding: var(--lk-space-xs) 0;
-  list-style: none;
-  background: var(--lk-btn-dark);
-  border: 1px solid color-mix(in srgb, var(--lk-white) 55%, transparent);
-  border-radius: 10px;
-  box-shadow: 0 12px 24px -8px color-mix(in srgb, var(--lk-scrim) 80%, transparent);
-  transform-origin: top right;
-  transition:
-    opacity var(--lk-dur-short) var(--lk-ease-out),
-    transform var(--lk-dur-short) var(--lk-ease-out);
-}
-@starting-style {
-  .pubmenu[open] .pubmenu-list {
-    opacity: 0;
-    transform: translateY(-6px) scale(0.98);
-  }
-}
-.pubmenu-list li + li {
-  border-top: 1px solid color-mix(in srgb, var(--lk-white) 14%, transparent);
-}
-.pubmenu-list a {
-  display: flex;
-  align-items: center;
-  min-height: 48px;
-  padding: 0 var(--lk-space-lg);
-  color: var(--lk-chalk);
-  text-decoration: none;
-  white-space: nowrap;
-}
-.pubmenu-list a:hover,
-.pubmenu-list a[aria-current="page"] {
-  text-decoration: underline;
-  text-decoration-color: var(--lk-brass);
-  text-underline-offset: 6px;
-}
-.pubmenu-list a:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: -4px;
-}
-@media (max-width: 47.99rem) {
-  .pubnav .nav-list {
-    display: none;
-  }
-  .pubmenu {
-    display: block;
-  }
-}
-
-/* ---------- The footer ---------- */
+/* ---------- The footer: two small links on the photo, no band ---------- */
 .site-foot {
   margin-top: auto;
-  border-top: 1px solid color-mix(in srgb, var(--lk-brass) 60%, transparent);
-  background: var(--lk-walnut);
 }
 .site-foot nav {
   width: 100%;
   max-width: 1440px;
   margin: 0 auto;
-  padding: var(--lk-space-md) var(--lk-space-xl);
+  padding: var(--lk-space-md) clamp(20px, 5vw, 80px) calc(var(--lk-space-lg) + env(safe-area-inset-bottom));
   display: flex;
   gap: var(--lk-space-lg);
-  font-size: var(--lk-text-label);
+  font-size: var(--lk-text-small);
+  text-shadow: var(--shade);
 }
 .site-foot a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-}
-@media (max-width: 63.99rem) {
-  .site-foot nav {
-    padding: var(--lk-space-sm) var(--lk-space-md);
-  }
+  color: var(--lk-white);
 }
 
 /* ---------- Shared pieces (components/ui) ---------- */
@@ -1232,16 +1334,8 @@ html:active-view-transition-type(slide-from-right, slide-from-left)::view-transi
   --tag-side: var(--lk-opp);
 }
 .tag-pin::before {
-  content: "";
-  position: absolute;
-  top: -9px;
-  left: 50%;
-  width: 10px;
-  height: 10px;
-  transform: translateX(-50%);
-  border-radius: 50%;
-  background: var(--lk-brass);
-  border: 1px solid var(--lk-walnut-3);
+  /* The pins went with the board frame; the name stays for pages that use it */
+  content: none;
 }
 .tag-tilt-l {
   transform: rotate(-0.8deg);
@@ -1374,15 +1468,18 @@ html:active-view-transition-type(slide-from-right, slide-from-left)::view-transi
   }
 }
 
-/* EmptyState: a chalk note in a chalk frame, and one main button */
+/* EmptyState: a chalk note on the dark panel, and one main button */
 .empty {
+  --shade: none;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: var(--lk-space-lg);
-  padding: var(--lk-space-xl) var(--lk-space-lg);
-  border: 1.5px dashed color-mix(in srgb, var(--lk-chalk) 45%, transparent);
-  border-radius: 6px;
+  padding: clamp(var(--lk-space-lg), 4vw, var(--lk-space-xl));
+  background: var(--lk-panel);
+  border: 1px solid var(--lk-panel-line);
+  border-radius: 10px;
+  box-shadow: 0 24px 48px -24px color-mix(in srgb, var(--lk-scrim) 95%, transparent);
 }
 .empty p {
   max-width: 52ch;
@@ -1441,11 +1538,11 @@ html:active-view-transition-type(slide-from-right, slide-from-left)::view-transi
   .field,
   .file::file-selector-button,
   .choice,
-  .wordmark,
+  .sitenav__mark,
   .nav-link,
-  .signout,
-  .pubmenu summary,
-  .pubmenu-list,
+  .nav-word,
+  .nav-out,
+  .navpanel__list,
   .dl-link {
     transition: none;
   }
@@ -1453,8 +1550,7 @@ html:active-view-transition-type(slide-from-right, slide-from-left)::view-transi
   .dl-link:active,
   .btn:active,
   .choice:active,
-  .nav-link:active,
-  .pubmenu summary:active {
+  .nav-link:active {
     transform: none;
   }
   .skeleton-line,
@@ -1462,3 +1558,78 @@ html:active-view-transition-type(slide-from-right, slide-from-left)::view-transi
     animation: none;
   }
 }
+
+/* ---------- Every page but the homepage: two small movements
+   (components/Backdrop/PageMotion.tsx). Only with motion allowed; without
+   scripting nothing is marked, so everything is simply there. ---------- */
+
+/* The heading's Text Emerge: a copy of its words plays in its own layer,
+   exactly over the heading, then goes. The heading stays real text
+   underneath the whole time, see-through while the copy plays. */
+html[data-title-emerging] #main h1 {
+  color: transparent;
+  text-shadow: none;
+}
+.title-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.title-emerge {
+  position: absolute;
+  margin: 0;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  pointer-events: none;
+}
+.title-emerge .emerge__word {
+  display: inline-block;
+}
+
+/* The review page's player, fixed to the bottom: the dark panel, not walnut */
+body .player {
+  background: var(--lk-panel);
+  border-top: 1px solid var(--lk-panel-line);
+}
+
+/* The short-debate offer inside the New round form: a quiet block on the
+   panel with a mustard edge, so the upload stays the loudest thing */
+.page form .cork {
+  --fg: var(--lk-chalk);
+  --fg-2: var(--lk-chalk-2);
+  --btn-ink: var(--lk-ink);
+  --rule: color-mix(in srgb, var(--lk-chalk) 28%, transparent);
+  --focus: var(--lk-focus-dark);
+  --warn-text: var(--lk-warn-light);
+  --warn-line: var(--lk-warn-light);
+  --prop: var(--lk-prop-light);
+  --opp: var(--lk-opp-light);
+  --side-text: initial;
+  --chip-ink: var(--lk-ink);
+  --caret: var(--lk-mustard);
+  background: color-mix(in srgb, var(--lk-white) 4%, var(--lk-panel));
+  border-left: 3px solid var(--lk-mustard);
+  border-radius: 4px;
+}
+
+/* The waiting screen: the menu floats over the moving words, as the
+   homepage's floats over its photo, with no strip under it. The stage then
+   starts at the top of the screen (WaitingWords measures it). */
+body:has(.waiting-stage) .sitenav {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 5;
+  /* A soft dark fade behind the words, so the moving letters don't crowd
+     them. It fades to nothing: never a strip. */
+  padding-bottom: 48px;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--lk-scrim) 88%, transparent) 0%,
+    color-mix(in srgb, var(--lk-scrim) 70%, transparent) 45%,
+    transparent 100%
+  );
+}
+

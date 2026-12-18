@@ -5,15 +5,18 @@
 // screen:
 //   0.0 s   Prop's paper slides in from the left, Opp's from the right
 //   0.3 s   the result between them fades in
-//   0.5 s   a chalk arrow is drawn from the middle towards the winner
-//           (its length is the margin: close, clear, dominant)
-//   0.8 s   a chalk ring closes round the winning paper. Done by 1.25 s.
+// The chalk follows the scroll instead of a clock: as the clash moves from
+// the bottom of the screen to the middle, the arrow is drawn from the middle
+// towards the winner (its length is the margin: close, clear, dominant), then
+// the ring closes round the winning paper. Both are done when the clash's
+// middle reaches the screen's middle; scrolling back up undraws them.
 // With reduced motion, each clash fades in (0.3 s) with everything in place.
 // Without scripts, everything is simply there.
 //
 // The rows are written in ReviewScreen.tsx; this only moves them.
 
 import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 
 // Where the ring starts drawing: the paper's side nearest the middle. Set in
@@ -32,6 +35,11 @@ export default function ClashBoard({ children, count }: { children: ReactNode; c
     const rows = Array.from(root.querySelectorAll<HTMLElement>(".cb-row"));
     const played = new WeakSet<Element>();
     const timelines: gsap.core.Timeline[] = [];
+    const scrubs: ScrollTrigger[] = [];
+    if (!reduce) {
+      gsap.registerPlugin(ScrollTrigger);
+      ScrollTrigger.config({ ignoreMobileResize: true });
+    }
 
     const parts = (row: HTMLElement) => ({
       board: row.querySelector<HTMLElement>(".cb"),
@@ -73,14 +81,43 @@ export default function ClashBoard({ children, count }: { children: ReactNode; c
         tl.to(papers, { x: 0, opacity: 1, duration: 0.5, ease: "expo.out", clearProps: "transform,opacity" }, 0);
       }
       if (p.mid) tl.to(p.mid, { opacity: 1, duration: 0.25, ease: "none", clearProps: "opacity" }, 0.3);
-      if (p.arrows.length) {
-        tl.to(p.arrows, { strokeDashoffset: 0, duration: 0.35, ease: "power1.inOut" }, 0.5);
-      }
-      if (p.ring) {
-        const from = ringFrom(p.ring);
-        tl.to(p.ring, { clipPath: `circle(150% at ${from})`, duration: 0.45, ease: "power2.out", clearProps: "clipPath" }, 0.8);
-      }
     };
+
+    // The chalk, tied to the scroll. Progress 0 when the clash's middle is at
+    // the bottom of the screen, 1 when it is at the screen's middle (or as far
+    // as the page can scroll, for a clash near the end). The arrow takes the
+    // first part, the ring the rest, with a small overlap.
+    if (!reduce) {
+      for (const row of rows) {
+        const p = parts(row);
+        if (!p.board || (!p.arrows.length && !p.ring)) continue;
+        const chalk = gsap.timeline({ paused: true });
+        if (p.arrows.length) {
+          // The path's length is 1, so gsap must not round the offset to whole
+          // pixels, or the arrow jumps from nothing to drawn.
+          chalk.fromTo(p.arrows, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.5, ease: "none", autoRound: false }, 0.05);
+        }
+        if (p.ring) {
+          const ring = p.ring;
+          chalk.fromTo(
+            ring,
+            { clipPath: () => `circle(0% at ${ringFrom(ring)})` },
+            { clipPath: () => `circle(150% at ${ringFrom(ring)})`, duration: 0.5, ease: "power1.in" },
+            0.5,
+          );
+        }
+        scrubs.push(
+          ScrollTrigger.create({
+            trigger: row,
+            start: "clamp(center bottom)",
+            end: "clamp(center center)",
+            animation: chalk,
+            scrub: true,
+            invalidateOnRefresh: true,
+          }),
+        );
+      }
+    }
 
     const io = new IntersectionObserver(
       (entries) => {
@@ -98,6 +135,10 @@ export default function ClashBoard({ children, count }: { children: ReactNode; c
     return () => {
       io.disconnect();
       timelines.forEach((t) => t.kill());
+      scrubs.forEach((st) => {
+        st.animation?.kill();
+        st.kill();
+      });
       for (const row of rows) {
         const p = parts(row);
         const all = [p.board, p.prop, p.opp, p.mid, p.ring].filter(Boolean);
