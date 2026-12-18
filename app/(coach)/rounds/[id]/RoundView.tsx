@@ -14,6 +14,10 @@
 // finding the 8 speeches (one-recording rounds), judging. A one-recording
 // round has finished writing out once its round_transcripts row is there.
 //
+// While a round is really transcribing or judging (not stuck), the status
+// sentence sits on a window of moving debate words (components/fx). It is
+// decoration only: it knows nothing about how far the round has got.
+//
 // The only table write is one ai_runs row when the stuck rule fires. The
 // review page shows the draft itself. Approved rounds get Download PDF.
 
@@ -31,6 +35,7 @@ import Loading from "@/components/ui/Loading";
 import SpeechTag from "@/components/ui/SpeechTag";
 import Stage from "@/components/ui/Stage";
 import Warning from "@/components/ui/Warning";
+import WaitingWords from "@/components/fx/WaitingWords";
 
 // Umair's wording (WORDING.md, "Round page: progress and failures").
 const DRAFT = "Not started yet.";
@@ -605,14 +610,18 @@ export default function RoundView() {
         if (r.upload_mode === "one") {
           return (
             <>
-              <p className="round-say">{written ? FINDING_ONE : WRITING_ONE}</p>
+              <WaitingWords>
+                <p className="round-say">{written ? FINDING_ONE : WRITING_ONE}</p>
+              </WaitingWords>
               {steps(r)}
             </>
           );
         }
         return (
           <>
-            <p className="round-say">{WRITING}</p>
+            <WaitingWords>
+              <p className="round-say">{WRITING}</p>
+            </WaitingWords>
             {steps(r)}
             <p className="mt-3 text-fg-2">{doneCount(done)}</p>
             {speeches.length > 0 && (
@@ -628,7 +637,9 @@ export default function RoundView() {
       case "judging":
         return (
           <>
-            <p className="round-say">{JUDGING}</p>
+            <WaitingWords>
+              <p className="round-say">{JUDGING}</p>
+            </WaitingWords>
             {steps(r)}
           </>
         );
