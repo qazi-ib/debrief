@@ -21,16 +21,17 @@ import { uploadWithProgress } from "./uploadWithProgress";
 import "./new.css";
 
 // Our short debate (public bucket test-debate, file full-debate.mp3).
-// TODO: Qazi, put the short debate's real motion, teams and first names here.
-// These are placeholders until then; they are not real people.
+// The speaker names are made up by Qazi's choice; they are not real people.
 const SHORT_DEBATE = {
   file: "full-debate.mp3",
-  motion: "Placeholder motion for the short debate",
+  motion:
+    "This House Supports restrictions on free speech to combat the rise of right-wing populism.",
   infoSlide: "",
-  propTeam: "Prop team",
-  oppTeam: "Opp team",
+  propTeam: "England",
+  oppTeam: "Singapore",
   // In speaking order: P1, O1, P2, O2, P3, O3, OR, PR.
-  names: ["P1 speaker", "O1 speaker", "P2 speaker", "O2 speaker", "P3 speaker", "O3 speaker", "OR speaker", "PR speaker"],
+  // Replies are given by each team's first speaker.
+  names: ["Oliver", "Wei Ling", "Charlotte", "Arjun", "Harry", "Hafiz", "Wei Ling", "Oliver"],
 };
 
 // Umair's wording from WORDING.md ("New round page") where it has a line.
