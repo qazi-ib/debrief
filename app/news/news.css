@@ -30,8 +30,20 @@
 .news-loading > * {
   width: 100%;
 }
+.news-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--lk-space-md);
+}
 
 /* ----- The list ----- */
+.news-fold {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lk-space-lg);
+  min-width: 0;
+}
 .news-topics {
   list-style: none;
   margin: 0;
@@ -108,9 +120,11 @@
   flex-basis: 0;
   background: var(--lk-brass);
 }
+/* Each bar grows just after its own row lands (components/fold/SoftFolds
+   marks the row). Without that, or with reduced motion, it is simply full. */
 @media (prefers-reduced-motion: no-preference) {
-  .news-bar-fill {
-    animation: news-grow 620ms var(--lk-ease-out) both;
+  .news-topics > li[data-arrived] .news-bar-fill {
+    animation: news-grow 380ms var(--lk-ease-out) calc(var(--arrive-delay, 0ms) + 160ms) both;
   }
 }
 @keyframes news-grow {
@@ -161,8 +175,10 @@
 .news-open::before {
   display: none;
 }
+/* Without scripts the paper fades in as before; with them, SoftFolds opens
+   and closes it */
 @media (prefers-reduced-motion: no-preference) {
-  .news-topic[open] .news-open {
+  .news-fold:not([data-soft]) .news-topic[open] .news-open {
     animation: lk-disclose 220ms var(--lk-ease-out);
   }
 }

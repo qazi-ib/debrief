@@ -1,0 +1,54 @@
+/* SoftFolds (components/fold), used only by News and Pricing. */
+
+/* Until the script has set each piece's starting look. Only with scripting
+   on, so without scripts everything is simply there. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .soft-fold[data-arrive="wait"] {
+    opacity: 0;
+  }
+}
+
+/* The script opens and closes the rows itself, so the site's own quick
+   opening fade steps aside */
+.soft-fold[data-soft] .disclose[open] .disclose__body {
+  animation: none;
+}
+
+/* The chevron turns softer, and turns back as soon as a row starts closing */
+.soft-fold[data-soft] .disclose__mark {
+  transition-duration: 320ms;
+}
+.soft-fold .disclose.is-closing .disclose__mark {
+  transform: none;
+}
+
+/* Rows feel good to touch: the row dips a touch under a finger, and on a
+   laptop the chevron leans down under the mouse. Same on every page. */
+:where(.soft-fold summary > span:first-child) {
+  display: inline-block;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .soft-fold summary > span:first-child {
+    transition: transform var(--lk-dur-micro) var(--lk-ease-out);
+  }
+  .soft-fold summary:active > span:first-child {
+    transform: translateY(1px) scale(0.99);
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .soft-fold .disclose__mark {
+    transition-property: transform, opacity, translate;
+  }
+  .soft-fold summary:hover .disclose__mark {
+    translate: 0 2px;
+  }
+}
+
+/* Printing: anything still waiting to arrive prints as it is */
+@media print {
+  .soft-fold,
+  .soft-fold * {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

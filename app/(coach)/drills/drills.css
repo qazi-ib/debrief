@@ -86,7 +86,7 @@
   align-items: stretch;
 }
 .wheel {
-  width: min(100%, 18rem);
+  width: min(100%, 20rem);
   margin: 0 auto;
 }
 .wheel-svg {
@@ -99,50 +99,138 @@
   transform-box: view-box;
   transform-origin: 100px 100px;
 }
-.wheel-turn.is-moving {
-  transition: transform 3600ms cubic-bezier(0.12, 0.62, 0.08, 1);
-  will-change: transform;
-}
-.wheel-rim {
-  fill: none;
-  stroke: var(--lk-walnut-3);
-  stroke-width: 3;
+
+/* The slices: Prop and Opp in turn, each with its word */
+.wheel-seg path,
+.wheel-seg .wheel-word {
+  transition:
+    opacity 320ms var(--lk-ease-out),
+    transform 320ms var(--lk-ease-out);
 }
 .wheel-seg path {
   stroke: var(--lk-chalk);
   stroke-width: 1.25;
-  stroke-opacity: 0.85;
+  stroke-opacity: 0.7;
 }
 .wheel-prop path {
-  fill: color-mix(in srgb, var(--lk-prop-light) 26%, var(--lk-board));
+  fill: color-mix(in srgb, var(--lk-prop-light) 32%, var(--lk-board));
 }
 .wheel-opp path {
-  fill: color-mix(in srgb, var(--lk-opp-light) 26%, var(--lk-board));
+  fill: color-mix(in srgb, var(--lk-opp-light) 32%, var(--lk-board));
 }
-.wheel-seg text {
+.wheel-word {
   font-family: var(--lk-font-serif);
   font-weight: 700;
-  font-size: 16px;
+  font-size: 18px;
+  transform-box: fill-box;
+  transform-origin: center;
 }
-.wheel-prop text {
+.wheel-prop .wheel-word {
   fill: var(--lk-prop-light);
 }
-.wheel-opp text {
+.wheel-opp .wheel-word {
   fill: var(--lk-opp-light);
+}
+/* A darker middle and a faint chalk ring give the face some depth */
+.wheel-inner {
+  fill: color-mix(in srgb, var(--lk-board) 45%, transparent);
+  stroke: var(--lk-chalk);
+  stroke-opacity: 0.3;
+  stroke-width: 1;
+}
+
+/* The brass rim, its pegs, the hub */
+.wheel-rim {
+  fill: none;
+  stroke: var(--lk-brass);
+  stroke-width: 6;
+}
+.wheel-rim-edge {
+  fill: none;
+  stroke: var(--lk-board);
+  stroke-width: 1.2;
+}
+.wheel-peg {
+  fill: var(--lk-brass-light);
+  stroke: var(--lk-board);
+  stroke-width: 1;
 }
 .wheel-hub {
   fill: var(--lk-brass);
-  stroke: var(--lk-walnut-3);
+  stroke: var(--lk-board);
   stroke-width: 1.5;
+}
+.wheel-pin {
+  fill: var(--lk-board);
+}
+
+/* The flapper at the top: it swings from its brass pivot */
+.wheel-flap {
+  transform-box: view-box;
+  transform-origin: 100px -9px;
 }
 .wheel-pointer {
   fill: var(--lk-chalk);
-  stroke: var(--lk-walnut-3);
+  stroke: var(--lk-board);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.wheel-pivot {
+  fill: var(--lk-brass);
+  stroke: var(--lk-board);
   stroke-width: 1.5;
 }
+
+/* Landed: the other slices dim, the winner's word grows, a chalk line goes
+   round the winning slice */
+/* The slice dims more than its word, so the word stays readable (4.5:1) */
+.wheel.is-landed .wheel-seg:not(.is-win) path {
+  opacity: 0.4;
+}
+.wheel.is-landed .wheel-seg:not(.is-win) .wheel-word {
+  opacity: 0.75;
+}
+.wheel-seg.is-win .wheel-word {
+  transform: scale(1.14);
+}
+.wheel-ring {
+  fill: none;
+  stroke: var(--lk-chalk);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wheel-ring {
+    stroke-dasharray: 1;
+    animation: wheel-ring-draw 520ms var(--lk-ease-out) both;
+  }
+}
+@keyframes wheel-ring-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  .wheel-turn.is-moving {
+  .wheel-seg path,
+  .wheel-seg .wheel-word {
     transition: none;
+  }
+}
+
+/* The motion card rises in under the wheel once it lands */
+@media (prefers-reduced-motion: no-preference) {
+  .drill-spin > .drill-picked {
+    animation: drill-arrive 360ms var(--lk-ease-out) 160ms both;
+  }
+}
+@keyframes drill-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
   }
 }
 

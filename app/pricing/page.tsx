@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import PublicMenu from "@/components/PublicMenu";
 import Board from "@/components/ui/Board";
 import PlanCards from "@/components/plans/PlanCards";
+import SoftFolds from "@/components/fold/SoftFolds";
 
 export const metadata: Metadata = {
   title: "Pricing · Debrief",
@@ -10,7 +11,8 @@ export const metadata: Metadata = {
 // Only the two plan cards and their test-mode line show at first, big and
 // calm. Every other fact sits behind two things you tap to open. They are
 // <details>, so they open before scripts load and the words are always in
-// the page for search and screen readers.
+// the page for search and screen readers. SoftFolds lets them arrive after
+// the cards land, and opens and closes them softly.
 
 export default function PricingPage() {
   return (
@@ -23,7 +25,7 @@ export default function PricingPage() {
           <PlanCards heading="h2" selfLand />
         </div>
 
-        <div className="pricing-more">
+        <SoftFolds className="pricing-more" items=":scope > .disclose" firstDelay={1000} rise={10}>
           <details className="disclose">
             <summary>
               <span>Every round includes</span>
@@ -35,7 +37,7 @@ export default function PricingPage() {
                 round. You check it, approve it and download the PDF.
               </p>
               <ul className="mt-5 list-disc space-y-2 pl-6">
-                <li>One audio file for each of the 8 speeches</li>
+                <li>One recording of the whole debate, or one file per speech</li>
                 <li>
                   A draft call, the clashes, and content and strategy scores for every speech
                 </li>
@@ -70,7 +72,7 @@ export default function PricingPage() {
               </ul>
             </div>
           </details>
-        </div>
+        </SoftFolds>
       </Board>
     </>
   );

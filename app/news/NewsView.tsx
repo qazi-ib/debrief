@@ -5,7 +5,8 @@
 // a <details>, so it opens with a tap, Enter or Space, and its count is the
 // hero: a big number and a bar as long as its share of the top topic, split
 // into BBC and Al Jazeera. We show headlines and links only, never article
-// text. Times are in Pakistan time.
+// text. Times are in Pakistan time. The stories arrive one by one and open
+// and close softly (components/fold/SoftFolds.tsx).
 
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
@@ -14,6 +15,7 @@ import PublicMenu from "@/components/PublicMenu";
 import Board from "@/components/ui/Board";
 import Loading from "@/components/ui/Loading";
 import Warning from "@/components/ui/Warning";
+import SoftFolds from "@/components/fold/SoftFolds";
 import { karachiDate, karachiDateTime } from "@/lib/time";
 
 type Headline = { title: string; url: string; source: string };
@@ -175,7 +177,7 @@ export default function NewsView() {
               </button>
             </div>
           )}
-          {state.kind === "ready" && <NewsList news={state.news} />}
+          {state.kind === "ready" && <NewsList news={state.news} onCheckAgain={tryAgain} />}
         </div>
       </Board>
     </>
@@ -194,11 +196,14 @@ function NewsLoading() {
   );
 }
 
-function NewsList({ news }: { news: News }) {
+function NewsList({ news, onCheckAgain }: { news: News; onCheckAgain: () => void }) {
   if (news.topics.length === 0) {
     return (
-      <div className="empty">
+      <div className="empty news-empty">
         <p>The first list arrives at 6 am.</p>
+        <button type="button" className="btn btn-primary" onClick={onCheckAgain}>
+          Check again
+        </button>
       </div>
     );
   }
@@ -225,15 +230,17 @@ function NewsList({ news }: { news: News }) {
         {updated && <> Updated {updated}.</>}
       </p>
 
-      <ol className="news-topics">
-        {news.topics.map((t, i) => (
-          <li key={`${t.topic}-${i}`}>
-            <TopicRow topic={t} place={i + 1} top={top} />
-          </li>
-        ))}
-      </ol>
+      <SoftFolds className="news-fold" items=".news-topics > li">
+        <ol className="news-topics">
+          {news.topics.map((t, i) => (
+            <li key={`${t.topic}-${i}`}>
+              <TopicRow topic={t} place={i + 1} top={top} />
+            </li>
+          ))}
+        </ol>
 
-      <p className="news-foot">This is a starting point. Read the full stories, and read widely.</p>
+        <p className="news-foot">This is a starting point. Read the full stories, and read widely.</p>
+      </SoftFolds>
     </>
   );
 }
