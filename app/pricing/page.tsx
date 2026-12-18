@@ -37,7 +37,7 @@ export default function PricingPage() {
                 round. You check it, approve it and download the PDF.
               </p>
               <ul className="mt-5 list-disc space-y-2 pl-6">
-                <li>One recording of the whole debate, or one file per speech.</li>
+                <li>One recording of the whole debate, or one file per speech</li>
                 <li>
                   A draft call, the clashes, and content and strategy scores for every speech
                 </li>
