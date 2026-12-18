@@ -62,6 +62,8 @@ import Stage from "@/components/ui/Stage";
 import TeamName from "@/components/ui/TeamName";
 import Warning from "@/components/ui/Warning";
 import { whatsappLink, whatsappText } from "./whatsapp";
+import ClashBoard from "./ClashBoard";
+import Verdict from "./Verdict";
 
 // Umair's wording from WORDING.md ("Review page") where it has a line.
 // Strings marked TODO: wording are not in WORDING.md and are still placeholders.
@@ -137,6 +139,9 @@ const PLAYING = (label: string, at: string) => `Playing ${label} from ${at}`;
 const CLOSE_PLAYER = "Close the player";
 const SEND_WHATSAPP = "Send on WhatsApp";
 const WHATSAPP_HINT = "Opens WhatsApp with this speaker's feedback, without scores. You pick who gets it.";
+// The clash board: the margins the judge may give (PLAN.md).
+const MARGINS = ["close", "clear", "dominant"];
+
 const SAMPLE_NOTE =
   "This is a sample, so nothing here is saved. Change a score and watch the style-gap check react, as it would in your own round.";
 
@@ -369,6 +374,50 @@ function PlayIcon() {
   return (
     <svg className="qplay-icon" viewBox="0 0 16 16" aria-hidden="true">
       <path d="M4 2.5v11l9-5.5z" fill="currentColor" />
+    </svg>
+  );
+}
+
+// The chalk arrow between two cases, from the middle towards the clash's
+// winner. Its length is the margin: close is short, clear is longer, dominant
+// reaches the winner's paper. One for laptops (across) and one for phones (up
+// or down); review.css shows the right one and points it at the winner.
+const ARROW_REACH: Record<string, { across: number; down: number }> = {
+  close: { across: 40, down: 30 },
+  clear: { across: 64, down: 48 },
+  dominant: { across: 100, down: 68 },
+};
+
+function Arrow({ margin }: { margin: string }) {
+  const reach = ARROW_REACH[margin] ?? ARROW_REACH.clear;
+  const x = 80 + reach.across;
+  const y = 60 + reach.down;
+  return (
+    <span className="cb-arrow" aria-hidden="true">
+      <svg className="cb-arrow-across" viewBox="0 0 160 28" overflow="visible">
+        <path
+          pathLength={1}
+          d={`M80 14 C ${80 + reach.across * 0.3} 12, ${80 + reach.across * 0.7} 16, ${x} 14 M${x - 11} 6 L${x} 14 L${x - 11} 22`}
+        />
+      </svg>
+      <svg className="cb-arrow-down" viewBox="0 0 28 120" overflow="visible">
+        <path
+          pathLength={1}
+          d={`M14 60 C 12 ${60 + reach.down * 0.3}, 16 ${60 + reach.down * 0.7}, 14 ${y} M6 ${y - 11} L14 ${y} L22 ${y - 11}`}
+        />
+      </svg>
+    </span>
+  );
+}
+
+// The chalk ring round the paper that took the clash.
+function Ring() {
+  return (
+    <svg className="cb-ring" viewBox="0 0 440 200" preserveAspectRatio="none" aria-hidden="true">
+      <path
+        vectorEffect="non-scaling-stroke"
+        d="M150 6 C 250 2, 360 3, 404 8 C 428 11, 435 24, 436 50 C 438 100, 437 140, 432 170 C 428 190, 410 195, 380 196 C 280 199, 150 198, 60 194 C 30 193, 8 186, 6 160 C 3 120, 4 70, 8 36 C 11 14, 26 7, 60 6 C 100 4, 140 5, 200 7"
+      />
     </svg>
   );
 }
@@ -929,9 +978,17 @@ export default function ReviewScreen(
           </Warning>
         ) : (
           called && (
-            <p className="review-call">
-              <span>The call:</span> <TeamName side={called} name={teamName(called)} />
-            </p>
+            <>
+              <Verdict
+                side={called}
+                propName={teamName("prop")}
+                oppName={teamName("opp")}
+                seenKey={isSample ? "sample" : id}
+              />
+              <p className="review-call">
+                <span>The call:</span> <TeamName side={called} name={teamName(called)} />
+              </p>
+            </>
           )
         )}
         {(round.ai_confidence || shakyKnown) && (
@@ -981,43 +1038,17 @@ export default function ReviewScreen(
         </section>
       )}
 
-      {/* The clashes */}
+      {/* The clashes, as a two-sided board: Prop's case on the left, Opp's
+          on the right, the result between them. ClashBoard moves them. */}
       {out.clashes.length > 0 && (
         <section className="review-block">
           <h2 className={heading}>The clashes</h2>
-          {out.clashes.map((c, i) => (
-            <div key={i} className="clash">
-              <h3 className="item-title">
-                {i + 1}. {c.title || "Clash"}
-              </h3>
-              {out.deciding_clash === i + 1 && <p className="clash-tag">Deciding clash</p>}
-              {(c.prop_case || c.opp_case) && (
-                <Stage
-                  versus
-                  prop={
-                    c.prop_case && (
-                      <div className="paper case case-prop">
-                        <p>
-                          <TeamName side="prop" name={`${teamName("prop")}'s case`} />
-                        </p>
-                        <p>{c.prop_case}</p>
-                      </div>
-                    )
-                  }
-                  opp={
-                    c.opp_case && (
-                      <div className="paper case case-opp">
-                        <p>
-                          <TeamName side="opp" name={`${teamName("opp")}'s case`} />
-                        </p>
-                        <p>{c.opp_case}</p>
-                      </div>
-                    )
-                  }
-                />
-              )}
-              {(c.winner || c.margin) && (
-                <p className="clash-facts">
+          <ClashBoard count={out.clashes.length}>
+            {out.clashes.map((c, i) => {
+              const m = c.margin.trim().toLowerCase();
+              const margin = MARGINS.includes(m) ? m : "";
+              const facts = (c.winner || c.margin) && (
+                <p className="clash-facts cb-facts">
                   {c.winner && (
                     <span>
                       <strong>Won by:</strong> <TeamName side={c.winner} name={teamName(c.winner)} />
@@ -1029,25 +1060,68 @@ export default function ReviewScreen(
                     </span>
                   )}
                 </p>
-              )}
-              {c.tipping_point && (
-                <p className="max-w-[65ch]">
-                  <span className="lead-in">Tipping point:</span> {c.tipping_point}
-                </p>
-              )}
-              {c.quotes.length > 0 && (
-                <ul className="flex flex-col gap-4">
-                  {c.quotes.map((q, j) => (
-                    <li key={j} className="quote break-words">
-                      <SpeechTag position={q.position} name={speakerOf(q.position)} inline />
-                      <p>“{q.text}”</p>
-                      {quotePlace(q.position, q.text)}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          ))}
+              );
+              const caseFor = (s: Side) => {
+                const text = s === "prop" ? c.prop_case : c.opp_case;
+                return (
+                  <div className={`cb-side cb-${s}`}>
+                    {text && (
+                      <div className={`paper case case-${s} cb-paper`}>
+                        <p>
+                          <TeamName side={s} name={`${teamName(s)}'s case`} />
+                        </p>
+                        <p>{text}</p>
+                      </div>
+                    )}
+                    {text && c.winner === s && <Ring />}
+                  </div>
+                );
+              };
+              return (
+                <div
+                  key={i}
+                  className="clash cb-row"
+                  data-winner={c.winner ?? undefined}
+                >
+                  <h3 className="item-title">
+                    {i + 1}. {c.title || "Clash"}
+                  </h3>
+                  {out.deciding_clash === i + 1 && <p className="clash-tag">Deciding clash</p>}
+                  {c.prop_case || c.opp_case ? (
+                    <div className="cb">
+                      {caseFor("prop")}
+                      <div className="cb-mid">
+                        <p className="cb-v" aria-hidden="true">
+                          v
+                        </p>
+                        {c.winner && <Arrow margin={margin} />}
+                        {facts}
+                      </div>
+                      {caseFor("opp")}
+                    </div>
+                  ) : (
+                    facts
+                  )}
+                  {c.tipping_point && (
+                    <p className="max-w-[65ch]">
+                      <span className="lead-in">Tipping point:</span> {c.tipping_point}
+                    </p>
+                  )}
+                  {c.quotes.length > 0 && (
+                    <ul className="flex flex-col gap-4">
+                      {c.quotes.map((q, j) => (
+                        <li key={j} className="quote break-words">
+                          <SpeechTag position={q.position} name={speakerOf(q.position)} inline />
+                          <p>“{q.text}”</p>
+                          {quotePlace(q.position, q.text)}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              );
+            })}
+          </ClashBoard>
         </section>
       )}
 

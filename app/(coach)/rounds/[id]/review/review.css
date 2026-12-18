@@ -183,3 +183,266 @@
 .speech-paper p {
   margin: 0;
 }
+
+/* ---------- The verdict (Verdict.tsx) ----------
+   "Proposition wins" in Bungee Hairline, the winner's light colour, with a
+   chalk underline. Thicker chalk on phones. */
+.verdict-on-page {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--lk-space-xs);
+}
+.verdict-words {
+  margin: 0;
+  font-size: clamp(40px, 7vw, 88px);
+  line-height: 1.1;
+  text-wrap: balance;
+}
+.verdict-line {
+  display: block;
+  width: min(100%, 8.5em);
+  height: 18px;
+  overflow: visible;
+  font-size: clamp(40px, 7vw, 88px);
+}
+.verdict-line path {
+  fill: none;
+  stroke: var(--lk-chalk);
+  stroke-width: 3;
+  stroke-linecap: round;
+  /* A gap longer than the line, so nothing shows before it is drawn */
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 0;
+}
+@media (max-width: 47.99rem) {
+  .verdict-words {
+    -webkit-text-stroke-width: 0.045em;
+  }
+}
+
+/* The reveal: the whole screen becomes the board for under 3 seconds. Two
+   sheets, Prop left and Opp right; the loser leaves, the winner takes the
+   middle, the verdict is chalked on above it. A tap skips it. */
+.reveal {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--lk-z-sticky-nav) + 100);
+  display: grid;
+  place-items: center;
+  padding: var(--lk-space-lg);
+  background: var(--lk-board) url("/room/slate.webp") center / cover;
+  overflow: hidden;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.reveal[hidden] {
+  display: none;
+}
+.reveal-stage {
+  width: min(100%, 56rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--lk-space-xl);
+}
+.reveal-verdict {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--lk-space-xs);
+  text-align: center;
+}
+.reveal-word {
+  display: inline-block;
+}
+.reveal-sheets {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: var(--lk-space-md);
+  align-items: center;
+}
+.reveal-sheet {
+  min-height: 6.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--lk-space-lg) var(--lk-space-md);
+  border-top: 6px solid;
+  text-align: center;
+  font-size: clamp(20px, 3vw, 28px);
+  font-weight: 700;
+  line-height: 1.2;
+}
+.reveal-sheet-prop {
+  border-top-color: var(--lk-prop);
+}
+.reveal-sheet-opp {
+  border-top-color: var(--lk-opp);
+}
+.reveal-sheet .team {
+  justify-content: center;
+}
+.reveal-v {
+  margin: 0;
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--lk-chalk-2);
+}
+
+/* ---------- The clash board (ClashBoard.tsx) ----------
+   Prop's case on the left, Opp's on the right, the result between them: a
+   chalk "v", an arrow towards the winner (its length is the margin), who took
+   it. A chalk ring round the winning paper. */
+.cb {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 11rem minmax(0, 1fr);
+  gap: var(--lk-space-md);
+  align-items: stretch;
+}
+.cb-side {
+  position: relative;
+  min-width: 0;
+}
+.cb-paper {
+  height: 100%;
+  border-top: 6px solid;
+}
+.cb-prop .cb-paper {
+  border-top-color: var(--lk-prop);
+}
+.cb-opp .cb-paper {
+  border-top-color: var(--lk-opp);
+}
+.cb-paper p {
+  margin: 0;
+}
+.cb-paper .team {
+  margin-bottom: var(--lk-space-sm);
+}
+.cb-mid {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--lk-space-sm);
+  text-align: center;
+}
+.cb-v {
+  margin: 0;
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--fg-2);
+}
+.cb-mid .cb-facts {
+  flex-direction: column;
+  align-items: center;
+  gap: var(--lk-space-xs);
+}
+.cb-arrow svg {
+  overflow: visible;
+}
+.cb-arrow-across {
+  display: block;
+  width: 160px;
+  height: 28px;
+}
+.cb-arrow-down {
+  display: none;
+  width: 28px;
+  height: 120px;
+}
+.cb-row[data-winner="prop"] .cb-arrow-across {
+  transform: scaleX(-1);
+}
+.cb-arrow path,
+.cb-ring path {
+  fill: none;
+  stroke: var(--lk-chalk);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cb-arrow path {
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 0;
+}
+.cb-ring {
+  position: absolute;
+  left: -12px;
+  top: -12px;
+  width: calc(100% + 24px);
+  height: calc(100% + 24px);
+  overflow: visible;
+  pointer-events: none;
+}
+/* The ring starts drawing on the paper's side nearest the middle */
+.cb-prop .cb-ring {
+  --ring-from: 100% 50%;
+}
+.cb-opp .cb-ring {
+  --ring-from: 0% 50%;
+}
+
+/* Phones: stacked, Prop first, and still two sides: Prop's paper keeps to
+   the left, Opp's to the right, and the arrow points up or down at the
+   winner. */
+@media (max-width: 47.99rem) {
+  .cb {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--lk-space-sm);
+  }
+  .cb-prop {
+    margin-right: var(--lk-space-lg);
+  }
+  .cb-opp {
+    margin-left: var(--lk-space-lg);
+  }
+  .cb-mid {
+    flex-direction: row;
+    gap: var(--lk-space-md);
+  }
+  .cb-v,
+  .cb-arrow-across {
+    display: none;
+  }
+  .cb-arrow-down {
+    display: block;
+  }
+  .cb-row[data-winner="prop"] .cb-arrow-down {
+    transform: scaleY(-1);
+  }
+  .cb-mid .cb-facts {
+    align-items: flex-start;
+    text-align: left;
+  }
+  .cb-ring {
+    left: -8px;
+    top: -8px;
+    width: calc(100% + 16px);
+    height: calc(100% + 16px);
+  }
+  .cb-prop .cb-ring {
+    --ring-from: 50% 100%;
+  }
+  .cb-opp .cb-ring {
+    --ring-from: 50% 0%;
+  }
+}
+
+/* Printed, everything is in place whatever the scroll did */
+@media print {
+  .cb-row *,
+  .verdict-on-page {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+  }
+  .reveal {
+    display: none !important;
+  }
+}
