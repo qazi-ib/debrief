@@ -1,9 +1,8 @@
-import Link from "next/link";
 import InlineScript from "@/components/home/InlineScript";
 import Opening from "@/components/home/Opening";
 import { OPENED_KEY } from "@/components/home/media";
 import "./Room.css";
-import RoomMenu from "./RoomMenu";
+import RoomChrome from "./RoomChrome";
 
 // The homepage's first screen: the debate room. Built to Qazi's two approved
 // pictures (laptop 1344 x 756, phone 375 x 812); DESIGN.md has the numbers.
@@ -20,12 +19,6 @@ import RoomMenu from "./RoomMenu";
 // visit. The small script under it decides, before the first paint, whether
 // it plays, and fetches the pictures it needs. With scripting off, reduced
 // motion or a signed-in coach, nothing happens and the screen is as approved.
-
-const LINKS = [
-  { href: "/pricing", label: "Pricing" },
-  { href: "/sample", label: "Sample debate" },
-  { href: "/signin", label: "Sign in" },
-];
 
 const TALL = "(max-aspect-ratio: 9/10)";
 
@@ -82,29 +75,10 @@ export default function Room() {
           <p className="room__line">For World Schools debate coaches.</p>
         </div>
 
-        {/* The button and the menu. On the homepage they fade and sink as the
-            scroll starts (components/home/Story.tsx), and can't be used while
-            faded. */}
-        <div className="room__chrome">
-          <Link href="/signup" className="room__cta">
-            Click to upload your debate
-          </Link>
-
-          {/* Wide screens: all four links. Phones: Menu and Sign up free. */}
-          <nav className="room__nav" aria-label="Main">
-            <div className="room__links">
-              {LINKS.map((l) => (
-                <Link key={l.href} href={l.href}>
-                  {l.label}
-                </Link>
-              ))}
-            </div>
-            <RoomMenu links={LINKS} />
-            <Link href="/signup" className="room__out">
-              Sign up free
-            </Link>
-          </nav>
-        </div>
+        {/* The button and the menu (RoomChrome: they change for a signed-in
+            coach). On the homepage they fade and sink as the scroll starts
+            (components/home/Story.tsx), and can't be used while faded. */}
+        <RoomChrome />
       </section>
 
       <InlineScript html={OPENING_SCRIPT} />
