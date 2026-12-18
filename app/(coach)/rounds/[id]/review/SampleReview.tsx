@@ -12,7 +12,8 @@
 //             review_reason, upload_mode
 //   speeches  one entry per speech: position (1 to 8), content, strategy,
 //             final_feedback (or draft_feedback), start_ms, end_ms, shaky,
-//             urdu, heard. speaker_name is ignored: speakers show as roles.
+//             urdu, heard, speaker_name. Speakers show as initials only
+//             ("AK"), or as their role when there is no name.
 //   words     round_transcripts.words: [[start_ms, end_ms, confidence, speaker, text], ...]
 //   audioUrl  the recording to play (sample_audio_url), or nothing for no play buttons
 //
