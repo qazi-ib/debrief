@@ -7,15 +7,18 @@
 // with a lag that grows with its distance, and the hand-written WebGL2 pieces
 // (glyph tracing, ear clipping, extrusion with a chamfer).
 //
-// Changed: many debate words share the sheet at once, laid out row by row, and
-// every few seconds a wipe runs left to right and flips each letter, like a
-// split-flap board, to a new mix. The letters are matte chalk in Cormorant
-// Garamond, not shiny metal; the fog is the blackboard; Prop's light blue
-// shines from the left and Opp's light red from the right. Phones get fewer,
-// simpler letters. It stops when the tab is hidden or the window is off
-// screen, and draws one still picture when `still` is set (reduced motion, or
-// the coach pressed Stop). Removed: the Framer controls and preset, the
-// placeholder text and the fixed 1200 x 800 size.
+// Changed: many debate words share the sheet at once, in heavy Inter 800
+// capitals, one letter to a cell like the original, and every few seconds a
+// wipe runs left to right and flips each letter, like a split-flap board, to
+// a new mix. The sheet bulges towards us around the middle of the screen, so
+// the letters are big there and small and faint at the edges. The letters are
+// matte chalk, not shiny metal; they fade out into the page behind them
+// instead of into black; Prop's light blue lights the left half and Opp's
+// light red the right. Phones get fewer, simpler letters. It stops when the
+// tab is hidden or the field is off screen, and draws one still picture when
+// `still` is set (reduced motion, or the coach pressed Stop). Removed: the
+// Framer controls and preset, the placeholder text and the fixed 1200 x 800
+// size.
 //
 // Decoration only: the canvas is hidden from screen readers by its parent.
 
@@ -36,9 +39,11 @@ const ROUGHNESS = 0.62;
 const FACE_EMIT = 0.92;
 const WALL_EMIT = 0.16;
 const LIGHT_GAIN = 1.35;
-// How far each side's light tints the chalk on its own half: Prop's blue on
-// the left, Opp's red on the right, plain chalk in the middle.
-const SIDE_TINT = 0.5;
+// How strongly each side's light colours the chalk on its own half: Prop's
+// blue on the left, Opp's red on the right, plain chalk in a narrow band down
+// the middle. Strong enough to read as coloured light, not a tint.
+const SIDE_TINT = 0.92;
+const SATURATE = 2.4;
 
 // Spotlights: cone half-angle 1 radian, cut off at 1000, aimed at the origin.
 const CONE_COS = Math.cos(1);
@@ -50,10 +55,7 @@ const NEAR_Z = -4;
 const RAMP = 1.2;
 const REACH = 2.45; // the source preset
 const DEPTH_F = 0.2; // extrusion as a share of the cell spacing (source preset)
-const SIZE_F = 0.82; // letter size as a share of the row spacing
-// Letters sit at their own widths along a row, with this much between words
-// (in ems), so the words read as words rather than spaced-out letters.
-const WORD_GAP_EM = 0.5;
+const SIZE_F = 0.6; // letter size as a share of the cell (the source's 60)
 const REF_SPACING = 5;
 const LAG_DIV = 3;
 const LAG_MIN = 0.5;
@@ -66,10 +68,11 @@ const FOG_SPAN = 52;
 const COVER = Math.min((FOG_NEAR + FOG_SPAN) / DISTANCE, 1.6);
 
 // The idle walk of the hit point (no mouse, or a phone), in shares of the
-// frame's half-size. It leans to the top, where the field is not covered.
-const IDLE_REACH_X = 0.6;
-const IDLE_REACH_Y = 0.42;
-const IDLE_LIFT = 0.28;
+// frame's half-size: a small, slow drift round the middle, so the bulge
+// stays centred and breathes rather than wanders.
+const IDLE_REACH_X = 0.2;
+const IDLE_REACH_Y = 0.14;
+const IDLE_LIFT = 0.25; // centred in the part above the status strip
 const IDLE_WX = 0.45 * 0.5; // per second
 const IDLE_WY = 0.31 * 0.5;
 const STILL_CLOCK = 1.7; // where the still picture stops the walk
@@ -89,6 +92,7 @@ type Tier = {
   density: number; // cells down the frame
   maxCells: number;
   maxDpr: number;
+  reach: number; // how slowly the sheet sinks away from the hit point
 };
 
 // Phones: fewer, simpler letters at a lower pixel count.
@@ -97,18 +101,22 @@ const LIGHT: Tier = {
   rasterBox: 240,
   traceEps: 1.3,
   bevelSegments: 2,
-  density: 10,
-  maxCells: 420,
+  density: 14,
+  maxCells: 560,
   maxDpr: 1.5,
+  // A phone shows only a few columns, so the sheet falls away faster to
+  // keep the bulge.
+  reach: 1.8,
 };
 const FULL: Tier = {
   rasterEm: 160,
   rasterBox: 400,
   traceEps: 1.1,
   bevelSegments: 4,
-  density: 11,
-  maxCells: 1500,
+  density: 17, // the source's
+  maxCells: 1800,
   maxDpr: 2,
+  reach: REACH,
 };
 
 /* ------------------------------------------------------------------ shaders */
@@ -157,9 +165,8 @@ void main() {
     float s = sin(ang);
     vTurn = abs(c);
 
-    // aCell.x is the letter's centre along its row, in row spacings. The sink
-    // map is square, so it is blended between the two nearest columns: a word
-    // then bends smoothly instead of stepping letter by letter.
+    // aCell is the letter's cell (column, row). Read through a blend of the
+    // two nearest columns, which for a whole column is just its own.
     int last = textureSize(uCellZ, 0).x - 1;
     float fx = clamp(aCell.x, 0.0, float(last));
     int c0 = int(floor(fx));
@@ -194,7 +201,6 @@ uniform vec3 uEye;
 uniform vec3 uAlbedo, uEmissive;
 uniform vec3 uKeyPos, uKeyColor;
 uniform vec3 uAccentPos, uAccentColor;
-uniform vec3 uFogColor;
 uniform float uFogNear, uFogFar;
 uniform float uHalfW;
 
@@ -209,6 +215,8 @@ const float FACE_EMIT = ${glf(FACE_EMIT)};
 const float WALL_EMIT = ${glf(WALL_EMIT)};
 const float LIGHT_GAIN = ${glf(LIGHT_GAIN)};
 const float SIDE_TINT = ${glf(SIDE_TINT)};
+const float SATURATE = ${glf(SATURATE)};
+const float DISTANCE = ${glf(DISTANCE)};
 
 vec3 fresnel(vec3 f0, float vDotH) {
     float f = exp2((-5.55473 * vDotH - 6.98316) * vDotH);
@@ -254,21 +262,32 @@ void main() {
     float a = ROUGHNESS * ROUGHNESS;
     float a2 = max(a * a, 1e-6);
 
-    // Each light belongs to its own half of the board.
-    float side = vPos.x / max(uHalfW, 1e-3);
-    float wl = smoothstep(0.1, -0.8, side);
-    float wr = smoothstep(-0.1, 0.8, side);
-    vec3 tint = mix(vec3(1.0), uAccentColor, SIDE_TINT * wl) * mix(vec3(1.0), uKeyColor, SIDE_TINT * wr);
+    // Each light belongs to its own half of the screen: where the letter
+    // lands on screen, from -1 at the left edge to 1 at the right.
+    float side = vPos.x * DISTANCE / (max(vFogDepth, 1.0) * max(uHalfW, 1e-3));
+    float wl = smoothstep(0.06, 0.42, -side);
+    float wr = smoothstep(0.06, 0.42, side);
+    // The team colours, pushed further from grey so they read as coloured
+    // light on white chalk rather than as a wash.
+    vec3 prop = clamp(mix(vec3(dot(uAccentColor, vec3(0.299, 0.587, 0.114))), uAccentColor, SATURATE), 0.0, 1.0);
+    vec3 opp = clamp(mix(vec3(dot(uKeyColor, vec3(0.299, 0.587, 0.114))), uKeyColor, SATURATE), 0.0, 1.0);
+    vec3 tint = mix(vec3(1.0), prop, SIDE_TINT * wl) * mix(vec3(1.0), opp, SIDE_TINT * wr);
 
     float face = max(n.z, 0.0);
     vec3 c = uEmissive * tint * mix(WALL_EMIT, FACE_EMIT, face * face);
-    c += wr * spot(uKeyPos, uKeyColor, n, v, diffuse, f0, a2);
-    c += wl * spot(uAccentPos, uAccentColor, n, v, diffuse, f0, a2);
+    c += wr * spot(uKeyPos, opp, n, v, diffuse, f0, a2);
+    c += wl * spot(uAccentPos, prop, n, v, diffuse, f0, a2);
 
-    // A letter turning edge-on fades into the board, like chalk wiped off,
-    // instead of showing its sides.
+    // Far letters fade out into whatever is behind the canvas (the board and
+    // its side light), and a letter turning edge-on fades too, like chalk
+    // wiped off, instead of showing its sides. Premultiplied alpha.
     float fog = max(smoothstep(uFogNear, uFogFar, vFogDepth), 1.0 - smoothstep(0.6, 0.97, vTurn));
-    outColor = vec4(mix(min(c, vec3(1.0)), uFogColor, fog), 1.0);
+    float alpha = 1.0 - fog;
+    // Scaled down as a whole rather than clipped per channel, which would
+    // turn Opp's red to yellow and Prop's blue to grey where the light is
+    // brightest.
+    c /= max(1.0, max(c.r, max(c.g, c.b)));
+    outColor = vec4(c * alpha, alpha);
 }`;
 
 /* ------------------------------------------------------------- ear clipping */
@@ -617,7 +636,6 @@ interface Glyph {
   rings: Ring[];
   holes: boolean[];
   bevel: number;
-  advance: number; // the letter's width in ems
 }
 
 // Walks the edge between filled and empty pixels, filled on the left: one
@@ -771,7 +789,6 @@ function outlineGlyph(ctx: CanvasRenderingContext2D, ch: string, fontSpec: strin
   ctx.textBaseline = "middle";
   ctx.fillStyle = "#fff";
   ctx.fillText(ch, box / 2, box / 2);
-  const advance = ctx.measureText(ch).width / em;
 
   const px = ctx.getImageData(0, 0, box, box).data;
   const mask = new Uint8Array(box * box);
@@ -829,7 +846,7 @@ function outlineGlyph(ctx: CanvasRenderingContext2D, ch: string, fontSpec: strin
   }
   const halfWidth = perim > 0 ? area / perim : BEVEL_SIZE;
   const bevel = Math.max(0.15, Math.min(1, (0.6 * halfWidth) / BEVEL_SIZE));
-  return { rings, holes, bevel, advance };
+  return { rings, holes, bevel };
 }
 
 /* ------------------------------------------------------------------ extruder */
@@ -1054,28 +1071,19 @@ function seeded(seed: number) {
   };
 }
 
-// Fills the sheet row by row with whole words from a shuffled deck, letters
-// at their own widths, a gap between words, each row starting at a different
-// place. A word that doesn't fit in what's left of a row goes to the next
-// one. Returns [x, row, glyph] per letter: x is the letter's centre in row
-// spacings, row 0 at the bottom.
+// Fills the sheet row by row with whole words from a shuffled deck, one letter
+// to a cell and one empty cell between words, each row starting a few cells
+// in. A word that doesn't fit in what's left of a row goes to the next one.
+// Returns [column, row, glyph] per letter, row 0 at the bottom.
 function makeMix(
   words: string[],
   cols: number,
   rows: number,
   seed: number,
-  advance: Map<string, number>,
   glyphOf: Map<string, number>,
 ): number[] {
   const rand = seeded(seed);
   const out: number[] = [];
-  const gap = WORD_GAP_EM * SIZE_F;
-  const space = 0.3 * SIZE_F;
-  const width = (w: string) => {
-    let x = 0;
-    for (const ch of w) x += (advance.get(ch) ?? space / SIZE_F) * SIZE_F;
-    return x;
-  };
   let deck: string[] = [];
   const draw = () => {
     if (!deck.length) {
@@ -1090,23 +1098,22 @@ function makeMix(
     return deck.pop() as string;
   };
   let pending = "";
-  const end = cols - 0.5;
   for (let r = rows - 1; r >= 0; r--) {
-    let x = -0.5 + rand() * 2.5;
-    while (x < end) {
+    let x = Math.floor(rand() * 4);
+    while (x < cols) {
       const word = pending || draw();
       pending = "";
-      if (x + width(word) > end && x > 0.5) {
+      const letters = [...word];
+      if (x + letters.length > cols && x > 0) {
         pending = word;
         break;
       }
-      for (const ch of word) {
-        const a = (advance.get(ch) ?? space / SIZE_F) * SIZE_F;
+      for (const ch of letters) {
         const g = glyphOf.get(ch);
-        if (g !== undefined) out.push(x + a / 2, r, g);
-        x += a;
+        if (g !== undefined && x < cols) out.push(x, r, g);
+        x++;
       }
-      x += gap;
+      x++;
     }
   }
   return out;
@@ -1148,7 +1155,7 @@ const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) /
 
 /* ---------------------------------------------------------------- component */
 
-const FONT_SPEC_FAMILY = `"Cormorant Garamond", Georgia, serif`;
+const FONT_SPEC_FAMILY = `"Inter", system-ui, sans-serif`;
 
 export default function TypeSlabField({
   words,
@@ -1181,21 +1188,23 @@ export default function TypeSlabField({
     const host = hostRef.current;
     const canvas = canvasRef.current;
     if (!host || !canvas) return;
-    const list = wordsKey.split("|").filter((w) => w.trim() !== "");
+    const list = wordsKey
+      .split("|")
+      .filter((w) => w.trim() !== "")
+      .map((w) => w.toUpperCase());
     if (!list.length) return;
 
     const coarse = window.matchMedia("(pointer: coarse)").matches;
     const tier: Tier = coarse || window.innerWidth < 768 ? LIGHT : FULL;
-    const fontSpec = `normal 700 ${tier.rasterEm}px ${FONT_SPEC_FAMILY}`;
+    const fontSpec = `normal 800 ${tier.rasterEm}px ${FONT_SPEC_FAMILY}`;
 
     const gl = canvas.getContext("webgl2", { antialias: true, alpha: true, premultipliedAlpha: true });
-    if (!gl) return; // No WebGL2: the window stays plain blackboard.
+    if (!gl) return; // No WebGL2: the stage stays plain blackboard.
 
     // Colours from the tokens in globals.css (DESIGN.md).
     const css = getComputedStyle(document.documentElement);
     const token = (name: string, fallback: [number, number, number]) =>
       hexToRgb(css.getPropertyValue(name), fallback);
-    const board = token("--lk-board", [0x1b / 255, 0x1f / 255, 0x1c / 255]);
     const chalk = token("--lk-chalk", [0xf4 / 255, 0xf5 / 255, 0xf2 / 255]);
     const propLight = token("--lk-prop-light", [0x9d / 255, 0xbc / 255, 0xf2 / 255]);
     const oppLight = token("--lk-opp-light", [0xf2 / 255, 0xa3 / 255, 0x91 / 255]);
@@ -1234,7 +1243,6 @@ export default function TypeSlabField({
       keyColor: U("uKeyColor"),
       accentPos: U("uAccentPos"),
       accentColor: U("uAccentColor"),
-      fogColor: U("uFogColor"),
       fogNear: U("uFogNear"),
       fogFar: U("uFogFar"),
       halfW: U("uHalfW"),
@@ -1247,7 +1255,6 @@ export default function TypeSlabField({
     const geomBuf = gl.createBuffer();
     let spans: Span[] = [];
     const charIndex = new Map<string, number>();
-    const advance = new Map<string, number>();
     // Two layers (the mix now, and the next one during a wipe), one VAO and
     // one buffer of cells per glyph in each.
     const vaos: WebGLVertexArrayObject[][] = [[], []];
@@ -1267,7 +1274,6 @@ export default function TypeSlabField({
         const g = outlineGlyph(rctx, ch, fontSpec, tier);
         if (!g) continue;
         charIndex.set(ch, glyphs.length);
-        advance.set(ch, g.advance);
         glyphs.push(g);
       }
       const built = buildGeometry(glyphs, tier.bevelSegments);
@@ -1315,7 +1321,7 @@ export default function TypeSlabField({
     // Hands a mix's cells to one layer's buffers.
     function fillLayer(layer: number, seed: number) {
       if (!gl) return;
-      const mix = makeMix(list, cols, rows, seed, advance, charIndex);
+      const mix = makeMix(list, cols, rows, seed, charIndex);
       const cells: number[][] = spans.map(() => []);
       for (let k = 0; k < mix.length; k += 3) cells[mix[k + 2]].push(mix[k], mix[k + 1]);
       for (let i = 0; i < cells.length; i++) {
@@ -1371,6 +1377,8 @@ export default function TypeSlabField({
     };
 
     gl.enable(gl.DEPTH_TEST);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.enable(gl.CULL_FACE);
     gl.cullFace(gl.BACK);
     gl.clearColor(0, 0, 0, 0);
@@ -1439,7 +1447,7 @@ export default function TypeSlabField({
 
       const scale = s / REF_SPACING;
       const nearZ = NEAR_Z * scale;
-      const ramp = Math.max(RAMP * scale * REACH, 1e-3);
+      const ramp = Math.max(RAMP * scale * tier.reach, 1e-3);
       for (let row = 0; row < rows; row++) {
         for (let col = 0; col < cols; col++) {
           const cx = originX + col * s;
@@ -1481,7 +1489,6 @@ export default function TypeSlabField({
       gl.uniform3f(u.keyColor, oppLight[0], oppLight[1], oppLight[2]);
       gl.uniform3f(u.accentPos, -lightX, 0, lightZ);
       gl.uniform3f(u.accentColor, propLight[0], propLight[1], propLight[2]);
-      gl.uniform3f(u.fogColor, board[0], board[1], board[2]);
       gl.uniform1f(u.fogNear, FOG_NEAR);
       gl.uniform1f(u.fogFar, FOG_NEAR + FOG_SPAN);
       gl.uniform1f(u.halfW, halfW);
@@ -1560,7 +1567,7 @@ export default function TypeSlabField({
     };
     canvas.addEventListener("webglcontextlost", onLost);
 
-    // Wait for Cormorant (at most 2 s), then trace the letters and draw.
+    // Wait for Inter (at most 2 s), then trace the letters and draw.
     const fonts = document.fonts;
     const fontReady: Promise<unknown> = fonts
       ? Promise.race([fonts.load(fontSpec).catch(() => null), new Promise((r) => setTimeout(r, 2000))])

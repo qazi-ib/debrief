@@ -1,18 +1,23 @@
 "use client";
 
-// The waiting screen's window of moving debate words (DESIGN.md, Motion).
-// Shown only while a round is really being written out or judged. It is
-// decoration: the canvas is hidden from screen readers, and the plain status
-// sentence (passed in as children) sits on a solid strip across its bottom
-// edge, so it reads the same with or without the field.
+// The waiting screen's full-screen stage (DESIGN.md, Motion, "The waiting
+// screen"). Shown only while a round is really being written out or judged.
+// The field of moving debate words fills the screen under the menu, edge to
+// edge, with a soft dark edge; the plain status sits on a solid strip across
+// the middle, with "You can close this page…" under it and the Stop button.
+//
+// The field is decoration: it is hidden from screen readers and knows nothing
+// about how far the round has got. The status and note are real text, read
+// out by the round page's live region when they change.
 //
 // The field (TypeSlabField) loads after the page's text and fades in once its
 // first picture is drawn. With reduced motion it is a still picture. Anyone
-// can stop it with the button in the corner; the choice is remembered in this
-// browser.
+// can stop it with the button; the choice is remembered in this browser.
 
+import "@fontsource/inter/latin-800.css";
+import "./waiting.css";
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 const TypeSlabField = dynamic(() => import("./TypeSlabField"), { ssr: false });
 
@@ -51,10 +56,11 @@ function subscribeReduced(onChange: () => void) {
 }
 const readReduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-export default function WaitingWords({ children }: { children: ReactNode }) {
+export default function WaitingWords({ status, note }: { status: string; note: string }) {
   const reduced = useSyncExternalStore(subscribeReduced, readReduced, () => true);
   const [stopped, setStopped] = useState(false);
   const [ready, setReady] = useState(false);
+  const stageRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     try {
@@ -64,6 +70,31 @@ export default function WaitingWords({ children }: { children: ReactNode }) {
     } catch {
       // No localStorage: the field moves.
     }
+  }, []);
+
+  // The stage is as wide as the page (without its scroll bar) and runs from
+  // under the menu to the bottom of the screen, or to the top of the phone's
+  // bottom bar. Measured here because the menus' heights change with the
+  // window.
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    const measure = () => {
+      const top = stage.getBoundingClientRect().top + window.scrollY;
+      stage.style.setProperty("--waiting-top", `${Math.max(0, Math.round(top))}px`);
+      stage.style.setProperty("--waiting-w", `${document.documentElement.clientWidth}px`);
+      const bar = document.querySelector(".tabbar");
+      const barH = bar && getComputedStyle(bar).display !== "none" ? bar.getBoundingClientRect().height : 0;
+      stage.style.setProperty("--waiting-bar", `${Math.round(barH)}px`);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(document.body);
+    window.addEventListener("resize", measure);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", measure);
+    };
   }, []);
 
   const toggle = useCallback(() => {
@@ -82,25 +113,19 @@ export default function WaitingWords({ children }: { children: ReactNode }) {
   const onReady = useCallback(() => setReady(true), []);
 
   return (
-    <div className="relative isolate overflow-hidden rounded-[var(--lk-radius)] border border-[color-mix(in_srgb,var(--lk-brass)_70%,transparent)] bg-[var(--lk-board)]">
-      <div
-        aria-hidden="true"
-        className={`absolute inset-0 transition-opacity duration-700 ease-out motion-reduce:duration-300 ${
-          ready ? "opacity-100" : "opacity-0"
-        }`}
-      >
+    <div ref={stageRef} className="waiting-stage">
+      <div aria-hidden="true" className="waiting-field" data-ready={ready ? "true" : "false"}>
         <TypeSlabField words={WORDS} still={reduced || stopped} onReady={onReady} />
       </div>
+      <div aria-hidden="true" className="waiting-vignette" />
 
-      {/* Room for the field above the status strip. */}
-      <div className="h-[11rem] sm:h-[14rem]" />
-
-      <div className="relative z-10 border-t border-[color-mix(in_srgb,var(--lk-brass)_70%,transparent)] bg-[var(--lk-board)] px-4 py-4 sm:px-6 sm:py-5">
-        {children}
+      <div className="waiting-strip">
+        <p className="waiting-status">{status}</p>
+        <p className="waiting-note">{note}</p>
         {!reduced && (
           // aria-live="off": the round's status sits in a live region, and only
           // the status should be read out when it changes, not this button.
-          <div aria-live="off" className="mt-2 flex justify-end">
+          <div aria-live="off" className="waiting-stop">
             <button
               type="button"
               onClick={toggle}
@@ -111,6 +136,10 @@ export default function WaitingWords({ children }: { children: ReactNode }) {
           </div>
         )}
       </div>
+
+      <svg aria-hidden="true" className="waiting-more" viewBox="0 0 20 20" fill="none">
+        <path d="M4 7.5l6 6 6-6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
     </div>
   );
 }

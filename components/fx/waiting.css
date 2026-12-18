@@ -1,0 +1,133 @@
+/* The waiting screen's full-screen stage (WaitingWords.tsx; DESIGN.md,
+   Motion, "The waiting screen").
+
+   While the stage is on the page, the board around it drops its walnut frame,
+   brass line and ledge, so the field runs edge to edge under the menu. The
+   rest of the round page (its heading, steps, speech tags, last change) sits
+   below the stage on the plain slate, in the usual reading width. */
+
+.frame:has(.waiting-stage) {
+  max-width: none;
+  padding-inline: 0;
+  overflow-x: clip;
+}
+.frame:has(.waiting-stage) > .board {
+  padding-top: 0;
+  border: 0;
+  outline: 0;
+  box-shadow: none;
+}
+.frame:has(.waiting-stage) > .ledge {
+  display: none;
+}
+.round-panel:has(.waiting-stage) {
+  margin-top: 0;
+  max-width: none;
+}
+.round-panel:has(.waiting-stage) > :not(:first-child) {
+  max-width: 48rem;
+}
+
+/* --waiting-w, --waiting-top and --waiting-bar are measured by WaitingWords:
+   the page's width without its scroll bar, how far down the page the stage
+   starts (the menu's height), and the height of the phone's bottom bar. The
+   fallbacks are the menus' own sizes. */
+.waiting-stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: var(--waiting-w, 100vw);
+  margin-inline: calc(50% - var(--waiting-w, 100vw) / 2);
+  height: calc(100svh - var(--waiting-top, 80px) - var(--waiting-bar, 0px));
+  min-height: 30rem;
+  --waiting-gap: clamp(40px, 8svh, 80px);
+  background:
+    radial-gradient(45% 65% at 6% 40%, color-mix(in srgb, var(--lk-prop-light) 24%, transparent), transparent 75%),
+    radial-gradient(45% 65% at 94% 40%, color-mix(in srgb, var(--lk-opp-light) 24%, transparent), transparent 75%),
+    var(--lk-board);
+}
+@media (max-width: 59.99rem) {
+  .waiting-stage {
+    height: calc(
+      100svh - var(--waiting-top, 64px) - var(--waiting-bar, calc(var(--lk-tabbar) + env(safe-area-inset-bottom)))
+    );
+  }
+}
+
+.waiting-field {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 900ms var(--lk-ease-out);
+}
+.waiting-field[data-ready="true"] {
+  opacity: 1;
+}
+
+/* A soft dark edge all round, over the letters, so they sink into the dark. */
+.waiting-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 95% at 50% 50%, transparent 52%, color-mix(in srgb, var(--lk-scrim) 88%, transparent) 100%),
+    linear-gradient(to bottom, color-mix(in srgb, var(--lk-scrim) 55%, transparent), transparent 14%, transparent 86%, color-mix(in srgb, var(--lk-scrim) 55%, transparent));
+}
+
+/* The status, on a solid dark strip across the lower part of the screen, so
+   the biggest letters stay in view above it. */
+.waiting-strip {
+  position: absolute;
+  inset-inline: 0;
+  bottom: var(--waiting-gap);
+  z-index: 1;
+  padding: var(--lk-space-lg) var(--lk-space-lg) var(--lk-space-xs);
+  text-align: center;
+  background: color-mix(in srgb, var(--lk-board) 45%, var(--lk-scrim));
+  border-block: 1px solid color-mix(in srgb, var(--lk-brass) 45%, transparent);
+}
+.waiting-status {
+  margin: 0 auto;
+  max-width: 40rem;
+  font-family: var(--lk-font-serif);
+  font-weight: 700;
+  font-size: clamp(30px, 4.4vw, 48px);
+  line-height: 1.1;
+  color: var(--lk-chalk);
+  text-wrap: balance;
+}
+.waiting-note {
+  margin: var(--lk-space-sm) auto 0;
+  max-width: 34rem;
+  font-size: var(--lk-text-small);
+  line-height: 1.45;
+  color: var(--lk-chalk-2);
+  text-wrap: balance;
+}
+.waiting-stop {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--lk-space-xs);
+}
+
+/* A small chevron under the strip: there is more of the page below. */
+.waiting-more {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--waiting-gap) / 2 - 10px);
+  width: 20px;
+  height: 20px;
+  margin-left: -10px;
+  color: var(--lk-chalk-2);
+  opacity: 0.75;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .waiting-field {
+    transition-duration: 300ms;
+  }
+}
+.waiting-strip:not(:has(.waiting-stop)) {
+  padding-bottom: var(--lk-space-lg);
+}
