@@ -59,6 +59,14 @@ const TEST_DEBATE_HOW = "Upload the 8 files here like any round. It counts as on
 const CONSENT = "I have permission to record these speakers.";
 const CONSENT_LINK = "How we use the recordings";
 const TICK_FIRST = "Tick the permission box to judge this round.";
+// Under Judge this debate, once the box is ticked but the form isn't full,
+// so the greyed-out button always says why.
+const stillNeeded = (items: string[]) => `Still needed to judge this round: ${joinList(items)}.`;
+
+function joinList(items: string[]): string {
+  if (items.length <= 1) return items.join("");
+  return `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
+}
 // TODO: wording. Not in WORDING.md: the Start judging button after an
 // upgrade, the upload states and the save and upload errors.
 const START = "Start judging";
@@ -243,6 +251,19 @@ function NewRoundForm({ onSent }: { onSent: () => void }) {
     names.every((n) => n.trim() !== "") &&
     recordingReady &&
     consentAt !== null;
+
+  // What the coach still has to fill in, in the order of the form.
+  const missing: string[] = [];
+  if (mode === "one" && !recordingReady) missing.push("the recording");
+  if (motion.trim() === "") missing.push("the motion");
+  if (propTeam.trim() === "") missing.push("the Prop team name");
+  if (oppTeam.trim() === "") missing.push("the Opp team name");
+  const namesLeft = names.filter((n) => n.trim() === "").length;
+  if (namesLeft > 0) missing.push(namesLeft === 1 ? "1 first name" : `${namesLeft} first names`);
+  if (mode === "eight") {
+    const filesLeft = files.filter((f, i) => f === null || fileErrors[i] !== "").length;
+    if (filesLeft > 0) missing.push(filesLeft === 1 ? "1 speech file" : `${filesLeft} speech files`);
+  }
 
   function setName(i: number, value: string) {
     setNames((prev) => prev.map((n, j) => (j === i ? value : n)));
@@ -828,6 +849,9 @@ function NewRoundForm({ onSent }: { onSent: () => void }) {
           </button>
         )}
         {!locked && consentAt === null && <p className="hint -mt-2">{TICK_FIRST}</p>}
+        {!locked && consentAt !== null && !complete && missing.length > 0 && (
+          <p className="hint -mt-2">{stillNeeded(missing)}</p>
+        )}
       </form>
 
       {showProgress && (
