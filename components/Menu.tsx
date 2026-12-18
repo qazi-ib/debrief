@@ -8,6 +8,10 @@
 // Menu words never wrap at any width.
 //
 // Admin shows only when supabase.rpc('is_owner') answers true.
+//
+// CoachNav is the links themselves (both rows, with Sign out). The homepage
+// shows the same CoachNav to a signed-in coach (components/Room/RoomChrome),
+// without the small DEBRIEF, so the two menus can't drift apart.
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -57,7 +61,8 @@ function Links({ items, path }: { items: Item[]; path: string }) {
   ));
 }
 
-export default function Menu() {
+/** The coach's links and Sign out: a row on wide screens, "Menu" on phones. */
+export function CoachNav() {
   const router = useRouter();
   const path = usePathname() ?? "";
   const [owner, setOwner] = useState(false);
@@ -100,6 +105,25 @@ export default function Menu() {
 
   return (
     <>
+      <nav className="sitenav__row" aria-label="Main">
+        <ul className="nav-list">
+          <Links items={items} path={path} />
+          {signOutButton}
+        </ul>
+      </nav>
+      <nav className="sitenav__phone" aria-label="Main">
+        <MenuPanel>
+          <Links items={items} path={path} />
+          {signOutButton}
+        </MenuPanel>
+      </nav>
+    </>
+  );
+}
+
+export default function Menu() {
+  return (
+    <>
       <a className="skip" href="#main">
         Skip to the page
       </a>
@@ -107,18 +131,7 @@ export default function Menu() {
         <Link href="/" className="sitenav__mark hairline" aria-label="Debrief, home">
           Debrief
         </Link>
-        <nav className="sitenav__row" aria-label="Main">
-          <ul className="nav-list">
-            <Links items={items} path={path} />
-            {signOutButton}
-          </ul>
-        </nav>
-        <nav className="sitenav__phone" aria-label="Main">
-          <MenuPanel>
-            <Links items={items} path={path} />
-            {signOutButton}
-          </MenuPanel>
-        </nav>
+        <CoachNav />
       </header>
     </>
   );
