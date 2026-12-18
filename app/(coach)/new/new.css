@@ -37,6 +37,11 @@
   .drop-bad {
     border-color: var(--warn-line);
   }
+  /* Getting or shrinking a file: the box steps back until it's ready */
+  .drop-busy {
+    cursor: progress;
+    opacity: 0.6;
+  }
   .drop-title {
     font-size: var(--lk-text-lead);
     font-weight: 700;
@@ -49,20 +54,105 @@
     color: var(--lk-brass-light);
   }
 
-  /* A chalk bar that fills with brass */
+  /* The chosen file's name and size, as one group, so a new file can land */
+  .drop-file {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--lk-space-xs);
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  /* Progress as a chalk line: a faint chalk stroke drawn across the panel,
+     and a full chalk stroke over it that grows from the left. It grows by
+     transform only (scaleX), never by width. The stroke is the menu's
+     hand-drawn chalk line (globals.css), used as a mask. */
   .meter {
-    height: 10px;
-    border: 1.5px solid var(--fg-2);
-    border-radius: 999px;
-    overflow: hidden;
+    --chalk-stroke: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 4' preserveAspectRatio='none'%3E%3Cpath d='M0.6 2.3C9 1.5 21 1.9 33 1.5S58 1.1 70 1.4 91 1.2 99.4 1.9L99.2 3C90 3.3 79 3.1 67 3.4S42 3.6 30 3.3 9 3.5 0.8 3.4Z'/%3E%3C/svg%3E");
+    position: relative;
+    height: 6px;
+  }
+  .meter::before,
+  .meter-fill {
+    position: absolute;
+    inset: 0;
+    -webkit-mask: var(--chalk-stroke) center / 100% 100% no-repeat;
+    mask: var(--chalk-stroke) center / 100% 100% no-repeat;
+  }
+  .meter::before {
+    content: "";
+    background: var(--fg-2);
+    opacity: 0.35;
   }
   .meter-fill {
-    height: 100%;
-    background: var(--lk-brass-light);
-    transition: width var(--lk-dur-short) linear;
+    background: var(--fg);
+    transform-origin: left center;
+    transition: transform var(--lk-dur-short) linear;
   }
   .pct {
     font-variant-numeric: lining-nums tabular-nums;
+  }
+}
+
+/* ---------- Movement (only with motion allowed; otherwise all still) ----------
+   Kept outside the layer so the shared button rules in globals.css can't
+   override it. Transform and opacity only, each under 400 ms. */
+@media (prefers-reduced-motion: no-preference) {
+  /* The drop box takes one breath in while a file is held over it, and
+     breathes out when the file leaves. No loop. */
+  .drop {
+    transition:
+      border-color var(--lk-dur-short) var(--lk-ease-out),
+      background-color var(--lk-dur-short) var(--lk-ease-out),
+      transform 260ms var(--lk-ease-out);
+  }
+  .drop-icon {
+    transition: transform 260ms var(--lk-ease-out);
+  }
+  .drop-over {
+    transform: scale(1.015);
+  }
+  .drop-over .drop-icon {
+    transform: translateY(-4px);
+  }
+
+  /* A chosen file's name and size land in the box */
+  .drop-file {
+    animation: nr-land 260ms var(--lk-ease-out) both;
+  }
+
+  /* Buttons press like a stamp: fast and firm down, a little slower up */
+  .nr-page .btn {
+    transition-property: background-color, border-color, color, transform;
+    transition-duration: var(--lk-dur-short), var(--lk-dur-short), var(--lk-dur-short), 200ms;
+    transition-timing-function: var(--lk-ease-out);
+  }
+  .nr-page .btn:active:not(:disabled) {
+    transform: translateY(1px) scale(0.96);
+    transition-duration: var(--lk-dur-short), var(--lk-dur-short), var(--lk-dur-short), 90ms;
+  }
+
+  /* New things under the form (progress, a warning) arrive softly */
+  .nr-arrive {
+    animation: nr-land 280ms var(--lk-ease-out) both;
+  }
+}
+
+/* While a file is held over the box, its words and icon don't take the
+   pointer, so the box doesn't flicker as the file passes over them. */
+.drop-over > * {
+  pointer-events: none;
+}
+
+@keyframes nr-land {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
 

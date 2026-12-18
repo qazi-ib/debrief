@@ -9,14 +9,15 @@
 // Delete. Delete goes through /api/decision; nothing here writes a table.
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { supabase } from "@/lib/supabase";
 import { karachiDate, karachiDayMonth } from "@/lib/time";
 import { sendDecision, type DecisionResult } from "@/lib/decision";
 import DownloadPdfButton from "@/components/DownloadPdfButton";
 import EmptyState from "@/components/ui/EmptyState";
 import Loading from "@/components/ui/Loading";
-import Warning from "@/components/ui/Warning";
+import Warning, { WarnIcon } from "@/components/ui/Warning";
+import "./rounds.css";
 
 // Umair's wording from WORDING.md ("Your rounds", "Delete confirm", "Empty
 // pages") where it has a line. Strings marked TODO: wording are not in
@@ -41,6 +42,15 @@ const STATUS_WORDS: Record<string, string> = {
 const DELETABLE = ["ready", "needs_review", "approved", "rejected", "failed", "cancelled"];
 // Still on their way: the round page shows progress (and the 10-minute rule).
 const IN_PROGRESS = ["draft", "transcribing", "judging"];
+// How a card's status line looks (rounds.css): waiting on the coach, still
+// working, or finished. Failed has its own amber look.
+const NEEDS_YOU = ["ready", "needs_review", "cuts_ready"];
+const CLOSED = ["approved", "rejected", "cancelled"];
+function stateClass(status: string): string {
+  if (NEEDS_YOU.includes(status)) return "round-state";
+  if (CLOSED.includes(status)) return "round-state round-state-done";
+  return "round-state round-state-wait";
+}
 // One-recording rounds wait here for the coach to check where each speech
 // starts and ends.
 const CHECK_CUTS = "Check the cuts";
@@ -234,7 +244,7 @@ export default function RoundsView() {
   const planError = meter.state === "error" || plan.state === "error";
 
   return (
-    <>
+    <div className="yr-page">
       <h1 className="page-title">Your rounds</h1>
 
       {/* Plan meter */}
@@ -291,12 +301,14 @@ export default function RoundsView() {
 
       {rounds.state === "ok" && rounds.rows.length > 0 && (
         <ul className="rounds-grid">
-          {rounds.rows.map((row) => {
+          {rounds.rows.map((row, i) => {
             const date = karachiDate(row.created_at);
+            // Its place in the deal (rounds.css)
+            const deal = { "--deal": i } as CSSProperties;
 
             if (row.status === "deleted") {
               return (
-                <li key={row.id} className="round-gone">
+                <li key={row.id} className="round-gone yr-deal" style={deal}>
                   <p className="font-bold">{DELETED_ROUND}</p>
                   {date && <p className="hint">{date}</p>}
                 </li>
@@ -306,11 +318,23 @@ export default function RoundsView() {
             const busy = busyIds.includes(row.id);
             const failure = failures[row.id];
             const words = STATUS_WORDS[row.status] ?? row.status;
+            const failed = row.status === "failed";
 
             return (
-              <li key={row.id} className="card round-card">
+              <li
+                key={row.id}
+                className={`card round-card yr-deal ${failed ? "round-failed" : ""}`}
+                style={deal}
+              >
                 <p className="round-status">
-                  <span className="round-state">{words}</span>
+                  {failed ? (
+                    <span className="round-state round-state-failed">
+                      <WarnIcon className="round-warn-icon" />
+                      {words}
+                    </span>
+                  ) : (
+                    <span className={stateClass(row.status)}>{words}</span>
+                  )}
                   {date && <span className="hint">{date}</span>}
                 </p>
                 <p className="round-motion">{row.motion?.trim() || NO_MOTION}</p>
@@ -353,7 +377,7 @@ export default function RoundsView() {
                 </div>
 
                 {failure && (
-                  <Warning role="alert">
+                  <Warning role="alert" className="yr-arrive">
                     <div className="flex flex-col items-start gap-2">
                       <p>{failure.message}</p>
                       {failure.kind === "signin" && (
@@ -379,6 +403,6 @@ export default function RoundsView() {
           })}
         </ul>
       )}
-    </>
+    </div>
   );
 }
