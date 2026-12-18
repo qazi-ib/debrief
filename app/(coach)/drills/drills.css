@@ -1,0 +1,502 @@
+/* Drills (/drills). Chalk on the slate for the work, index cards for the
+   motion and the past drills, straight paper on felt for the feedback.
+   Prop and Opp keep their colours (.side-prop, .side-opp), always with a
+   label. Tokens: app/globals.css. */
+
+.drills {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lk-space-xl);
+  max-width: 48rem;
+  margin: 0 auto;
+  min-width: 0;
+}
+.drill-top {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lk-space-sm);
+}
+.drill-top .lead {
+  margin: 0;
+}
+.drill-stage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lk-space-lg);
+  min-width: 0;
+}
+
+/* ---------- Choose ---------- */
+.drill-kinds {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.drill-kinds legend {
+  margin-bottom: var(--lk-space-sm);
+}
+.drill-kind-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--lk-space-sm);
+}
+/* A bigger chalk choice: two lines, ringed when picked */
+.drill-kind.choice {
+  min-height: 88px;
+  padding: var(--lk-space-sm) var(--lk-space-md);
+  border-radius: 999px / 60%;
+  justify-content: center;
+  text-align: center;
+}
+.drill-kind > span {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lk-space-3xs);
+}
+.drill-kind-name {
+  font-size: var(--lk-text-lead);
+  font-weight: 700;
+  color: var(--fg);
+  line-height: 1.2;
+}
+.drill-kind-how {
+  font-size: var(--lk-text-small);
+  line-height: 1.3;
+}
+.drill-kinds:disabled .drill-kind:not(:has(input:checked)) {
+  opacity: 0.45;
+}
+
+.drill-left {
+  margin: 0;
+  font-size: var(--lk-text-label);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.drill-left-num {
+  font-weight: 700;
+  font-size: var(--lk-text-title);
+}
+
+/* ---------- The wheel ---------- */
+.drill-spin {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lk-space-lg);
+  align-items: stretch;
+}
+.wheel {
+  width: min(100%, 18rem);
+  margin: 0 auto;
+}
+.wheel-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.wheel-turn {
+  transform-box: view-box;
+  transform-origin: 100px 100px;
+}
+.wheel-turn.is-moving {
+  transition: transform 3600ms cubic-bezier(0.12, 0.62, 0.08, 1);
+  will-change: transform;
+}
+.wheel-rim {
+  fill: none;
+  stroke: var(--lk-walnut-3);
+  stroke-width: 3;
+}
+.wheel-seg path {
+  stroke: var(--lk-chalk);
+  stroke-width: 1.25;
+  stroke-opacity: 0.85;
+}
+.wheel-prop path {
+  fill: color-mix(in srgb, var(--lk-prop-light) 26%, var(--lk-board));
+}
+.wheel-opp path {
+  fill: color-mix(in srgb, var(--lk-opp-light) 26%, var(--lk-board));
+}
+.wheel-seg text {
+  font-family: var(--lk-font-serif);
+  font-weight: 700;
+  font-size: 16px;
+}
+.wheel-prop text {
+  fill: var(--lk-prop-light);
+}
+.wheel-opp text {
+  fill: var(--lk-opp-light);
+}
+.wheel-hub {
+  fill: var(--lk-brass);
+  stroke: var(--lk-walnut-3);
+  stroke-width: 1.5;
+}
+.wheel-pointer {
+  fill: var(--lk-chalk);
+  stroke: var(--lk-walnut-3);
+  stroke-width: 1.5;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wheel-turn.is-moving {
+    transition: none;
+  }
+}
+
+/* ---------- The motion and the side ---------- */
+.drill-picked {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lk-space-md);
+  min-width: 0;
+}
+.drill-you {
+  margin: 0;
+  font-size: var(--lk-text-lead);
+}
+.drill-side {
+  font-weight: 700;
+  padding-bottom: var(--lk-space-3xs);
+  border-bottom: 3px solid;
+}
+.drill-label {
+  margin: 0 0 var(--lk-space-2xs);
+  font-size: var(--lk-text-small);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--fg-2);
+}
+.drill-motion-card {
+  padding: var(--lk-space-lg);
+}
+.drill-motion {
+  margin: 0;
+  font-size: var(--lk-text-title);
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: break-word;
+}
+.drill-arg {
+  padding: var(--lk-space-lg);
+  border-top: 6px solid var(--side);
+  color: var(--fg);
+}
+.drill-arg::before {
+  display: none;
+}
+.drill-arg p {
+  margin: 0;
+}
+.drill-arg .drill-label {
+  margin-bottom: var(--lk-space-xs);
+}
+.drill-meta {
+  margin: 0;
+  font-size: var(--lk-text-label);
+  color: var(--fg-2);
+}
+.drill-motion-small {
+  margin: 0;
+  font-size: var(--lk-text-lead);
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: break-word;
+}
+
+/* ---------- Buttons ---------- */
+.drill-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lk-space-sm);
+  margin-top: var(--lk-space-sm);
+}
+.drill-big {
+  min-height: 56px;
+  font-size: var(--lk-text-body);
+}
+@media (max-width: 29.99rem) {
+  .drill-stage > .drill-actions .btn,
+  .drill-spin > .drill-actions .btn {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+}
+
+/* ---------- The clock ---------- */
+.drill-clock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--lk-space-2xs);
+  padding: var(--lk-space-lg) 0;
+  text-align: center;
+}
+.drill-time {
+  margin: 0;
+  font-family: var(--lk-font-serif);
+  font-weight: 700;
+  font-size: clamp(88px, 26vw, 152px);
+  line-height: 1;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--lk-chalk);
+}
+.drill-count {
+  font-size: clamp(120px, 40vw, 200px);
+}
+.drill-dot {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: var(--lk-space-2xs);
+  border-radius: 50%;
+  background: var(--lk-warn-light);
+  vertical-align: 0.05em;
+}
+
+/* The moving level */
+.drill-micline {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lk-space-xs);
+}
+.drill-micline .hint {
+  margin: 0;
+}
+.drill-level {
+  height: 16px;
+  border: 1.5px solid var(--lk-chalk-2);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.drill-level-fill {
+  height: 100%;
+  background: var(--lk-brass-light);
+  transform: scaleX(0.02);
+  transform-origin: left center;
+}
+
+/* Notes */
+.drill-notes {
+  min-height: 10rem;
+  resize: vertical;
+}
+.drill-notes-read {
+  padding: var(--lk-space-md) var(--lk-space-lg);
+  border: 1.5px dashed color-mix(in srgb, var(--lk-chalk) 45%, transparent);
+  border-radius: var(--lk-radius);
+}
+.drill-notes-text {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Microphone help */
+.drill-how {
+  margin: var(--lk-space-xs) 0 0;
+  padding-left: 1.2em;
+  list-style: disc;
+}
+.drill-how li + li {
+  margin-top: var(--lk-space-xs);
+}
+
+/* ---------- Sending and waiting ---------- */
+.drill-steps {
+  margin: 0;
+  padding-left: 1.4em;
+  list-style: decimal;
+  font-size: var(--lk-text-label);
+}
+.drill-steps li {
+  padding: var(--lk-space-2xs) 0;
+  color: var(--fg-2);
+}
+.drill-steps li.is-now {
+  color: var(--fg);
+  font-weight: 700;
+}
+.drill-wait {
+  display: flex;
+  align-items: center;
+  gap: var(--lk-space-md);
+  padding: var(--lk-space-lg) 0 0;
+}
+.drill-wait-words {
+  margin: 0;
+  font-size: var(--lk-text-title);
+  font-weight: 700;
+}
+/* A chalk ring that turns while we wait; still with reduced motion */
+.drill-wait-mark {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border: 2px solid color-mix(in srgb, var(--lk-chalk) 30%, transparent);
+  border-top-color: var(--lk-chalk);
+  border-radius: 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .drill-wait-mark {
+    animation: drill-turn 1.2s linear infinite;
+  }
+}
+@keyframes drill-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- Feedback ---------- */
+.drill-feedback {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lk-space-lg);
+  min-width: 0;
+}
+.drill-headline {
+  outline: none;
+}
+.drill-headline:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
+}
+.drill-paper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lk-space-xl);
+}
+.drill-paper section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lk-space-xs);
+}
+.drill-paper p,
+.drill-paper ul,
+.drill-paper ol {
+  margin: 0;
+}
+.drill-paper ul {
+  padding-left: 1.2em;
+  list-style: disc;
+}
+.drill-fixes {
+  padding-left: 1.4em;
+  list-style: decimal;
+}
+.drill-fixes li + li {
+  margin-top: var(--lk-space-md);
+}
+.drill-paper .drill-try {
+  margin-top: var(--lk-space-xs);
+  padding-left: var(--lk-space-md);
+  border-left: 3px solid var(--lk-teal);
+}
+.drill-stronger {
+  white-space: pre-wrap;
+}
+.drill-heard {
+  border-bottom: 1px solid color-mix(in srgb, var(--lk-chalk) 28%, transparent);
+}
+.drill-transcript {
+  margin: 0;
+  font-size: var(--lk-text-label);
+  white-space: pre-wrap;
+}
+.drill-transcript::before {
+  display: none;
+}
+@media (max-width: 47.99rem) {
+  .drill-feedback .felt {
+    padding: var(--lk-space-md) var(--lk-space-xs);
+  }
+}
+
+/* ---------- Past drills ---------- */
+.drill-past {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lk-space-lg);
+  padding-top: var(--lk-space-xl);
+  border-top: 1px solid color-mix(in srgb, var(--lk-chalk) 28%, transparent);
+}
+.drill-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lk-space-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.drill-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lk-space-xs);
+  width: 100%;
+  min-height: 56px;
+  padding: var(--lk-space-md) var(--lk-space-lg);
+  font: inherit;
+  text-align: left;
+  border: 0;
+  cursor: pointer;
+  transition: transform var(--lk-dur-short) var(--lk-ease-out);
+}
+.drill-item:hover {
+  transform: translateY(-2px);
+}
+.drill-item:active {
+  transform: scale(0.99);
+  transition-duration: var(--lk-dur-micro);
+}
+.drill-item:focus-visible {
+  outline: 3px solid var(--lk-focus-dark);
+  outline-offset: 3px;
+}
+.drill-item:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+  transform: none;
+}
+.drill-item[aria-current="true"] {
+  outline: 2px solid var(--lk-brass-light);
+  outline-offset: 3px;
+}
+.drill-item-top {
+  display: flex;
+  align-items: center;
+  gap: var(--lk-space-sm);
+  font-size: var(--lk-text-small);
+  font-weight: 700;
+  color: var(--fg-2);
+}
+.drill-item-motion {
+  font-size: var(--lk-text-body);
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: break-word;
+}
+.drill-item-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--lk-space-2xs) var(--lk-space-md);
+  font-size: var(--lk-text-small);
+}
+.drill-item-top .team-side {
+  font-size: var(--lk-text-small);
+}
+.drill-item-status {
+  font-weight: 700;
+}
+@media (prefers-reduced-motion: reduce) {
+  .drill-item,
+  .drill-item:hover,
+  .drill-item:active {
+    transition: none;
+    transform: none;
+  }
+}
