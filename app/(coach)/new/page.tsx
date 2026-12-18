@@ -62,6 +62,7 @@ const TICK_FIRST = "Tick the permission box to judge this round.";
 // TODO: wording. Not in WORDING.md: the Start judging button after an
 // upgrade, the upload states and the save and upload errors.
 const START = "Start judging";
+const JUDGE = "Judge this debate";
 const STARTING = "Starting…";
 
 // TODO: wording. New lines for the one-recording way, in the same voice;
@@ -86,9 +87,10 @@ const TOO_LONG =
 const OVER_1GB = "This file is over 1 GB. Trim it to just the debate, or save a smaller copy, and try again.";
 const notMedia = (name: string) =>
   `${name} isn't an audio or video file. Choose the recording of the debate.`;
-const READY_NOTE = "It uploads when you press Judge.";
+const READY_NOTE = "It uploads when you press Judge this debate.";
 const UPLOAD_FAILED = "The recording didn't upload. Check your internet and press Upload again.";
-const SIGNED_OUT = "You're signed out. Sign in, then press Judge again. Your ballot and files are saved.";
+const SIGNED_OUT =
+  "You're signed out. Sign in, then press Judge this debate again. Your ballot and files are saved.";
 
 // The public test-debate bucket: 1-P1.mp3 to 8-PR.mp3. download: true makes
 // phones save the file instead of playing it.
@@ -143,7 +145,7 @@ function Meter({ pct, label }: { pct: number; label: string }) {
       aria-valuemax={100}
       aria-valuenow={pct}
     >
-      <div className="meter-fill" style={{ width: `${pct}%` }} />
+      <div className="meter-fill" style={{ transform: `scaleX(${pct / 100})` }} />
     </div>
   );
 }
@@ -386,7 +388,7 @@ function NewRoundForm({ onSent }: { onSent: () => void }) {
         .single();
       if (error || !data) {
         console.error("Round not saved:", error?.message);
-        setError("We couldn't save your ballot. Check your internet and press Judge again.");
+        setError("We couldn't save your ballot. Check your internet and press Judge this debate again.");
         setPhase("form");
         return;
       }
@@ -514,7 +516,7 @@ function NewRoundForm({ onSent }: { onSent: () => void }) {
   const busyPrep = prep.state === "fetching" || prep.state === "shrinking";
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="nr-page mx-auto max-w-3xl">
       <h1 className="page-title">New round</h1>
 
       {!locked && mode === "eight" && (
@@ -551,7 +553,7 @@ function NewRoundForm({ onSent }: { onSent: () => void }) {
               <label
                 className={`drop ${dragOver ? "drop-over" : ""} ${locked ? "drop-off" : ""} ${
                   prep.state === "error" ? "drop-bad" : ""
-                }`}
+                } ${busyPrep ? "drop-busy" : ""}`}
                 onDragOver={(e) => {
                   e.preventDefault();
                   if (!locked) setDragOver(true);
@@ -566,7 +568,7 @@ function NewRoundForm({ onSent }: { onSent: () => void }) {
               >
                 <DropIcon />
                 {prep.state === "ready" ? (
-                  <>
+                  <span className="drop-file" key={`${prep.file.name}-${prep.file.size}`}>
                     <span className="drop-title break-all">{prep.file.name}</span>
                     <span className="hint">
                       <span className="pct">{sizeOf(prep.file.size)}</span>
@@ -578,7 +580,7 @@ function NewRoundForm({ onSent }: { onSent: () => void }) {
                       . {READY_NOTE}
                     </span>
                     {!locked && <span className="hint">{DROP_AGAIN}</span>}
-                  </>
+                  </span>
                 ) : (
                   <>
                     <span className="drop-title">{DROP_TITLE}</span>
@@ -697,9 +699,13 @@ function NewRoundForm({ onSent }: { onSent: () => void }) {
             {POSITIONS.map(({ position, label }, i) => (
               <li
                 key={position}
-                className="grid gap-4 border-t border-rule py-5 md:grid-cols-2 md:items-start"
+                className={`grid gap-4 border-t border-rule py-5 ${
+                  mode === "eight" ? "md:grid-cols-2 md:items-start" : ""
+                }`}
               >
-                <label className="label flex flex-col gap-2">
+                <label
+                  className={`label flex flex-col gap-2 ${mode === "one" ? "md:max-w-md" : ""}`}
+                >
                   <span>
                     <span className={`side-${sideOf(position)}`}>{label}</span>: first name
                   </span>
@@ -818,14 +824,14 @@ function NewRoundForm({ onSent }: { onSent: () => void }) {
             disabled={!complete}
             className="btn btn-primary w-full sm:w-auto sm:self-start sm:px-12"
           >
-            Judge
+            {JUDGE}
           </button>
         )}
         {!locked && consentAt === null && <p className="hint -mt-2">{TICK_FIRST}</p>}
       </form>
 
       {showProgress && (
-        <section className="mt-10 flex flex-col gap-4" aria-live="polite">
+        <section className="panel nr-arrive mt-10 flex flex-col gap-4" aria-live="polite">
           <h2 className="section-title">Progress</h2>
           <p className="lead">
             {phase === "saving" && "Saving the ballot…"}
@@ -845,7 +851,8 @@ function NewRoundForm({ onSent }: { onSent: () => void }) {
             (phase === "uploading" || fullUpload !== "waiting") && (
               <>
                 <Meter pct={fullUpload === "done" ? 100 : fullPct} label="Uploading" />
-                <p className="hint">{UPLOAD_WORDS[fullUpload]}</p>
+                {/* While it uploads, the line above already says so */}
+                {fullUpload !== "uploading" && <p className="hint">{UPLOAD_WORDS[fullUpload]}</p>}
               </>
             )
           ) : (
@@ -855,7 +862,7 @@ function NewRoundForm({ onSent }: { onSent: () => void }) {
       )}
 
       {error && (
-        <Warning role="alert" className="mt-6">
+        <Warning role="alert" className="nr-arrive mt-6">
           <p>{error}</p>
         </Warning>
       )}

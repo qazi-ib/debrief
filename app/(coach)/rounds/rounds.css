@@ -1,0 +1,89 @@
+/* Your rounds (/rounds) only: the failed card, and the page's small
+   movements. Built from the site's own tokens (globals.css). The card
+   layout itself lives in ../coach.css, shared with the other coach pages. */
+
+/* ---------- A failed round looks failed ----------
+   Amber, never mustard: an amber edge all round the card, and the status
+   in amber with the warning triangle and the word "Failed". Inside a .card
+   --warn-text and --warn-line are the paper amber (#8A5300, #C98A1B). */
+.round-failed {
+  outline: 2px solid var(--warn-line);
+  outline-offset: -2px;
+}
+/* Kept inline, so the date beside it stays on the same line as on the
+   other cards */
+.round-state.round-state-failed {
+  color: var(--warn-text);
+  border-bottom-color: var(--warn-line);
+}
+.round-warn-icon {
+  display: inline-block;
+  width: 1.1em;
+  height: 1.1em;
+  margin-right: var(--lk-space-2xs);
+  vertical-align: -0.17em;
+}
+
+/* ---------- The other states ----------
+   Waiting on the coach (ready, needs review, check the cuts) keeps the
+   strong brass underline from coach.css. Still working (draft, writing
+   out, judging) is quieter: second ink, dotted line. Finished (approved,
+   rejected, cancelled) needs nothing: second ink, no line. */
+.round-state.round-state-wait {
+  color: var(--fg-2);
+  border-bottom-style: dotted;
+  border-bottom-color: var(--fg-2);
+}
+.round-state.round-state-done {
+  color: var(--fg-2);
+  border-bottom-color: transparent;
+}
+
+/* ---------- Movement (only with motion allowed; otherwise all still) ----------
+   Transform and opacity only, each under 400 ms. */
+@media (prefers-reduced-motion: no-preference) {
+  /* The cards are dealt onto the desk one after another: 30 ms apart, and
+     never more than four steps of wait, so the whole deal is done in
+     400 ms however many rounds there are. */
+  .yr-deal {
+    animation: yr-deal 280ms var(--lk-ease-out) both;
+    animation-delay: calc(min(var(--deal, 0), 4) * 30ms);
+  }
+
+  /* Buttons press like a stamp: fast and firm down, a little slower up */
+  .yr-page .btn {
+    transition-property: background-color, border-color, color, transform;
+    transition-duration: var(--lk-dur-short), var(--lk-dur-short), var(--lk-dur-short), 200ms;
+    transition-timing-function: var(--lk-ease-out);
+  }
+  .yr-page .btn:active:not(:disabled) {
+    transform: translateY(1px) scale(0.96);
+    transition-duration: var(--lk-dur-short), var(--lk-dur-short), var(--lk-dur-short), 90ms;
+  }
+
+  /* A warning under a card arrives softly */
+  .yr-arrive {
+    animation: yr-arrive 260ms var(--lk-ease-out) both;
+  }
+}
+
+@keyframes yr-deal {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes yr-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

@@ -89,8 +89,10 @@ Under the plans, small: "Test mode for now. No payment is taken."
 
 - Link beside it: "How we use the recordings" (goes to the privacy page)
 
-- Under Judge, while the box is not ticked: "Tick the permission box to
-  judge this round."
+- The main button: "Judge this debate"
+
+- Under Judge this debate, while the box is not ticked: "Tick the
+  permission box to judge this round."
 
 **File checks, on the page**
 
@@ -111,13 +113,13 @@ files here like any round. It counts as one of your rounds."
 
 - Coach plan: the same first sentence, with no Upgrade button.
 
-**Other answers when Judge is pressed**
+**Other answers when Judge this debate is pressed**
 
-| Answer             | Message                                                                                |
-|--------------------|----------------------------------------------------------------------------------------|
-| 401 not_signed_in  | "You're signed out. Sign in, then press Judge again. Your ballot and files are saved." |
-| 403 not_your_round | "This round belongs to another account."                                               |
-| 409 wrong_status   | "This round has already started. Refresh the page to see where it is."                 |
+| Answer             | Message                                                                                            |
+|--------------------|----------------------------------------------------------------------------------------------------|
+| 401 not_signed_in  | "You're signed out. Sign in, then press Judge this debate again. Your ballot and files are saved." |
+| 403 not_your_round | "This round belongs to another account."                                                           |
+| 409 wrong_status   | "This round has already started. Refresh the page to see where it is."                             |
 
 The 500 answer, and no answer within 20 seconds, use the failure screen
 in the next section.
