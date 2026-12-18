@@ -3,7 +3,7 @@
 // The signed-in menu, like the homepage's: no bar, no background, no border.
 // It floats over the page's photo. DEBRIEF on the left links home; the links
 // sit on the right in the homepage's font, size and spacing, the current page
-// ringed in chalk, then Sign out. Below 64rem, where the row would no longer
+// underlined in chalk, then Sign out. Below 64rem, where the row would no longer
 // fit on one line, only "Menu" shows, which opens the links in a dark panel.
 // Menu words never wrap at any width.
 //
