@@ -277,6 +277,33 @@
   background: color-mix(in srgb, var(--lk-white) 12%, transparent);
 }
 
+/* A signed-in coach's menu (RoomChrome): the coach pages' own menu
+   (globals.css, "The menus"), in the same spot as on those pages: the top of
+   the screen, on the right. Only its links take taps. */
+.room__chrome > .room__coachnav {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  justify-content: flex-end;
+  pointer-events: none;
+}
+.room__coachnav > nav {
+  pointer-events: auto;
+}
+/* No small DEBRIEF here, but the row keeps its height (34 px letters plus
+   6 px above and below), so the links sit at exactly the same height as on
+   the coach pages. On phones the 44 px links already set it. */
+.room__coachnav::before {
+  content: "";
+  min-height: 46px;
+}
+@media (max-width: 47.99rem) {
+  .room__coachnav::before {
+    min-height: 0;
+  }
+}
+
 /* Phone menu: hidden on wide screens */
 .room__menu {
   display: none;
