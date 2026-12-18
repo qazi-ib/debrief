@@ -3,8 +3,9 @@
 // The waiting screen's full-screen stage (DESIGN.md, Motion, "The waiting
 // screen"). Shown only while a round is really being written out or judged.
 // The field of moving debate words fills the screen under the menu, edge to
-// edge, with a soft dark edge; the plain status sits on a solid strip across
-// the middle, with "You can close this page…" under it and the Stop button.
+// edge, with a soft dark edge. A dark fade rises from the bottom edge, and the
+// plain status sits on it at the bottom, with "You can close this page…" under
+// it and the Stop button.
 //
 // The field is decoration: it is hidden from screen readers and knows nothing
 // about how far the round has got. The status and note are real text, read
@@ -118,8 +119,9 @@ export default function WaitingWords({ status, note }: { status: string; note: s
         <TypeSlabField words={WORDS} still={reduced || stopped} onReady={onReady} />
       </div>
       <div aria-hidden="true" className="waiting-vignette" />
+      <div aria-hidden="true" className="waiting-fade" />
 
-      <div className="waiting-strip">
+      <div className="waiting-caption">
         <p className="waiting-status">{status}</p>
         <p className="waiting-note">{note}</p>
         {!reduced && (

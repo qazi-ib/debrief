@@ -74,17 +74,37 @@
     linear-gradient(to bottom, color-mix(in srgb, var(--lk-scrim) 55%, transparent), transparent 14%, transparent 86%, color-mix(in srgb, var(--lk-scrim) 55%, transparent));
 }
 
-/* The status, on a solid dark strip across the lower part of the screen, so
-   the biggest letters stay in view above it. */
-.waiting-strip {
+/* A soft dark fade rising from the bottom edge, over the letters, so the
+   sphere flows down into the dark the status sits on. It is almost solid by
+   the time it reaches the text, so the text reads as well as on a strip. */
+.waiting-fade {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 62%;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    color-mix(in srgb, var(--lk-scrim) 30%, transparent) 22%,
+    color-mix(in srgb, var(--lk-scrim) 70%, transparent) 44%,
+    color-mix(in srgb, var(--lk-scrim) 90%, transparent) 62%,
+    color-mix(in srgb, var(--lk-scrim) 96%, transparent) 100%
+  );
+}
+
+/* The status, at the bottom of the screen, on the darkest part of the fade,
+   so the biggest letters stay in view above it. */
+.waiting-caption {
   position: absolute;
   inset-inline: 0;
   bottom: var(--waiting-gap);
   z-index: 1;
-  padding: var(--lk-space-lg) var(--lk-space-lg) var(--lk-space-xs);
+  padding: 0 var(--lk-space-lg);
   text-align: center;
-  background: color-mix(in srgb, var(--lk-board) 45%, var(--lk-scrim));
-  border-block: 1px solid color-mix(in srgb, var(--lk-brass) 45%, transparent);
+  text-shadow:
+    0 1px 2px var(--lk-scrim),
+    0 0 24px var(--lk-scrim);
 }
 .waiting-status {
   margin: 0 auto;
@@ -110,7 +130,7 @@
   margin-top: var(--lk-space-xs);
 }
 
-/* A small chevron under the strip: there is more of the page below. */
+/* A small chevron under the status: there is more of the page below. */
 .waiting-more {
   position: absolute;
   left: 50%;
@@ -127,7 +147,4 @@
   .waiting-field {
     transition-duration: 300ms;
   }
-}
-.waiting-strip:not(:has(.waiting-stop)) {
-  padding-bottom: var(--lk-space-lg);
 }

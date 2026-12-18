@@ -72,7 +72,7 @@ const COVER = Math.min((FOG_NEAR + FOG_SPAN) / DISTANCE, 1.6);
 // stays centred and breathes rather than wanders.
 const IDLE_REACH_X = 0.2;
 const IDLE_REACH_Y = 0.14;
-const IDLE_LIFT = 0.25; // centred in the part above the status strip
+const IDLE_LIFT = 0.25; // centred in the part above the status
 const IDLE_WX = 0.45 * 0.5; // per second
 const IDLE_WY = 0.31 * 0.5;
 const STILL_CLOCK = 1.7; // where the still picture stops the walk

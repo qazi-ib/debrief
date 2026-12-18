@@ -16,7 +16,7 @@
 //
 // While a round is really transcribing or judging (not stuck), the page opens
 // on a full-screen field of moving debate words (components/fx), with the
-// plain status on a strip across it. The field is decoration only: it knows
+// plain status at the bottom of it. The field is decoration only: it knows
 // nothing about how far the round has got. The heading, the steps, the 8
 // speech tags, the count and Last change sit below it.
 //
@@ -618,7 +618,7 @@ export default function RoundView() {
             </button>
           </>
         );
-      // Only the status strip is in the live region; the rest of a running
+      // Only the status is in the live region; the rest of a running
       // round is in waitingDetails, below the field.
       case "transcribing":
         if (r.upload_mode === "one") {
