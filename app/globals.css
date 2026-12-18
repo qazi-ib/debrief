@@ -1080,9 +1080,11 @@ html:active-view-transition-type(slide-from-right, slide-from-left)::view-transi
   padding: 0;
   list-style: none;
 }
-/* A menu word. The homepage's 21 px Cormorant, its 30 px rhythm (the ring's
-   14 px either side, and 2 px between). The current page is ringed with a
-   chalk oval. */
+/* A menu word. The homepage's 21 px Cormorant, its 30 px rhythm (14 px
+   either side of each word, and 2 px between). The current page has a chalk
+   underline: a slightly uneven hand-drawn white line, about 2 px thick, the
+   width of the word, drawn on from left to right when you arrive. Hovering
+   another word shows a faint thin underline. */
 .nav-link {
   display: inline-flex;
   align-items: center;
@@ -1101,20 +1103,41 @@ html:active-view-transition-type(slide-from-right, slide-from-left)::view-transi
   transition: transform var(--lk-dur-micro) var(--lk-ease-out);
 }
 .nav-word {
+  position: relative;
   padding: 10px 14px;
-  border: 1.5px solid transparent;
-  border-radius: 50%;
   text-decoration-thickness: 1px;
-  text-underline-offset: 5px;
-  transition: border-color var(--lk-dur-short) var(--lk-ease-out);
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  text-underline-offset: 6px;
 }
 .nav-link:hover .nav-word {
   text-decoration-line: underline;
 }
 .nav-link[aria-current="page"] .nav-word {
-  border-color: var(--lk-chalk-2);
   font-weight: 700;
   text-decoration-line: none;
+}
+/* The chalk line: a filled hand-drawn stroke (1.6 to 2.3 px thick, a little
+   wavy, softer at the ends), used as a mask so it takes the chalk white. */
+.nav-link[aria-current="page"] .nav-word::after {
+  content: "";
+  position: absolute;
+  left: 13px;
+  right: 13px;
+  bottom: 2px;
+  height: 4px;
+  background: var(--lk-white);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 4' preserveAspectRatio='none'%3E%3Cpath d='M0.6 2.3C9 1.5 21 1.9 33 1.5S58 1.1 70 1.4 91 1.2 99.4 1.9L99.2 3C90 3.3 79 3.1 67 3.4S42 3.6 30 3.3 9 3.5 0.8 3.4Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 4' preserveAspectRatio='none'%3E%3Cpath d='M0.6 2.3C9 1.5 21 1.9 33 1.5S58 1.1 70 1.4 91 1.2 99.4 1.9L99.2 3C90 3.3 79 3.1 67 3.4S42 3.6 30 3.3 9 3.5 0.8 3.4Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  animation: nav-chalk-draw 260ms var(--lk-ease-out) both;
+  pointer-events: none;
+}
+@keyframes nav-chalk-draw {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
 }
 .nav-link:active {
   transform: scale(0.96);
@@ -1552,6 +1575,9 @@ html:active-view-transition-type(slide-from-right, slide-from-left)::view-transi
   .choice:active,
   .nav-link:active {
     transform: none;
+  }
+  .nav-link[aria-current="page"] .nav-word::after {
+    animation: none;
   }
   .skeleton-line,
   .skeleton-block {
