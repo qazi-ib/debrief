@@ -1,24 +1,13 @@
 /* The waiting screen's full-screen stage (WaitingWords.tsx; DESIGN.md,
    Motion, "The waiting screen").
 
-   While the stage is on the page, the board around it drops its walnut frame,
-   brass line and ledge, so the field runs edge to edge under the menu. The
-   rest of the round page (its heading, steps, speech tags, last change) sits
-   below the stage on the plain slate, in the usual reading width. */
+   While the stage is on the page, the page drops its top space, so the
+   field runs edge to edge straight under the menu, over the page's photo.
+   The rest of the round page (its heading, steps, speech tags, last change)
+   sits below the stage, on the photo, in the usual reading width. */
 
-.frame:has(.waiting-stage) {
-  max-width: none;
-  padding-inline: 0;
-  overflow-x: clip;
-}
-.frame:has(.waiting-stage) > .board {
+.page:has(.waiting-stage) {
   padding-top: 0;
-  border: 0;
-  outline: 0;
-  box-shadow: none;
-}
-.frame:has(.waiting-stage) > .ledge {
-  display: none;
 }
 .round-panel:has(.waiting-stage) {
   margin-top: 0;
@@ -30,8 +19,8 @@
 
 /* --waiting-w, --waiting-top and --waiting-bar are measured by WaitingWords:
    the page's width without its scroll bar, how far down the page the stage
-   starts (the menu's height), and the height of the phone's bottom bar. The
-   fallbacks are the menus' own sizes. */
+   starts (the menu's height), and the height of any bar fixed to the bottom
+   of the screen (there is none now). The fallbacks are the menu's own size. */
 .waiting-stage {
   position: relative;
   isolation: isolate;
@@ -45,13 +34,6 @@
     radial-gradient(45% 65% at 6% 40%, color-mix(in srgb, var(--lk-prop-light) 24%, transparent), transparent 75%),
     radial-gradient(45% 65% at 94% 40%, color-mix(in srgb, var(--lk-opp-light) 24%, transparent), transparent 75%),
     var(--lk-board);
-}
-@media (max-width: 59.99rem) {
-  .waiting-stage {
-    height: calc(
-      100svh - var(--waiting-top, 64px) - var(--waiting-bar, calc(var(--lk-tabbar) + env(safe-area-inset-bottom)))
-    );
-  }
 }
 
 .waiting-field {

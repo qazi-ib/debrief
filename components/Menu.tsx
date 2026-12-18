@@ -1,8 +1,11 @@
 "use client";
 
-// The signed-in menu. Laptops: a top bar (DEBRIEF, the links, Sign out).
-// Phones and narrow tablets: DEBRIEF and Sign out at the top, the links in a
-// bar along the bottom of the screen. Menu words never wrap at any width.
+// The signed-in menu, like the homepage's: no bar, no background, no border.
+// It floats over the page's photo. DEBRIEF on the left links home; the links
+// sit on the right in the homepage's font, size and spacing, the current page
+// ringed in chalk, then Sign out. Below 64rem, where the row would no longer
+// fit on one line, only "Menu" shows, which opens the links in a dark panel.
+// Menu words never wrap at any width.
 //
 // Admin shows only when supabase.rpc('is_owner') answers true.
 
@@ -11,6 +14,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { slideTypes } from "@/components/pageSlide";
+import MenuPanel from "@/components/MenuPanel";
 
 // The one switch for Wania's two tabs. Turn it to true when Qazi says
 // /news and /drills are live.
@@ -36,25 +40,21 @@ function isCurrent(path: string, href: string): boolean {
 }
 
 function Links({ items, path }: { items: Item[]; path: string }) {
-  // Where this page sits in the menu, so the next board slides in from the
+  // Where this page sits in the menu, so the next page slides in from the
   // side its link is on (components/pageSlide.ts)
   const here = items.findIndex((m) => isCurrent(path, m.href));
-  return (
-    <ul className="nav-list">
-      {items.map((m, i) => (
-        <li key={m.href}>
-          <Link
-            href={m.href}
-            className="nav-link"
-            aria-current={isCurrent(path, m.href) ? "page" : undefined}
-            transitionTypes={slideTypes(here, i)}
-          >
-            {m.label}
-          </Link>
-        </li>
-      ))}
-    </ul>
-  );
+  return items.map((m, i) => (
+    <li key={m.href}>
+      <Link
+        href={m.href}
+        className="nav-link"
+        aria-current={isCurrent(path, m.href) ? "page" : undefined}
+        transitionTypes={slideTypes(here, i)}
+      >
+        <span className="nav-word">{m.label}</span>
+      </Link>
+    </li>
+  ));
 }
 
 export default function Menu() {
@@ -90,26 +90,36 @@ export default function Menu() {
   }
 
   const items = owner ? [...COACH_LINKS, ADMIN_LINK] : COACH_LINKS;
+  const signOutButton = (
+    <li>
+      <button type="button" onClick={signOut} disabled={signingOut} className="nav-link nav-signout">
+        <span className="nav-word">Sign out</span>
+      </button>
+    </li>
+  );
 
   return (
     <>
       <a className="skip" href="#main">
         Skip to the page
       </a>
-      <header className="topbar">
-        <Link href="/" className="wordmark hairline" aria-label="Debrief, home">
+      <header className="sitenav sitenav--coach">
+        <Link href="/" className="sitenav__mark hairline" aria-label="Debrief, home">
           Debrief
         </Link>
-        <nav className="nav-coach" aria-label="Main">
-          <Links items={items} path={path} />
+        <nav className="sitenav__row" aria-label="Main">
+          <ul className="nav-list">
+            <Links items={items} path={path} />
+            {signOutButton}
+          </ul>
         </nav>
-        <button type="button" onClick={signOut} disabled={signingOut} className="signout">
-          Sign out
-        </button>
+        <nav className="sitenav__phone" aria-label="Main">
+          <MenuPanel>
+            <Links items={items} path={path} />
+            {signOutButton}
+          </MenuPanel>
+        </nav>
       </header>
-      <nav className="tabbar" aria-label="Main">
-        <Links items={items} path={path} />
-      </nav>
     </>
   );
 }

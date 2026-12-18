@@ -1,12 +1,12 @@
 # Design: Debrief
 
-Qazi approved this look on 17 Dec 2026. It decides how every page looks. CLAUDE.md still wins on what a page does and says. Change this file only on purpose, after Qazi agrees.
+Qazi approved this look on 17 Dec 2026. On 18 Dec 2026 he removed the board frame from every page for good (see The page, piece by piece). It decides how every page looks. CLAUDE.md still wins on what a page does and says. Change this file only on purpose, after Qazi agrees.
 
-Every page on the site now uses this look. The homepage is the room itself: the first screen, then full-screen photos as you scroll, with no board frame. Every other page shows the board. The classes and pieces to build with are listed under Code.
+Every page on the site now uses this look. The homepage is the room itself: the first screen, then full-screen photos as you scroll. Every other page is brought up to it: edge to edge on a still photo of the room, with no frame, no wooden sides, no board box and no brown bars. The classes and pieces to build with are listed under Code.
 
 ## The idea
 
-The site is the debate room. The homepage is the front door: the photo of the room. Every page after that is the blackboard. You work on dark slate, with chalk-white headings and lines. Mustard cork boards and teal felt boards hold things pinned up. Anything long to read is on white paper pinned to the board. Walnut frames everything, with brass trim.
+The site is the debate room. The homepage is the front door: the photo of the room. Every page after it is a quiet photo of a corner of the same room, softly out of focus and darkened, that stays still while the page scrolls over it. Big calm chalk-white headings sit on the photo with a soft dark shade. You work on solid dark panels; anything long to read is on straight white paper. Mustard cork and teal felt sheets hold short lists and papers. Nothing is framed.
 
 Feeling: academic, classy, fun. An elite private school. Earthy, with life and texture.
 
@@ -18,11 +18,13 @@ Taken from the room photo. Tokens live in `app/globals.css` as `--lk-*` (see Cod
 
 | Name | Hex | Job |
 |---|---|---|
-| Walnut | `#2A1C13` | Page ground, frames. Lighter steps `#3A281B`, `#4A3524` |
+| Walnut | `#2A1C13` | Homepage only (its first screen's ground). Lighter steps `#3A281B`, `#4A3524`. Never a frame, bar or footer band |
+| Panel | `#14181A` | The dark panel forms, states and the phone menu sit on (the homepage's menu panel), with a white hairline at 18% |
+| Ground | `#111412` | Under the photos, before they load |
 | School green | `#24332A` | Spare surface |
-| Blackboard | `#1B1F1C` | The board, under the slate photo texture |
-| Mustard | `#C8902E` | Cork boards, the "Sample" tag, "Why it tipped" lead-ins |
-| Teal | `#1F5A50` | Felt boards |
+| Blackboard | `#1B1F1C` | The waiting screen's stage and the verdict reveal |
+| Mustard | `#C8902E` | Cork sheets, the "Sample" tag, "Why it tipped" lead-ins |
+| Teal | `#1F5A50` | Felt sheets |
 | Brass | `#B08D4C` | Hairlines, pins, underlines. Light brass `#D2B27A` |
 | Chalk | `#F4F5F2` | Text and lines on slate. Second chalk `#C3C9C4` |
 | Paper | `#F4F5F2` | Pinned papers and cards. Clean white, never cream |
@@ -49,26 +51,38 @@ Amber, never mustard, and always with a triangle icon and words. On slate: text 
 - Long reading (decision, feedback, dissent) is at most 65 characters a line, at line height 1.65, on straight paper.
 - Urdu: Noto Nastaliq Urdu, right to left, generous line height (ask Qazi for the file if it's not on npm).
 
-## The board, piece by piece
+## The page, piece by piece
 
-- **Page ground:** walnut.
-- **The board:** `public/room/slate.webp` (the real blackboard from the photo, enlarged) over blackboard colour. The frame is a light touch: a thin 8 px walnut edge (5 px on phones) with a soft brass hairline inside it, a thin walnut chalk ledge under it (8 px, 6 px on phones), and plenty of slate inside (96 px top and bottom on laptops; 64 px top and 24 px sides on phones).
-- **Chalk on slate:** headings, short notes, the verdict, forms.
-- **Pinned paper:** anything over two sentences. White paper, a brass pin at the top, a shadow with offset. Cases get a 6 px team-colour top edge.
-- **Straight or tilted:** long reading (the decision, the feedback, the dissent, the two cases) is always on straight paper. Only small tags and short notes may tilt, by 1.5° or less: the speech tags and the "Sample" tag. On the homepage only, the eight small sheets fan out by up to 24° (they hold just a speech tag), and the two plan cards rest at 0.6° and 0.5° and tilt up to 6° under a mouse (homepage and /pricing).
-- **Cork board** (mustard, 6 px walnut border): lists of short items, such as the speakers.
-- **Felt board** (teal, 6 px walnut border): holds a long-reading paper, such as feedback.
+**The board frame is gone for good.** No walnut frame, no wooden sides, no slate board box, no chalk ledge, no walnut bar and no walnut footer band, on any page. Don't bring them back.
+
+- **The page:** runs edge to edge, like the homepage. What's on it is capped for reading (72rem wide, 48rem for reading pages, 34rem for forms) and centred, with generous space round it. Code: `components/ui/Board.tsx` (the name stayed).
+- **The photo behind it** (`components/Backdrop`): one still photo of the room fills the screen behind every page but the homepage, and stays still while the page scrolls over it (a fixed layer, never `background-attachment: fixed`, which breaks on iPhones). It is picked by the page's address, so pages don't choose it:
+
+  | Page | Photo |
+  |---|---|
+  | New round | the aisle between the blue and red chairs (`reasoning`) |
+  | Your rounds | the judge's desk (`desk`) |
+  | The round page, the cuts page, the review page | the blackboard (the walk's last frame). While a round is transcribing or judging, the waiting screen's word field covers it, as before |
+  | Coach | the evening room (`evening`) |
+  | News, Drills, Pricing, Privacy, Sign in, Sign up, Admin, Sample, any other page | the room (wide on laptops, tall on phones) |
+
+  The blur and a base darkening are baked into small files (`public/room/bd/`, made by `media/make-backdrops.py`; about 10 KB a page), never a live blur filter. Laptops get a wide crop, phones and anything narrower than 9:10 a tall one. A plain dark layer sits on top: 45% for most pages, 62% under busy ones (the review page, Admin), plus a soft dark fade from the top behind the menu. Every line of text straight on a photo passes 4.5:1.
+- **On the photo:** headings and short lines only, in chalk, with a soft dark shade behind the letters (like DEBRIEF on the homepage).
+- **Dark panel** (`.panel`, `#14181A`, a white hairline, 10 px corners, a soft shadow): every form (New round, Sign in, Sign up), the cuts page's timeline, the news list, empty states, warnings and notes. Solid, never glass. A form on the photo gets the panel by itself, even if the page doesn't ask for it.
+- **Paper:** anything over two sentences, and all long reading (the decision, the feedback, the dissent, the two cases). Straight white paper with a soft shadow. No pins any more. Cases get a 6 px team-colour top edge.
+- **Straight or tilted:** long reading is always straight. Only small tags and short notes may tilt, by 1.5° or less: the speech tags and the "Sample" tag. On the homepage only, the eight small sheets fan out by up to 24° (they hold just a speech tag), and the two plan cards rest at 0.6° and 0.5° and tilt up to 6° under a mouse (homepage and /pricing).
+- **Cork sheet** (mustard, 6 px corners, no border): lists of short items, such as the speakers.
+- **Felt sheet** (teal, 6 px corners, no border): holds a long-reading paper, such as feedback.
 - Never tilt a field, a button or anything you type into.
 
 ## Parts
 
-- **Menu (signed in):** New round, Your rounds, News, Drills, and Admin for the owner only (`rpc('is_owner')`). News and Drills stay hidden behind one switch, `NEWS_AND_DRILLS_LIVE` in `components/Menu.tsx`, until Qazi says they're live.
-  - **Laptop (60rem and wider):** a top bar on walnut. DEBRIEF in Bungee Hairline 40 px, chalk, on the left, linking home. The links in Cormorant 18 px, chalk, beside it. "Sign out" is text with a brass underline, on the right.
-  - **Phone (under 60rem):** the top bar keeps only DEBRIEF and "Sign out". The links move to a bar fixed to the bottom of the screen, 64 px tall, walnut with a brass rule on top, the links spread evenly. This replaces the old row of links that scrolled sideways. The page leaves room for the bar, and the bar leaves room for the phone's home strip.
-  - The current page is ringed with a chalk oval, top or bottom. Links never wrap onto a second line at any width; under 24rem they drop to 16 px.
-- **Menu (visitors):** on every page but the homepage's first screen. DEBRIEF on the left, linking home. On the right: Pricing, Sample debate, Sign in, and "Sign up free" in a thin chalk outline. Under 48rem only "Menu" and "Sign up free" show; Menu opens a walnut panel with the other links, which works before the script loads and closes with Escape, a tap outside or a link.
-- **Footer:** a walnut strip with Pricing and Privacy, on every page.
-- **Speech tag:** "3 · P2 · Ayesha" on a white index card with a 4 px team-colour top edge, team-colour text and a brass pin. The dots stay, as CLAUDE.md says.
+- **Menu (signed in):** like the homepage's. No bar, no background, no border: it floats over the photo, with only the photo's soft top fade behind it and a soft shadow on the letters. DEBRIEF in Bungee Hairline (34 px, 26 px on phones) on the left, linking home. On the right, in the homepage's Cormorant 21 px and its spacing: New round, Your rounds, Coach, News, Drills, Admin for the owner only (`rpc('is_owner')`), Sign out. The current page is ringed with a chalk oval. News and Drills stay behind one switch, `NEWS_AND_DRILLS_LIVE` in `components/Menu.tsx`.
+  - **Phones and narrow tablets (under 60rem):** only DEBRIEF and "Menu" at the top right. Menu opens a dark panel under it (`#14181A`, thin white border, 10 px corners), with every link and Sign out, each 48 px tall. It works before the script loads, and closes with Escape, a tap outside or a link (`components/MenuPanel.tsx`). There is no bar along the bottom any more.
+  - Menu words never wrap onto a second line at any width.
+- **Menu (visitors):** the same, on every page but the homepage. On the right: Pricing, Sample debate, Sign in, and "Sign up free" in a thin white outline. Under 48rem only "Menu" and "Sign up free" show, as on the homepage.
+- **Footer:** just two small links, Pricing and Privacy, on the photo. No band.
+- **Speech tag:** "3 · P2 · Ayesha" on a white index card with a 4 px team-colour top edge, team-colour text, and a brass pin where a page asks for one. The dots stay, as CLAUDE.md says.
 - **Verdict:** "Proposition wins" in Bungee Hairline, the winner's light colour, 40 to 88 px, with a chalk underline. On phones (below 48rem) the chalk is a little thicker: stroke 0.045em instead of 0.024em. It has its own reveal (see Motion).
 - **Confidence:** "Confidence", then High, Medium and Low in a row, in chalk. The right one is ringed with a chalk oval and in bold, like the current page in the menu; the other two are in second chalk. Screen readers hear "Confidence: medium".
 - **Clash board:** the title as a chalk heading, then Prop's case on paper on the left, Opp's on the right, and the result between them: a chalk "v", a chalk arrow from the middle towards the side that took it, then "Won by" and the margin. The arrow's length is the margin: close is short, clear is longer, dominant reaches the winner's paper. A chalk ring goes round the winning paper. Why it tipped and the quotes follow in chalk under them. On phones (below 48rem) it stacks: Prop's paper first and kept to the left, the result in the middle with the arrow pointing up or down at the winner, then Opp's paper kept to the right. It comes alive as you scroll (see Motion). Code: `ClashBoard.tsx` and `review.css` in the review page's folder.
@@ -79,7 +93,7 @@ Amber, never mustard, and always with a triangle icon and words. On slate: text 
 - **Field:** dark slate fill, a 1.5 px chalk border, chalk text, a mustard caret.
 - **Focus:** an amber ring (`#F3BF5A`) on dark, a teal ring (`#1F5A50`) on paper. It shows instantly, never fades in.
 - **"Sample":** a small mustard tag with ink text, on any made-up debate.
-- **Empty, loading, error:** every page has all three. Empty: a chalk note on the slate saying what belongs here, plus one main button. Loading: faint chalk lines in the shape of what's coming, with "Loading…" after 2 seconds. Error: the amber warning above, plus what to do next.
+- **Empty, loading, error:** every page has all three, on its photo. Empty: a chalk note on the dark panel saying what belongs here, plus one main button. Loading: faint chalk lines on the photo in the shape of what's coming, with "Loading…" after 2 seconds. Error: the amber warning on the dark panel (amber edge, triangle icon and words), plus what to do next.
 
 ## Homepage first screen
 
@@ -164,6 +178,7 @@ The same two cards on the homepage desk and on /pricing (`components/plans`). Th
 **Big moments** are allowed and wanted. They may loop, follow the mouse or the scroll, and move more than transform and opacity:
 
 - **The homepage room:** the opening and the scroll story (see Homepage scroll).
+- **Every page opening** (see below).
 - **The waiting screen:** a field of moving debate words while a round is written out or judged.
 - **The verdict reveal**, and **the clash board** coming alive as you scroll.
 - **The drills motion wheel.**
@@ -175,20 +190,28 @@ Every big moment:
 - is a still picture with reduced motion on;
 - loads after the text and never stops anyone using the page.
 
+**Every page but the homepage** (`components/Backdrop`), all under a second and never in the way of a tap:
+
+- When a page opens, its photo comes softly into focus: a tiny out-of-focus copy shows first and the photo fades in over it from 3.5% larger (0.9 s). A cross-fade, never a live blur. Moving to a page with another photo cross-fades the two.
+- The big heading appears with the homepage's Text Emerge: word by word from the middle, from 92% size, a slow fade, no blur, under a second, once each time the page opens. A copy of the words plays over the real heading, which stays real text throughout.
+- Cards, papers and panels further down rise in gently (24 px, 0.7 s) as you scroll to them. What is already on screen doesn't move.
+- The verdict reveal, the clash board, the plan cards and the waiting screen keep their own movement and are left alone.
+- With reduced motion: none of it, just the still photo. Without scripting: everything simply there.
+
 **The verdict reveal** ("the two sheets", approved by Qazi on 18 Dec 2026): the first time a coach opens a judged round, the screen becomes the board. Two white sheets slide in, Prop's from the left and Opp's from the right, each with its label and team name. They hold still for a moment. Then the losing sheet slides back out its own side, the winning sheet moves to the middle, and "Proposition wins" (or "Opposition wins") is chalked on above it in the winner's light colour, word by word, then underlined. The sheet and words fade, then the slate, and the page is there. Under 3 s in all (0.5 s in, 0.6 s still, 0.4 s out, 0.5 s to the middle, the words and the line, then 0.35 s of fading). It plays once per round in each browser, and a tap, a key, the mouse wheel or hiding the tab skips straight to the end. The verdict is real text on the page from the start; the show plays over it and is hidden from screen readers. With reduced motion there is no show: the verdict on the page fades in (0.3 s). Code: `Verdict.tsx` in the review page's folder, with gsap.
 
 **The clash board** plays each clash once, when it comes up the screen: the papers slide in from their own sides (0.5 s), the result fades in, the arrow is drawn towards the winner, then the ring closes round the winning paper (about 1.25 s). With reduced motion each clash simply fades in (0.3 s). Without scripts everything is in place.
 
-**The waiting screen** (the "type slab field", approved by Qazi on 18 Dec 2026, made full screen the same day): while a round is really transcribing or judging, the round page opens on a field of thick chalk letters that fills the whole screen under the menu, edge to edge, with no frame (the board drops its walnut edge, brass line and ledge on this page), on the dark blackboard with a soft dark edge all round. The letters are heavy Inter 800 capitals, widely spaced one to a cell like the original, and spell several debate words at once, row by row (analysis, rebuttal, burdens, weighing, argument, case, framing, clash, mechanism, impact, principle, POI, stance, trade-off, tipping point, deliberating, judging, reply). The sheet bulges towards you around the middle, so the letters are big there and small and faint at the edges; the bulge drifts slowly (it follows the mouse on a laptop). Prop's light blue lights the left half of the letters and Opp's light red the right half, clearly, with plain chalk white down the middle and a faint glow of each colour on the board behind. Every 4.5 s a wipe runs left to right (1.6 s) and each letter flips, like a split-flap board, to a new mix of words. A soft dark fade rises from the bottom edge, so the sphere flows down into the dark, and on its darkest part, at the bottom of the screen, sits the plain status, centred, in Cormorant Garamond 700 ("Judging the round", "Writing out the 8 speeches", "Writing out the recording", "Finding the 8 speeches in the recording"), then "You can close this page and come back from Your rounds." in a smaller line, then "Stop the moving words", which turns the field into a still picture and is remembered in the browser. A small chevron under it shows there is more below: the heading and motion, the steps, the count and speech tags of an 8-file round, and Last change, all as before. It claims nothing about progress: no percentage, no step it can't know. It is never shown at cuts_ready, or once the 10- or 25-minute rule fires (the failure screen takes over, in its usual frame). Phones get fewer, simpler letters (about 14 rows instead of 17). It loads after the text and fades in, stops when the tab is hidden or it is scrolled away, is hidden from screen readers (they hear only the status), and is a still picture with reduced motion. Without WebGL2 the stage is plain blackboard with the status on it. Code: `components/fx/WaitingWords.tsx`, `components/fx/waiting.css` and `components/fx/TypeSlabField.tsx` (from Originkit).
+**The waiting screen** (the "type slab field", approved by Qazi on 18 Dec 2026, made full screen the same day): while a round is really transcribing or judging, the round page opens on a field of thick chalk letters that fills the whole screen under the menu, edge to edge, with no frame, on the dark blackboard with a soft dark edge all round. The letters are heavy Inter 800 capitals, widely spaced one to a cell like the original, and spell several debate words at once, row by row (analysis, rebuttal, burdens, weighing, argument, case, framing, clash, mechanism, impact, principle, POI, stance, trade-off, tipping point, deliberating, judging, reply). The sheet bulges towards you around the middle, so the letters are big there and small and faint at the edges; the bulge drifts slowly (it follows the mouse on a laptop). Prop's light blue lights the left half of the letters and Opp's light red the right half, clearly, with plain chalk white down the middle and a faint glow of each colour on the board behind. Every 4.5 s a wipe runs left to right (1.6 s) and each letter flips, like a split-flap board, to a new mix of words. A soft dark fade rises from the bottom edge, so the sphere flows down into the dark, and on its darkest part, at the bottom of the screen, sits the plain status, centred, in Cormorant Garamond 700 ("Judging the round", "Writing out the 8 speeches", "Writing out the recording", "Finding the 8 speeches in the recording"), then "You can close this page and come back from Your rounds." in a smaller line, then "Stop the moving words", which turns the field into a still picture and is remembered in the browser. A small chevron under it shows there is more below: the heading and motion, the steps, the count and speech tags of an 8-file round, and Last change, all as before. It claims nothing about progress: no percentage, no step it can't know. It is never shown at cuts_ready, or once the 10- or 25-minute rule fires (the failure screen takes over). Phones get fewer, simpler letters (about 14 rows instead of 17). It loads after the text and fades in, stops when the tab is hidden or it is scrolled away, is hidden from screen readers (they hear only the status), and is a still picture with reduced motion. Without WebGL2 the stage is plain blackboard with the status on it. Code: `components/fx/WaitingWords.tsx`, `components/fx/waiting.css` and `components/fx/TypeSlabField.tsx` (from Originkit).
 
-**The sliding blackboard.** Tapping a menu link slides the next page's board in like a school's sliding blackboard: from the right when its link is further right in the menu than the page you're on, from the left when it's further left. The old board slides out the other way, side by side with it. 360 ms, transform only. The menu (and the bottom bar on phones) stays still on top; the walnut ground and footer change at once. It uses React's `ViewTransition` in `components/ui/Board.tsx`, with the direction set by the menus through `components/pageSlide.ts` and the CSS under "The sliding blackboard" in `globals.css`. Any other move (a button, the footer, a refresh, the browser's Back) simply changes the page, with no fade. So does a browser without view transitions, and anyone with reduced motion. Taps go straight through while it moves.
+**The sliding blackboard.** Tapping a menu link slides the next page's content in like a school's sliding blackboard: from the right when its link is further right in the menu than the page you're on, from the left when it's further left. The old content slides out the other way, side by side with it. 360 ms, transform only. The menu stays still on top; the photo behind cross-fades and the footer changes at once. It uses React's `ViewTransition` in `components/ui/Board.tsx`, with the direction set by the menus through `components/pageSlide.ts` and the CSS under "The sliding blackboard" in `globals.css`. Any other move (a button, the footer, a refresh, the browser's Back) simply changes the page, with no fade. So does a browser without view transitions, and anyone with reduced motion. Taps go straight through while it moves.
 
 With reduced motion, everything is still, except the verdict and the clash board, which use a plain fade. Tag tilts are not motion and stay.
 
 ## Layout
 
 - Phone first, at 375 px, then laptop.
-- The board is a 12-column grid at 64rem and wider, inside a container of at most 1440 px. Below that it is one column.
+- The page is a 12-column grid at 64rem and wider, inside a container of at most 1440 px. Below that it is one column.
 - Body text is 20 px, never under 16 px.
 
 ## Code
@@ -210,9 +233,10 @@ With reduced motion, everything is still, except the verdict and the clash board
 | `.file` | A file picker |
 | `.label`, `.hint` | A field's label (18 px, bold) and the small line under it (16 px) |
 | `.choice` | A radio or tick-box choice drawn as a chalk word |
-| `.card` | A white index card with a brass pin. `.card-flat` drops the pin |
+| `.card` | A white index card with a soft shadow. `.card-flat` is the same now (the pins went with the frame) |
 | `.paper` | Long reading: straight white paper, 65 characters a line, line height 1.65 |
-| `.cork`, `.felt` | Mustard cork board for short lists; teal felt board to hold a paper |
+| `.cork`, `.felt` | Mustard cork sheet for short lists; teal felt sheet to hold a paper |
+| `.panel` | The solid dark panel for forms, states and work areas. Forms on the photo get it by themselves |
 | `.side-prop`, `.side-opp` | Colours text in that team's colour, right for slate, paper or cork. Always with a label |
 | `.warn-box`, `.warn` | The amber warning box, and amber warning text. Use the `Warning` piece below, which adds the icon |
 | `.note-box` | A plain chalk note that isn't a warning |
@@ -223,7 +247,8 @@ With reduced motion, everything is still, except the verdict and the clash board
 
 ### Pieces (in `components/ui`)
 
-- `Board`: the framed blackboard a page sits on. `width="wide" | "read" | "narrow"`.
+- `Board`: the page itself, edge to edge over the photo, no frame. `width="wide" | "read" | "narrow"`.
+- `Backdrop` (`components/Backdrop`, in the root layout): the photo behind every page but the homepage, picked by address, and `PageMotion`, the page-opening movement. Pages never choose their own photo.
 - `TeamName`: "Prop" or "Opp" as a small label, then the team's name, both in the team colour.
 - `SpeechTag`: "3 · P2 · Ayesha" on an index card in its side's colour. `pinned` adds the pin, `inline` makes it sit in a line of text.
 - `Confidence`: High, Medium, Low with the right one ringed.
@@ -231,6 +256,6 @@ With reduced motion, everything is still, except the verdict and the clash board
 - `EmptyState`: the chalk note for an empty page, with one button.
 - `Warning`: the amber box with its icon, a title and what to do.
 - `Loading`: the faint chalk shapes, with "Loading…" after 2 seconds.
-- The menus are `components/Menu.tsx` (signed in) and `components/PublicMenu.tsx` (visitors).
+- The menus are `components/Menu.tsx` (signed in) and `components/PublicMenu.tsx` (visitors), with `components/MenuPanel.tsx` for the phone's Menu panel.
 - Fonts come from @fontsource only. Pictures are made ahead of time; there are no live blur filters.
 - Hallmark exceptions, on purpose: speech tags keep their dots (CLAUDE.md). On the homepage, the menu spacing and the button size come from Qazi's pictures, not the spacing scale.
