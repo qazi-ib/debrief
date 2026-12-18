@@ -60,7 +60,7 @@ const UPGRADE = "Upgrade to Coach";
 const UPGRADE_CONFIRM =
   "Move to the Coach plan: 12 rounds a month. This is test mode, so no payment is taken.";
 const COACH_PLAN = "You're on the Coach plan.";
-const EMPTY = "No rounds yet. Start a new round, or download our test debate to try Debrief.";
+const EMPTY = "No rounds yet. Start a new round, or use our short debate to try Debrief.";
 const EMPTY_LINK = "New round";
 const DELETED_ROUND = "Deleted";
 const DELETE_CONFIRM =

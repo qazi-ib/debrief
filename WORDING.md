@@ -94,6 +94,11 @@ Under the plans, small: "Test mode for now. No payment is taken."
 - Under Judge this debate, while the box is not ticked: "Tick the
   permission box to judge this round."
 
+- Under Judge this debate, once the box is ticked but something is
+  still empty: "Still needed to judge this round: {list}." The list
+  names only what is missing, in the form's order, for example "the
+  recording, the Opp team name and 2 first names".
+
 **File checks, on the page**
 
 | When                   | Message                                                                         |
@@ -270,7 +275,7 @@ Buttons: "Delete for good" · "Keep it"
 
 | Page                                        | Wording                                                                                             |
 |---------------------------------------------|-----------------------------------------------------------------------------------------------------|
-| Your rounds, no rounds yet                  | "No rounds yet. Start a new round, or download our test debate to try Debrief." Button: "New round" |
+| Your rounds, no rounds yet                  | "No rounds yet. Start a new round, or use our short debate to try Debrief." Button: "New round"     |
 | Review page, nothing in Check me here       | "Nothing flagged for you to check."                                                                 |
 | Admin, no coaches that month                | "No coaches signed up in {month}."                                                                  |
 | Admin, no costs that month                  | "No costs in {month}."                                                                              |
