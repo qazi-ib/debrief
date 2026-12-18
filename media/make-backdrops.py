@@ -31,8 +31,10 @@ PHOTOS = {
 # reads: about 0.45% of the picture's width.
 BLUR = 0.0045
 # Baked darkening. Pages add their own dark layer on top (lighter for short
-# pages, heavier for busy ones), so this stays moderate.
+# pages, heavier for busy ones), so this stays moderate. The blackboard is
+# already nearly black, so it is lifted instead, or its chalk marks vanish.
 DARKEN = 0.74
+TONE = {"board": 1.45}
 
 
 def cover(im: Image.Image, w: int, h: int) -> Image.Image:
@@ -47,9 +49,9 @@ def cover(im: Image.Image, w: int, h: int) -> Image.Image:
     return im.resize((w, h), Image.LANCZOS)
 
 
-def treat(im: Image.Image) -> Image.Image:
+def treat(im: Image.Image, tone: float) -> Image.Image:
     im = im.filter(ImageFilter.GaussianBlur(im.width * BLUR))
-    return ImageEnhance.Brightness(im).enhance(DARKEN)
+    return ImageEnhance.Brightness(im).enhance(tone)
 
 
 def save(im: Image.Image, stem: str, q: int = 70) -> None:
@@ -58,18 +60,19 @@ def save(im: Image.Image, stem: str, q: int = 70) -> None:
 
 
 for name, (wide_src, tall_src) in PHOTOS.items():
+    tone = TONE.get(name, DARKEN)
     wide = Image.open(ROOT / wide_src).convert("RGB")
     tall = Image.open(ROOT / tall_src).convert("RGB") if tall_src else wide
 
     for w in (768, 1280):
-        save(treat(cover(wide, w, round(w * 9 / 16))), f"{name}-wide-{w}")
+        save(treat(cover(wide, w, round(w * 9 / 16)), tone), f"{name}-wide-{w}")
     for w in (480, 720):
-        save(treat(cover(tall, w, round(w * 16 / 9))), f"{name}-tall-{w}")
+        save(treat(cover(tall, w, round(w * 16 / 9)), tone), f"{name}-tall-{w}")
 
     # The out-of-focus copies: tiny, so the browser's own scaling blurs them
     soft_w = cover(wide, 64, 36).filter(ImageFilter.GaussianBlur(2.2))
     soft_t = cover(tall, 36, 64).filter(ImageFilter.GaussianBlur(2.2))
     for im, stem in ((soft_w, f"{name}-wide-soft"), (soft_t, f"{name}-tall-soft")):
-        ImageEnhance.Brightness(im).enhance(DARKEN).save(OUT / f"{stem}.webp", quality=60)
+        ImageEnhance.Brightness(im).enhance(tone).save(OUT / f"{stem}.webp", quality=60)
 
 print("done:", sorted(p.name for p in OUT.iterdir()))

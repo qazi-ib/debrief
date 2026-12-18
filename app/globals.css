@@ -103,8 +103,8 @@
   --field-bg: var(--lk-field);
   /* The soft dark shade under words that sit straight on the photo */
   --shade: 0 1px 2px color-mix(in srgb, var(--lk-scrim) 70%, transparent),
-    0 2px 22px color-mix(in srgb, var(--lk-scrim) 75%, transparent);
-  --field-line: var(--lk-chalk-2);
+    0 0 14px color-mix(in srgb, var(--lk-scrim) 50%, transparent);
+  --field-line: color-mix(in srgb, var(--lk-chalk) 50%, transparent);
   --caret: var(--lk-mustard);
 
   color-scheme: dark;
@@ -307,9 +307,17 @@
     background: var(--fg-2);
     border-color: var(--fg-2);
   }
+  /* Not ready yet: an outline in second chalk, not a muddy grey block */
+  .btn-primary:disabled,
+  .btn-primary[aria-disabled="true"] {
+    background: transparent;
+    color: var(--fg-2);
+    border-color: var(--fg-2);
+    opacity: 1;
+  }
   .btn-primary:disabled:hover {
-    background: var(--fg);
-    border-color: var(--fg);
+    background: transparent;
+    border-color: var(--fg-2);
   }
 
   /* The quiet button */
@@ -382,6 +390,11 @@
   textarea.field {
     resize: vertical;
     line-height: 1.6;
+    /* Grows with what's typed, so a page of them isn't a wall of empty
+       boxes; and never wider than about 65 characters a line */
+    field-sizing: content;
+    min-height: calc(3lh + 2 * var(--lk-space-sm));
+    max-width: calc(65ch + 2 * var(--lk-space-md));
   }
   select.field {
     padding-right: var(--lk-space-xl);
@@ -800,6 +813,13 @@
 .bd[data-dense] .bd__dim {
   background: color-mix(in srgb, var(--lk-scrim) 62%, transparent);
 }
+/* The blackboard is dark already: a lighter layer, so its chalk shows */
+.bd[data-photo="board"] .bd__dim {
+  background: color-mix(in srgb, var(--lk-scrim) 15%, transparent);
+}
+.bd[data-photo="board"][data-dense] .bd__dim {
+  background: color-mix(in srgb, var(--lk-scrim) 32%, transparent);
+}
 /* A soft dark fade from the top, so the menu reads where the photo is busy.
    Never a strip: it fades to nothing. */
 .bd__top {
@@ -1033,6 +1053,9 @@ html:active-view-transition-type(slide-from-right, slide-from-left)::view-transi
   text-shadow: var(--shade);
 }
 .sitenav__mark {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   font-size: 34px;
   line-height: 1;
   padding: 6px 0;
@@ -1311,16 +1334,8 @@ html:active-view-transition-type(slide-from-right, slide-from-left)::view-transi
   --tag-side: var(--lk-opp);
 }
 .tag-pin::before {
-  content: "";
-  position: absolute;
-  top: -9px;
-  left: 50%;
-  width: 10px;
-  height: 10px;
-  transform: translateX(-50%);
-  border-radius: 50%;
-  background: var(--lk-brass);
-  border: 1px solid var(--lk-walnut-3);
+  /* The pins went with the board frame; the name stays for pages that use it */
+  content: none;
 }
 .tag-tilt-l {
   transform: rotate(-0.8deg);
@@ -1578,5 +1593,43 @@ html[data-title-emerging] #main h1 {
 body .player {
   background: var(--lk-panel);
   border-top: 1px solid var(--lk-panel-line);
+}
+
+/* The short-debate offer inside the New round form: a quiet block on the
+   panel with a mustard edge, so the upload stays the loudest thing */
+.page form .cork {
+  --fg: var(--lk-chalk);
+  --fg-2: var(--lk-chalk-2);
+  --btn-ink: var(--lk-ink);
+  --rule: color-mix(in srgb, var(--lk-chalk) 28%, transparent);
+  --focus: var(--lk-focus-dark);
+  --warn-text: var(--lk-warn-light);
+  --warn-line: var(--lk-warn-light);
+  --prop: var(--lk-prop-light);
+  --opp: var(--lk-opp-light);
+  --side-text: initial;
+  --chip-ink: var(--lk-ink);
+  --caret: var(--lk-mustard);
+  background: color-mix(in srgb, var(--lk-white) 4%, var(--lk-panel));
+  border-left: 3px solid var(--lk-mustard);
+  border-radius: 4px;
+}
+
+/* The waiting screen: the menu floats over the moving words, as the
+   homepage's floats over its photo, with no strip under it. The stage then
+   starts at the top of the screen (WaitingWords measures it). */
+body:has(.waiting-stage) .sitenav {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 5;
+  /* A soft dark fade behind the words, so the moving letters don't crowd
+     them. It fades to nothing: never a strip. */
+  padding-bottom: 48px;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--lk-scrim) 88%, transparent) 0%,
+    color-mix(in srgb, var(--lk-scrim) 70%, transparent) 45%,
+    transparent 100%
+  );
 }
 

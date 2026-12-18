@@ -99,7 +99,7 @@ export default function Backdrop() {
   if (!pick) return null;
 
   return (
-    <div className="bd" aria-hidden="true" data-dense={pick.dense ? "true" : undefined}>
+    <div className="bd" aria-hidden="true" data-photo={pick.photo} data-dense={pick.dense ? "true" : undefined}>
       {layers.map((l, i) => (
         <PhotoLayer key={l.key} photo={l.photo} leaving={i < layers.length - 1} />
       ))}
