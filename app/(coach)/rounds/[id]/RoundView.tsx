@@ -14,6 +14,12 @@
 // finding the 8 speeches (one-recording rounds), judging. A one-recording
 // round has finished writing out once its round_transcripts row is there.
 //
+// While a round is really transcribing or judging (not stuck), the page opens
+// on a full-screen field of moving debate words (components/fx), with the
+// plain status at the bottom of it. The field is decoration only: it knows
+// nothing about how far the round has got. The heading, the steps, the 8
+// speech tags, the count and Last change sit below it.
+//
 // The only table write is one ai_runs row when the stuck rule fires. The
 // review page shows the draft itself. Approved rounds get Download PDF.
 
@@ -31,6 +37,7 @@ import Loading from "@/components/ui/Loading";
 import SpeechTag from "@/components/ui/SpeechTag";
 import Stage from "@/components/ui/Stage";
 import Warning from "@/components/ui/Warning";
+import WaitingWords from "@/components/fx/WaitingWords";
 
 // Umair's wording (WORDING.md, "Round page: progress and failures").
 const DRAFT = "Not started yet.";
@@ -71,6 +78,9 @@ const LOAD_ERROR = "We couldn't refresh this round. Trying again…";
 const LAST_CHANGE = "Last change:";
 const STARTING = "Starting… This can take a few seconds.";
 const CLOSE_PAGE = "You can close this page and come back from Your rounds.";
+// The waiting field's big line: the WORDING.md sentence without CLOSE_PAGE,
+// which sits under it as a smaller line.
+const headline = (line: string) => line.replace(CLOSE_PAGE, "").trim().replace(/\.$/, "");
 const START = "Start judging";
 const STARTING_BUTTON = "Starting…";
 const UNKNOWN = "We can't show this round's status right now. Refresh the page.";
@@ -416,6 +426,13 @@ export default function RoundView() {
   // Cancel only where the round failed, is stuck, or waits at cuts_ready; a
   // draft gets Start judging.
   const canCancel = status === "failed" || stuck || status === "cuts_ready";
+  // The full-screen waiting field: only while the round really runs.
+  const waiting =
+    round !== null &&
+    !cancelledNow &&
+    !showFailure &&
+    !starting &&
+    (status === "transcribing" || status === "judging");
 
   const startNote =
     status === "draft" &&
@@ -601,37 +618,17 @@ export default function RoundView() {
             </button>
           </>
         );
+      // Only the status is in the live region; the rest of a running
+      // round is in waitingDetails, below the field.
       case "transcribing":
         if (r.upload_mode === "one") {
           return (
-            <>
-              <p className="round-say">{written ? FINDING_ONE : WRITING_ONE}</p>
-              {steps(r)}
-            </>
+            <WaitingWords status={headline(written ? FINDING_ONE : WRITING_ONE)} note={CLOSE_PAGE} />
           );
         }
-        return (
-          <>
-            <p className="round-say">{WRITING}</p>
-            {steps(r)}
-            <p className="mt-3 text-fg-2">{doneCount(done)}</p>
-            {speeches.length > 0 && (
-              <Stage
-                stack={false}
-                className="round-speeches"
-                prop={speechList(speeches.filter((s) => sideOf(s.position) === "prop"))}
-                opp={speechList(speeches.filter((s) => sideOf(s.position) === "opp"))}
-              />
-            )}
-          </>
-        );
+        return <WaitingWords status={headline(WRITING)} note={CLOSE_PAGE} />;
       case "judging":
-        return (
-          <>
-            <p className="round-say">{JUDGING}</p>
-            {steps(r)}
-          </>
-        );
+        return <WaitingWords status={headline(JUDGING)} note={CLOSE_PAGE} />;
       case "cuts_ready":
         return (
           <>
@@ -701,12 +698,45 @@ export default function RoundView() {
     }
   }
 
-  return (
-    <>
+  function roundHead() {
+    return (
       <div className="round-head">
         <h1 className="page-title">Round</h1>
         {round?.motion?.trim() && <p className="round-motion-line">{round.motion}</p>}
       </div>
+    );
+  }
+
+  // Below the waiting field: the heading and motion, the steps and, for an
+  // 8-file round, the count and the speech tags.
+  function waitingDetails(r: Round) {
+    const eight = r.status === "transcribing" && r.upload_mode !== "one";
+    return (
+      <div className="mt-10">
+        {roundHead()}
+        {steps(r)}
+        {eight && (
+          <>
+            <p aria-live="polite" className="mt-3 text-fg-2">
+              {doneCount(done)}
+            </p>
+            {speeches.length > 0 && (
+              <Stage
+                stack={false}
+                className="round-speeches"
+                prop={speechList(speeches.filter((s) => sideOf(s.position) === "prop"))}
+                opp={speechList(speeches.filter((s) => sideOf(s.position) === "opp"))}
+              />
+            )}
+          </>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <>
+      {!waiting && roundHead()}
 
       {!loaded && <Loading label={LOADING} className="round-panel" />}
       {loadError && (
@@ -718,6 +748,7 @@ export default function RoundView() {
       {round && (
         <div className="round-panel">
           <div aria-live="polite">{body(round)}</div>
+          {waiting && waitingDetails(round)}
           {noticeBox()}
           {round.status_at && (
             <p className="hint mt-8">
